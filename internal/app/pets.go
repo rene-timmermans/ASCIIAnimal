@@ -87,20 +87,33 @@ func animalModel(t Tamagotchi) petModel {
 	for row, line := range rows {
 		if strings.Contains(line, "{e}") {
 			model.faceRow = row
-			model.eyeCol = strings.Index(line, "{e}")
-			model.secondEyeCol = strings.Index(strings.Replace(line, "{e}", "o", 1), "{e}")
+			model.eyeCol = slotColumn(line, "{e}")
+			model.secondEyeCol = slotColumn(strings.Replace(line, "{e}", "o", 1), "{e}")
 		}
-		if col := strings.Index(line, "{m}"); col >= 0 {
+		if col := slotColumn(line, "{m}"); col >= 0 {
 			model.mouthRow = row
 			model.mouthCol = col
 		}
-		if col := strings.Index(line, "{c}"); col >= 0 {
+		if col := slotColumn(line, "{c}"); col >= 0 {
 			model.waistRow = row
 			model.careCol = col
 		}
 	}
 	return model
 }
+
+// slotColumn returns the terminal cell column of slot in an art template, or -1.
+// Byte offsets are wrong once wide or multi-byte glyphs (katakana, ／) precede
+// the slot, and every placeholder before it occupies a single cell.
+func slotColumn(line, slot string) int {
+	index := strings.Index(line, slot)
+	if index < 0 {
+		return -1
+	}
+	return uniseg.StringWidth(slotPlaceholders.Replace(line[:index]))
+}
+
+var slotPlaceholders = strings.NewReplacer("{b}", " ", "{e}", " ", "{m}", " ", "{c}", " ", "{p}", " ", "{t}", " ", "{a}", " ")
 
 func animalPose(t Tamagotchi, kind string, frame int) []string {
 	model := animalModel(t)
