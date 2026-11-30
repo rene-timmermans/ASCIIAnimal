@@ -55,7 +55,7 @@ var helpText = []string{
 	"At hunger 0, No! appears; choose Stop feeding or Feed anyway.",
 	"SPEED & LANGUAGE",
 	"Ctrl+O: choose language and speed. Settings save immediately.",
-	"Speed: 0% = 1 week, 50% = 8 hours, 100% = 5 minutes.",
+	"Speed: 40% to 60%; at 50% hunger goes from 0 to 100 in 8 hours.",
 	"This is the time for hunger 0 → 100; offline time counts.",
 	"KEYBOARD CONTROLS",
 	"Esc / Ctrl+S: Status - Return to your tamagotchi",

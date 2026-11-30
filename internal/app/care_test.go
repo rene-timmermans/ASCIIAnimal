@@ -239,11 +239,11 @@ func TestSpeedPersistenceAndFraction(t *testing.T) {
 	}
 	a := testApp(t)
 	a.timeAccumulator = a.updateInterval / 2
-	a.setSpeed(100)
+	a.applySpeed(100)
 	if a.updateInterval != 3*time.Second || a.timeAccumulator != 1500*time.Millisecond {
 		t.Fatal("lost fractional progress")
 	}
-	a.setSpeed(0)
+	a.applySpeed(0)
 	cfg, err := config.LoadConfig()
 	if err != nil {
 		t.Fatal(err)
@@ -256,5 +256,96 @@ func TestSpeedPersistenceAndFraction(t *testing.T) {
 	b.initializeStateFromConfig()
 	if b.timeAccumulator != b.updateInterval/2 || b.currentTamagotchi.Cleanliness != 100 {
 		t.Fatal("roundtrip lost care or fractional state")
+	}
+}
+
+// Players choose the pace between 40% and 60%: the Options keys, presets and
+// a saved pace from an older version all stay within that range.
+func TestPlayerSpeedStaysWithinRange(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	a := testApp(t)
+	for _, tc := range []struct{ set, want int }{{0, 40}, {39, 40}, {40, 40}, {50, 50}, {60, 60}, {61, 60}, {100, 60}} {
+		a.setSpeed(tc.set)
+		if a.Config.App.SpeedPercent != tc.want || a.updateInterval != hungerDuration(tc.want)/100 {
+			t.Fatalf("setSpeed(%d) gave %d%%, want %d%%", tc.set, a.Config.App.SpeedPercent, tc.want)
+		}
+	}
+	for _, saved := range []int{0, 100} {
+		cfg, err := config.LoadConfig()
+		if err != nil {
+			t.Fatal(err)
+		}
+		cfg.App.SpeedPercent = saved
+		b := NewApp(cfg)
+		if got := b.Config.App.SpeedPercent; got < playerSpeedMin || got > playerSpeedMax {
+			t.Fatalf("saved %d%% loads as %d%%", saved, got)
+		}
+	}
+	list := getList()
+	a.generateOptionsList(list)
+	for i := 0; i < list.GetItemCount(); i++ {
+		main, _ := list.GetItemText(i)
+		for _, outside := range []string{"0% —", "25% —", "75% —", "100% —"} {
+			if strings.HasPrefix(main, outside) {
+				t.Fatalf("Options offers a pace outside the player range: %q", main)
+			}
+		}
+	}
+}
+
+func TestFullSpeedRangeKeyIsSessionOnlyAndUndocumented(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	for _, ev := range []*tcell.EventKey{
+		tcell.NewEventKey(tcell.KeyCtrlQ, 0, tcell.ModCtrl|tcell.ModAlt),
+		tcell.NewEventKey(tcell.KeyRune, 'q', tcell.ModCtrl|tcell.ModAlt),
+	} {
+		start, err := config.LoadConfig()
+		if err != nil {
+			t.Fatal(err)
+		}
+		a := NewApp(start)
+		capture := a.TApp.GetInputCapture()
+		capture(tcell.NewEventKey(tcell.KeyCtrlQ, 0, tcell.ModCtrl))
+		a.setSpeed(100)
+		if a.Config.App.SpeedPercent != playerSpeedMax {
+			t.Fatal("Ctrl+Q without Alt unlocked the full range")
+		}
+		capture(ev)
+		shown := false
+		list := a.viewsList["options"]
+		for i := 0; i < list.GetItemCount(); i++ {
+			if main, _ := list.GetItemText(i); strings.HasPrefix(main, "100% —") {
+				shown = true
+			}
+		}
+		if !shown {
+			t.Fatalf("%v unlocked the full range but Options does not show it", ev.Name())
+		}
+		a.setSpeed(100)
+		if a.Config.App.SpeedPercent != 100 {
+			t.Fatalf("%v did not unlock the full range", ev.Name())
+		}
+		a.setSpeed(0)
+		cfg, err := config.LoadConfig()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if b := NewApp(cfg); b.fullSpeedRange || b.Config.App.SpeedPercent != playerSpeedMin {
+			t.Fatal("the full range or its pace survived a restart")
+		}
+	}
+	// Nothing players read mentions it.
+	texts := strings.Join(helpText, "\n")
+	for _, code := range languageCodes {
+		data, err := localeFiles.ReadFile("locales/" + code + ".json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		texts += string(data)
+	}
+	for _, hint := range []string{"Ctrl+Alt", "Alt+Q", "Ctrl+Q"} {
+		if strings.Contains(texts, hint) {
+			t.Fatalf("player-facing text mentions %q", hint)
+		}
 	}
 }

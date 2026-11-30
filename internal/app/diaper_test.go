@@ -136,7 +136,7 @@ func TestSpeedScalesTimingWithoutRerollingSchedule(t *testing.T) {
 	fixedDiaperSchedule(p)
 	p.DiaperDayTicks = 19
 	a.timeAccumulator = a.updateInterval / 2
-	a.setSpeed(100)
+	a.applySpeed(100)
 	if p.DiaperEvents != [5]int{20, 80, 140, 200, 260} || p.DiaperDayTicks != 19 {
 		t.Fatal("speed change rerolled the schedule")
 	}

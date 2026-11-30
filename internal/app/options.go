@@ -37,7 +37,27 @@ func preserveSelection(list *tview.List) func() {
 	}
 }
 
+// Players choose the pace between these bounds: slow enough that a pet is
+// raised over days of patient care rather than finished in an afternoon.
+const playerSpeedMin, playerSpeedMax = 40, 60
+
+// clampPlayerSpeed keeps a pace within the range players can choose.
+func clampPlayerSpeed(speed int) int {
+	return max(playerSpeedMin, min(playerSpeedMax, speed))
+}
+
+// setSpeed sets the pace as the Options page does: within the player range,
+// or anywhere from 0 to 100% once the full range is unlocked this session.
 func (a *App) setSpeed(speed int) {
+	if !a.fullSpeedRange {
+		speed = clampPlayerSpeed(speed)
+	}
+	a.applySpeed(speed)
+}
+
+// applySpeed sets any pace from 0 to 100 percent and rescales the running
+// hunger timer.
+func (a *App) applySpeed(speed int) {
 	speed = max(0, min(100, speed))
 	a.stateMu.Lock()
 	interval := hungerDuration(speed) / 100
@@ -68,7 +88,11 @@ func (a *App) generateOptionsList(list *tview.List) {
 	list.AddItem(a.tr("Changes also affect age, energy, hygiene and neglect damage."), "", 0, nil)
 	list.AddItem(a.tr("Offline time counts. Animations keep their normal speed."), "", 0, nil)
 	list.AddItem("", "", 0, nil)
-	for _, value := range []int{0, 25, 50, 75, 100} {
+	presets := []int{40, 45, 50, 55, 60}
+	if a.fullSpeedRange {
+		presets = []int{0, 25, 50, 75, 100}
+	}
+	for _, value := range presets {
 		v := value
 		label := fmt.Sprintf(a.tr("%d%% — %s from full to starving"), v, a.duration(hungerDuration(v)))
 		if v == 50 {
