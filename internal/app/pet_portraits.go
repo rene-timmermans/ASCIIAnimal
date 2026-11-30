@@ -83,13 +83,14 @@ var petPortraits = map[string][]string{
         (___________) (___________)`},
 	"cat": {
 		// Drawn in the sparse 2channel AA style: katakana act as curved strokes
-		// (フ ear, ミ whiskers, ヽ/ﾉ elbows, つ tail tip). Generated on an exact
-		// terminal-cell grid; avoid East Asian Ambiguous-width characters.
+		// (フ ear, ミ/彡 whiskers, ヽ/ﾉ chin and elbows, つ tail tip). The mouth sits
+		// exactly between the eyes. Generated on an exact terminal-cell grid;
+		// avoid East Asian Ambiguous-width characters.
 		`            ＿＿
           ／＞   フ
-          | {b}  {b}  |
-          | {e}  {e}  |
-         ／'ミ_{m}ノ
+          | {b}   {b} |
+          | {e}   {e} |
+        ミヽ＿{m}＿ノ彡
          /        |
         / ヽ    ﾉ
        /  {c}\     /
@@ -102,9 +103,9 @@ var petPortraits = map[string][]string{
   ＼二二つ{t}`,
 		`              ＿＿＿
             ／＞     フ
-            | {b}    {b}  |
-            | {e}    {e}  |
-           ／'ミ＿_{m}ノ
+            | {b}     {b} |
+            | {e}     {e} |
+          ミヽ＿_{m}_＿ノ彡
            /          |
           /           |
          /            |
@@ -119,9 +120,9 @@ var petPortraits = map[string][]string{
   ＼二二つ{t}`,
 		`                ＿＿＿＿
               ／＞       フ
-              | {b}      {b}  |
-              | {e}      {e}  |
-             ／'ミ＿＿_{m}ノ
+              | {b}       {b} |
+              | {e}       {e} |
+            ミヽ＿＿{m}＿＿ノ彡
              /            |
             /             |
            /              |

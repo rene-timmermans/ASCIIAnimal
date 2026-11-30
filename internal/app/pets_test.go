@@ -415,3 +415,14 @@ func TestSlotColumnCountsCellsNotBytes(t *testing.T) {
 		t.Fatalf("slotColumn = %d, want -1", got)
 	}
 }
+
+func TestCatMouthCentredBetweenEyes(t *testing.T) {
+	for _, stage := range growthStages[4:] {
+		p := *newDefaultTamagotchi("Test")
+		p.Species, p.Stage = "cat", stage
+		m := animalModel(p)
+		if 2*m.mouthCol != m.eyeCol+m.secondEyeCol {
+			t.Errorf("%s: mouth at %d, eyes at %d and %d", stage, m.mouthCol, m.eyeCol, m.secondEyeCol)
+		}
+	}
+}
