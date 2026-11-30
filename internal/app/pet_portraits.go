@@ -99,7 +99,7 @@ var petPortraits = map[string][]string{
 {grow}
       |    |  |  |
   ／￣|    |  |  |
-  | (￣ヽ＿{p}_ヽ__)＿_{p})
+  | (￣ヽ_ヽ{p}){p}_)
   ＼二二つ{t}`,
 		`              ＿＿＿
             フ       フ
@@ -116,7 +116,7 @@ var petPortraits = map[string][]string{
 {grow}
       |        |  |  |
   ／￣|        |  |  |
-  | (￣ヽ＿＿＿{p}_ヽ__)＿_{p})
+  | (￣ヽ＿＿_ヽ{p}){p}_)
   ＼二二つ{t}`,
 		`                ＿＿＿＿
               フ         フ
@@ -136,7 +136,7 @@ var petPortraits = map[string][]string{
 {grow}
       |          |   |   |
   ／￣|          |   |   |
-  | (￣ヽ＿＿＿＿{p}＿ヽ_＿)＿＿{p})
+  | (￣ヽ＿＿＿_ヽ{p}_){p}__)
   ＼二二つ{t}`},
 	"dog": {
 		`             ___

@@ -117,15 +117,16 @@ def cat(H, W, F, B, ls, grow_row=None):
     r += 1
     k.put(r, back - 4, "|")
     c = k.put(r, back - 2, "(￣ヽ")
-    k.fill(r, c, legs[0])
-    k.put(r, legs[0], "{p}")
-    k.fill(r, legs[0] + 1, legs[1] - 1)
-    k.put(r, legs[1] - 1, "ヽ")
-    k.put(r, legs[1] + 1, "_")
-    k.fill(r, legs[1] + 2, last)
-    c = k.put(r, last, ")")
-    k.fill(r, c, c + 2 + ls // 2)
-    k.put(r, c + 2 + ls // 2, "{p})")
+    # Like the original: the first front leg curls into ヽ, and each paw is a
+    # short run closed by ")" just before the next leg. Nothing sticks out
+    # past the last leg.
+    k.fill(r, c, legs[0] - 1)
+    c = k.put(r, legs[0] - 1, "ヽ")
+    for nxt in legs[1:]:
+        if c < nxt - 1:
+            c = k.put(r, c, "{p}")
+        k.fill(r, c, nxt - 1, "_", "_")
+        c = k.put(r, nxt - 1, ")")
     r += 1
     c = k.put(r, back - 4, "＼")
     k.fill(r, c, c + 4, "二", "=")
