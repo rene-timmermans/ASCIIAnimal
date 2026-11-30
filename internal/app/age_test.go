@@ -49,7 +49,7 @@ func TestSpeedChangePreservesWholeAndFractionalAge(t *testing.T) {
 	a.currentTamagotchi.AgeTicks = 299
 	a.advanceTime(a.updateInterval / 2)
 	before := a.ageDuration()
-	a.setSpeed(100)
+	a.applySpeed(100)
 	if delta := a.ageDuration() - before; delta < -time.Microsecond || delta > time.Microsecond {
 		t.Fatal("changing speed changed past age", delta)
 	}
@@ -57,7 +57,7 @@ func TestSpeedChangePreservesWholeAndFractionalAge(t *testing.T) {
 	if a.currentTamagotchi.Stage != "hatchling" {
 		t.Fatal("remaining half tick did not use the new speed")
 	}
-	a.setSpeed(0)
+	a.applySpeed(0)
 	if a.currentTamagotchi.Age != 1 {
 		t.Fatal("slower speed rolled age back")
 	}

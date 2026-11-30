@@ -37,11 +37,17 @@ type App struct {
 	needsRefresh    bool
 	timeAccumulator time.Duration
 	updateInterval  time.Duration
+	// fullSpeedRange lets Options set any pace from 0 to 100% for the rest
+	// of this session (developer use); it is never saved.
+	fullSpeedRange bool
 }
 
 // NewApp returns an instance of the application, initialized with the provided config
 func NewApp(cfg *config.Config) *App {
 	cfg.App.Language = normalizeLanguage(cfg.App.Language)
+	// A saved pace outside the range players can choose moves to the nearest
+	// bound, so every system (and offline catch-up) uses the same pace.
+	cfg.App.SpeedPercent = clampPlayerSpeed(cfg.App.SpeedPercent)
 	app := &App{
 		TApp:           tview.NewApplication(),
 		done:           make(chan struct{}),
@@ -67,6 +73,14 @@ func NewApp(cfg *config.Config) *App {
 		}
 		if app.activity != nil {
 			return app.activityInput(event)
+		}
+		if isFullSpeedKey(event) {
+			app.fullSpeedRange = true
+			if list := app.viewsList["options"]; list != nil {
+				app.generateOptionsList(list) // show the full range of presets
+			}
+			app.goToSection(optionsSection, info)
+			return nil
 		}
 		switch event.Key() {
 		case tcell.KeyCtrlH:
@@ -585,4 +599,14 @@ func maxDuration(a, b time.Duration) time.Duration {
 		return a
 	}
 	return b
+}
+
+// isFullSpeedKey reports Ctrl+Alt+Q, which terminals send either as Ctrl+Q
+// with Alt or as q with Ctrl and Alt.
+func isFullSpeedKey(event *tcell.EventKey) bool {
+	mods := event.Modifiers()
+	if mods&tcell.ModAlt == 0 {
+		return false
+	}
+	return event.Key() == tcell.KeyCtrlQ || (event.Key() == tcell.KeyRune && (event.Rune() == 'q' || event.Rune() == 'Q') && mods&tcell.ModCtrl != 0)
 }

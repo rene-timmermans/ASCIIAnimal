@@ -221,7 +221,7 @@
   "Esc finishes food/care once and returns directly to Status.": "Esc termina la comida o cuidado una vez y vuelve a Estado.",
   "SPEED & LANGUAGE": "VELOCIDAD E IDIOMA",
   "Ctrl+O: choose language and speed. Settings save immediately.": "Ctrl+O: idioma y velocidad. Los ajustes se guardan al instante.",
-  "Speed: 0% = 1 week, 50% = 8 hours, 100% = 5 minutes.": "Velocidad: 0% = 1 semana, 50% = 8 horas, 100% = 5 minutos.",
+  "Speed: 40% to 60%; at 50% hunger goes from 0 to 100 in 8 hours.": "Velocidad: del 40% al 60%; al 50%, el hambre pasa de 0 a 100 en 8 horas.",
   "This is the time for hunger 0 → 100; offline time counts.": "Es el tiempo de hambre 0 → 100; cuenta el tiempo sin conexión.",
   "KEYBOARD CONTROLS": "CONTROLES DEL TECLADO",
   "Esc / Ctrl+S: Status - Return to your tamagotchi": "Esc / Ctrl+S: Estado - Volver a tu tamagotchi",
