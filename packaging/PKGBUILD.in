@@ -5,6 +5,10 @@ pkgdesc='Animated virtual pets and interactive minigames in your terminal'
 arch=('x86_64')
 url='https://github.com/rene-timmermans/ttymagotchi'
 license=('MIT')
+# Fonts for the AA-style pets: DejaVu Sans Mono for symbols such as the
+# guinea pig's ⋂ ears, Noto CJK for katakana and full-width strokes, and a
+# colour emoji font for food, icons and tears.
+depends=('ttf-dejavu' 'noto-fonts-cjk' 'noto-fonts-emoji')
 options=('!strip' '!debug')
 source=("ttymagotchi-${pkgver}-linux-amd64.tar.gz")
 sha256sums=('@BINARY_SHA256@')

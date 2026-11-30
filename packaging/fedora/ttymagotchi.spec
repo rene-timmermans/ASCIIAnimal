@@ -8,6 +8,10 @@ URL: https://github.com/rene-timmermans/ttymagotchi
 Source0: ttymagotchi-%{version}-linux-amd64.tar.gz
 ExclusiveArch: x86_64
 AutoReqProv: no
+# Fonts for the AA-style pets: symbols, katakana/full-width strokes, emoji.
+Requires: dejavu-sans-mono-fonts
+Requires: (google-noto-sans-cjk-vf-fonts or google-noto-sans-cjk-fonts)
+Requires: google-noto-color-emoji-fonts
 
 %description
 Five species, ten growth stages, animated care and eight minigames.
@@ -25,5 +29,6 @@ sh packaging/stage.sh %{buildroot}
 %files
 /usr/bin/ttymagotchi
 /usr/share/applications/ttymagotchi.desktop
+/usr/share/icons/hicolor/*/apps/ttymagotchi.png
 %license /usr/share/licenses/ttymagotchi/LICENSE
 %doc /usr/share/doc/ttymagotchi/README.md

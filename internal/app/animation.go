@@ -176,9 +176,24 @@ func renderActionSprite(t Tamagotchi, kind string, index int, elapsed time.Durat
 			s.put(x+mouthCol, y+mouthRow, icon)
 		}
 	case "sleep":
-		// Keep the requested Zzz close to the head; breathing comes from the body.
+		// Keep the Zzz beside the top of the head, wherever the drawing sits in
+		// its age frame; breathing comes from the body.
 		if frame%2 == 0 {
-			s.put(x+width-5, y, "Zzz")
+			top, _ := poseRows(pose)
+			_, right := cellSpan(pose[top])
+			s.put(min(x+right+2, canvas.width-3), max(0, y+top-1), "Zzz")
+		}
+	case "wash":
+		if growthIndex(t.Stage) == 0 || knownSpecies(t.Species) {
+			addBathTub(s, pose, x, y, frame)
+		}
+	case "brush":
+		if growthIndex(t.Stage) == 0 || knownSpecies(t.Species) {
+			addBrush(s, pose, x, y, frame, mouthRow+1)
+		}
+	case "diaper":
+		if growthIndex(t.Stage) == 0 || knownSpecies(t.Species) {
+			addDiaper(s, pose, x, y, frame)
 		}
 	}
 	rows := make([]string, canvas.height)
@@ -186,4 +201,199 @@ func renderActionSprite(t Tamagotchi, kind string, index int, elapsed time.Durat
 		rows[row] = strings.Join(s[row][:canvas.width], "")
 	}
 	return strings.Join(rows, "\n")
+}
+
+// poseRows returns the first and last rows that contain any drawing.
+func poseRows(pose []string) (top, bottom int) {
+	top, bottom = -1, -1
+	for row, line := range pose {
+		if strings.TrimSpace(line) != "" {
+			if top < 0 {
+				top = row
+			}
+			bottom = row
+		}
+	}
+	return max(0, top), max(0, bottom)
+}
+
+// cellSpan returns the first and last terminal cells of a line that are not
+// blank, or (-1, -1) for a blank line.
+func cellSpan(line string) (first, last int) {
+	first, last = -1, -1
+	column := 0
+	g := uniseg.NewGraphemes(line)
+	for g.Next() {
+		cell := g.Str()
+		width := uniseg.StringWidth(cell)
+		if cell != " " && width > 0 {
+			if first < 0 {
+				first = column
+			}
+			last = column + width - 1
+		}
+		column += width
+	}
+	return first, last
+}
+
+// blank reports whether a scene cell is empty, so effects never cover the pet.
+func (s *spriteScene) blank(x, y int) bool {
+	return y >= 0 && y < sceneHeight && x >= 0 && x < sceneWidth && s[y][x] == " "
+}
+
+// addBathTub seats the pet in a tub of suds: the water hides the lower body,
+// foam shimmers on the surface and bubbles rise beside the pet.
+func addBathTub(s *spriteScene, pose []string, x, y, frame int) {
+	top, bottom := poseRows(pose)
+	depth := max(3, (bottom-top+1)/4)
+	surface := bottom - depth + 1
+	// The tub fits the body at the waterline; everything below the surface,
+	// tail and paws included, is under water.
+	first, last := cellSpan(pose[surface])
+	if first < 0 {
+		return
+	}
+	left, right := max(0, x+first-3), min(sceneWidth-1, x+last+3)
+	for row := surface; row <= bottom+1; row++ {
+		for col := x; col < min(sceneWidth, x+uniseg.StringWidth(pose[min(row, bottom)])); col++ {
+			s.clearCell(col, y+row)
+		}
+	}
+	// Foam crests drift sideways each frame; the walls stay put.
+	for col := left; col <= right; col++ {
+		foam := "~"
+		switch (col + frame) % 5 {
+		case 1:
+			foam = "o"
+		case 3:
+			foam = "O"
+		}
+		s.put(col, y+surface, foam)
+	}
+	for row := surface + 1; row <= bottom+1; row++ {
+		if row == bottom+1 {
+			s.put(left+1, y+row, `\`+strings.Repeat("_", max(0, right-left-3))+`/`)
+		} else {
+			s.put(left, y+row, "|")
+			s.put(right, y+row, "|")
+		}
+	}
+	// Bubbles rise in three columns and pop after three rows.
+	for i, col := range []int{left + 1, (left + right) / 2, right - 1} {
+		step := (frame + i*2) % 4
+		if step == 3 {
+			continue
+		}
+		bubble := []string{"o", "O", "."}[step]
+		row := y + surface - 1 - step
+		for offset := 0; offset < 4; offset++ {
+			if s.blank(col+offset, row) {
+				s.put(col+offset, row, bubble)
+				break
+			}
+			if s.blank(col-offset, row) {
+				s.put(col-offset, row, bubble)
+				break
+			}
+		}
+	}
+}
+
+// addBrush strokes a brush down the body, one row per frame, from just below
+// the mouth to the bottom, then starts the next stroke at the top again, the
+// way fur is brushed. It never covers the face, and loose fur is left behind
+// where the brush has just been.
+func addBrush(s *spriteScene, pose []string, x, y, frame, minRow int) {
+	const brush = "[IIII]="
+	top, bottom := poseRows(pose)
+	start := min(bottom, max(minRow, top+1))
+	end := max(start, bottom-1)
+	// A straight stroke: one column, centred on the body halfway down.
+	first, last := cellSpan(pose[(start+end)/2])
+	if first < 0 {
+		return
+	}
+	col := max(0, min(sceneWidth-len(brush), x+(first+last)/2-len(brush)/2))
+	row := start + frame%(end-start+1)
+	s.put(col, y+row, brush)
+	if row > start {
+		for _, mark := range []struct {
+			dx   int
+			text string
+		}{{-2, "~"}, {len(brush) + 1, ","}} {
+			if s.blank(col+mark.dx, y+row-1) {
+				s.put(col+mark.dx, y+row-1, mark.text)
+			}
+		}
+	}
+}
+
+// addDiaper changes the diaper in four steps: the dirty one sits round the
+// bottom with a whiff of stink, slides off to the side, a fresh one slides
+// in from the other side and then sits snugly with a little sparkle.
+func addDiaper(s *spriteScene, pose []string, x, y, frame int) {
+	top, bottom := poseRows(pose)
+	band := max(top, bottom-1)
+	left, right := sceneWidth, -1
+	for row := band; row <= bottom; row++ {
+		if first, last := cellSpan(pose[row]); first >= 0 {
+			left, right = min(left, first), max(right, last)
+		}
+	}
+	if right < 0 {
+		return
+	}
+	left, right = x+left-1, x+right+1
+	width := right - left + 1
+	fill, offset := "=", 0
+	switch {
+	case frame < 5:
+		fill = ":."
+	case frame < 8:
+		fill, offset = ":.", 3*(frame-4) // the old one slides off to the right
+	case frame < 10:
+		offset = -3 * (10 - frame) // the fresh one slides in from the left
+	}
+	drawDiaper(s, left+offset, y+band, y+bottom, width, fill)
+	switch {
+	case frame < 5:
+		// Stink rises beside the dirty diaper.
+		for i, col := range []int{left - 2, right + 2} {
+			row := y + band - 1 - (frame+i)%2
+			if s.blank(col, row) {
+				s.put(col, row, "~")
+			}
+		}
+	case frame >= 10 && frame%2 == 0:
+		for _, col := range []int{left - 2, right + 2} {
+			if s.blank(col, y+band) {
+				s.put(col, y+band, "*")
+			}
+		}
+	}
+}
+
+// drawDiaper draws a diaper from column left over the band and bottom rows,
+// clipped to the scene.
+func drawDiaper(s *spriteScene, left, bandRow, bottomRow, width int, fill string) {
+	band := []rune(`\` + strings.Repeat(fill, width)[:max(0, width-2)] + `/`)
+	seat := []rune(" " + `\` + strings.Repeat("_", max(0, width-4)) + `/`)
+	for i, r := range band {
+		if col := left + i; col >= 0 && col < sceneWidth {
+			s.clearCell(col, bandRow)
+			s.put(col, bandRow, string(r))
+		}
+	}
+	if bottomRow == bandRow {
+		return
+	}
+	for i, r := range seat {
+		if col := left + i; col >= 0 && col < sceneWidth {
+			s.clearCell(col, bottomRow)
+			if r != ' ' {
+				s.put(col, bottomRow, string(r))
+			}
+		}
+	}
 }

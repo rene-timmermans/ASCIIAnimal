@@ -28,8 +28,18 @@ func TestSixExpressionsAcrossAllGrowthForms(t *testing.T) {
 				faces[face] = true
 				for _, kind := range []string{"food", "sleep", "wash", "brush"} {
 					pose := actionPose(p, kind, 0)
-					if pose[faceRow-1] != idle[faceRow-1] {
-						t.Fatalf("%s %s %s hides Happiness expression", species, stage, kind)
+					if stage == "egg" {
+						if pose[faceRow-1] != idle[faceRow-1] {
+							t.Fatalf("%s %s %s hides Happiness expression", species, stage, kind)
+						}
+						continue
+					}
+					// The pet may lie down while asleep: read the brows at
+					// the cells of the brow slots in the drawing it shows.
+					model := poseModel(p, kind, 0)
+					want := expressionFor(p.Happiness, true)
+					if got := browsAt(pose, model); got != want.brow+want.rightBrow() {
+						t.Fatalf("%s %s %s hides Happiness expression: brows %q, want %q", species, stage, kind, got, want.brow+want.rightBrow())
 					}
 				}
 			}
@@ -97,4 +107,22 @@ func TestNeglectedAgeCareHurtsHealthAtEveryAge(t *testing.T) {
 			t.Fatalf("brushing neglect ignored at %s", stage)
 		}
 	}
+}
+
+// browsAt reads the glyphs a pose shows at the cells of its brow slots.
+func browsAt(pose []string, model petModel) string {
+	row := model.faceRow - 1
+	template := model.lines[row]
+	var out strings.Builder
+	shown := newSpriteScene()
+	shown.put(0, 0, pose[row])
+	for {
+		col := slotColumn(template, "{b}")
+		if col < 0 {
+			break
+		}
+		out.WriteString(shown[0][col])
+		template = strings.Replace(template, "{b}", "b", 1)
+	}
+	return out.String()
 }

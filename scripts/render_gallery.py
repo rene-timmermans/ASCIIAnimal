@@ -9,9 +9,12 @@ from functools import lru_cache
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import tempfile
+import unicodedata
+import warnings
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -23,6 +26,8 @@ MUTED = (154, 174, 190)
 ACCENT = (114, 211, 178)
 SPECIES = {"cat": "Cat", "dog": "Dog", "rabbit": "Rabbit", "guinea_pig": "Guinea pig", "penguin": "Penguin / Tux", "interface": "Interface", "upstream": "Upstream legacy"}
 FONT_PATHS = ["/usr/share/fonts/TTF/DejaVuSansMono.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", "/usr/share/fonts/noto/NotoSansMono-Regular.ttf"]
+# Katakana and full-width strokes in the AA-style art are missing from DejaVu.
+CJK_PATHS = [os.environ.get("TTYMAGOTCHI_CJK_FONT", ""), "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc", "/usr/share/fonts/noto-cjk/NotoSansMonoCJKjp-Regular.otf"]
 EMOJI_PATHS = ["/usr/share/fonts/twemoji/twemoji.ttf", "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"]
 
 
@@ -32,6 +37,23 @@ def font(size):
         if Path(path).exists():
             return ImageFont.truetype(path, size)
     raise SystemExit("Install a DejaVu Sans Mono or Noto Sans Mono font to render the gallery.")
+
+
+@lru_cache(maxsize=16)
+def cjk_font(size):
+    for path in CJK_PATHS:
+        if path and Path(path).exists():
+            return ImageFont.truetype(path, size)
+    warnings.warn("No CJK font found (install noto-fonts-cjk or set TTYMAGOTCHI_CJK_FONT); katakana render as boxes.")
+    return font(size)
+
+
+def needs_cjk(text):
+    return any(unicodedata.east_asian_width(c) in "WFH" for c in text)
+
+
+def shown(path):
+    return path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
 
 
 def emoji_font():
@@ -83,7 +105,7 @@ def text_lines(card, draw, origin, size):
                 draw._image.paste(stamp, (x, y), stamp)
             else:
                 if text.rstrip(" "):
-                    draw.text((x, y), text.rstrip(" "), font=face, fill=TEXT)
+                    draw.text((x, y), text.rstrip(" "), font=cjk_font(size) if needs_cjk(text) else face, fill=TEXT)
             column += cells
 
 
@@ -138,7 +160,7 @@ def sheet(path, title, description, groups, target_width, size):
             canvas.paste(draw_card(card, cw, ch, size), (x, y))
     path.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(path, optimize=True)
-    print(f"{path.relative_to(ROOT)}: {target_width}x{height}, {path.stat().st_size:,} bytes", flush=True)
+    print(f"{shown(path)}: {target_width}x{height}, {path.stat().st_size:,} bytes", flush=True)
     return {"file": path.name, "width": target_width, "height": height, "bytes": path.stat().st_size}
 
 
@@ -154,10 +176,10 @@ def main():
     groups = [(section, [c for c in cards if c["section"] == section]) for section in ["Growth", "Compact", "Expressions", "Idle", "Care", "Food", "Legacy", "Games", "Dialogs"]]
     output = args.output.resolve()
     # Indexed PNGs keep the full atlas memory bounded despite its many frames.
-    artifacts = [sheet(output / "all-art.png", "TTYMAGOTCHI — COMPLETE ASCII & ANIMATION ATLAS", "5 pets × 10 growth forms • every expression • every distinct frame • all food icons • minigames • refusals • legacy artwork", groups, 18000, 9)]
+    artifacts = [sheet(output / "all-art.png", "TTYMAGOTCHI — COMPLETE ASCII & ANIMATION ATLAS", "5 pets × 10 growth forms • every expression • every distinct frame • all food icons • minigames • refusals • legacy artwork", groups, 30000, 9)]
     for species in data["species"]:
         subset = [(section, [c for c in selected if c["species"] == species]) for section, selected in groups]
-        artifacts.append(sheet(output / f"{species}.png", f"TTYMAGOTCHI — {SPECIES[species].upper()}", "Complete species sheet • ten growth stages • all distinct frames and expressions", subset, 6000, 11))
+        artifacts.append(sheet(output / f"{species}.png", f"TTYMAGOTCHI — {SPECIES[species].upper()}", "Complete species sheet • ten growth stages • all distinct frames and expressions", subset, 9000, 11))
     samples = []
     for label, stage in [("Eating", "adult"), ("Sleeping", "adult"), ("Washing", "adult"), ("Diaper", "baby"), ("Brushing", "adult"), ("Refusal (sleep / full stomach)", "adult")]:
         selected = [c for c in cards if c["section"] == "Care" and c["species"] == "cat" and c["stage"] == stage and c["label"] == label]
@@ -205,7 +227,7 @@ def main():
     motion_path = output / "behaviours.gif"
     movie[0].save(motion_path, save_all=True, append_images=movie[1:], duration=400, loop=0, disposal=2, optimize=False)
     artifacts.append({"file": motion_path.name, "width": width, "height": height, "frames": Image.open(motion_path).n_frames, "frame_samples": 24, "duration_ms": 9600, "bytes": motion_path.stat().st_size})
-    print(f"{motion_path.relative_to(ROOT)}: {width}x{height}, 24 frames, {motion_path.stat().st_size:,} bytes", flush=True)
+    print(f"{shown(motion_path)}: {width}x{height}, 24 frames, {motion_path.stat().st_size:,} bytes", flush=True)
     digest = hashlib.sha256()
     for path in sorted((ROOT / "internal/app").glob("*.go")):
         if not path.name.endswith("_test.go"):
