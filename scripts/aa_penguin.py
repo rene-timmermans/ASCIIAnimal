@@ -20,7 +20,7 @@ from aa_cat import Canvas  # noqa: E402
 MIRROR = {"/": "\\", "\\": "/", "(": ")", ")": "(", "／": "＼", "＼": "／", "ヽ": "ノ", "ノ": "ヽ", "<": ">", ">": "<"}
 
 
-def tux(X, W, rows, grow_row=None, shell=False):
+def tux(X, W, rows, grow_row=None, shell=False, asleep=False):
     """X: left column of the head, W: head width (even), rows: belly rows.
     Everything is mirrored exactly around the middle column."""
     k = Canvas()
@@ -68,10 +68,16 @@ def tux(X, W, rows, grow_row=None, shell=False):
     pair(4, X - 1, "/")
     pair(4, mid - bw, "／")
     span(4, mid - bw + 2, "￣", "-")
-    # Flippers hang from the shoulders, their tips {p} out to the sides.
-    pair(5, X - 3, "/")
-    pair(6, X - 4, "{p}")
-    pair(6, X - 3, "/")
+    if asleep:
+        # Hunched up asleep: the flippers fold against the sides.
+        for row in (6, 7):
+            if row < 5 + rows - 1:
+                pair(row, X, ")")
+    else:
+        # Flippers hang from the shoulders, their tips {p} out to the sides.
+        pair(5, X - 3, "/")
+        pair(6, X - 4, "{p}")
+        pair(6, X - 3, "/")
     grow_at = None
     for i in range(rows):
         row = 5 + i
@@ -90,6 +96,8 @@ def tux(X, W, rows, grow_row=None, shell=False):
     pair(r, X, "＼")
     span(r, X + 2)
     r += 1
+    if asleep:  # sitting on the feet
+        return k.lines()
     # Big flat feet.
     k.put(r, mid - 6, "(＿＿)")
     k.put(r, mid + 1, "(＿＿)")
@@ -101,8 +109,22 @@ def tux(X, W, rows, grow_row=None, shell=False):
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "portraits"
-    if len(sys.argv) > 2:
-        raise SystemExit(f"unknown pose {sys.argv[2]}")
+    pose = sys.argv[2] if len(sys.argv) > 2 else ""
+    if pose and pose not in ("sleep", "inhale"):
+        raise SystemExit(f"unknown pose {pose}")
+    if pose:
+        # Asleep Tux sits hunched on his feet: a shorter belly, flippers
+        # folded; breathing in swells the belly a row.
+        up = 1 if pose == "inhale" else 0
+        if mode == "portraits":
+            blocks = [tux(10, 14, 3 + up, asleep=True), tux(12, 16, 4 + up, asleep=True), tux(14, 18, 6 + up, asleep=True)]
+        elif mode == "artwork":
+            blocks = [tux(3, 12, 0, shell=True), tux(4, 12, 1 + up, asleep=True), tux(4, 12, 2 + up, asleep=True)]
+            blocks += [tux(4, W, rows + up, asleep=True) for W, rows in ((12, 2), (14, 2), (14, 3), (14, 4), (16, 4), (16, 5))]
+        else:
+            raise SystemExit(__doc__)
+        print("\n=====\n".join("\n".join(b) for b in blocks))
+        return
     if mode == "portraits":
         blocks = [tux(10, 14, 5, 2), tux(12, 16, 6, 3), tux(14, 18, 8)]
     elif mode == "artwork":

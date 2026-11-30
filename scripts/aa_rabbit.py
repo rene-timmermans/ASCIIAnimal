@@ -21,9 +21,10 @@ from aa_cat import Canvas  # noqa: E402
 FLICK = False  # draw the upright ear bent further at its knee
 
 
-def head(k, H, W, E):
+def head(k, H, W, E, laid=False):
     """Two long ears of E rows on a round, chubby face with whiskers beside
-    the mouth. W must be odd. Returns (mid, first row below the face)."""
+    the mouth. W must be odd. laid: asleep, the upright ear lies flat back
+    over the body (E is then 1). Returns (mid, first row below the face)."""
     mid = H + W // 2
     # Left ear: straight from the crown up to a bend, then leaning left
     # (rows of equal width) to a narrow rounded tip. When it flicks (FLICK)
@@ -41,8 +42,16 @@ def head(k, H, W, E):
         rest, flick = [], []
     upper = flick if FLICK else rest
     shape = upper + [(0, 3) if E >= 3 else (0, 2)] * (E - len(upper))
-    k.put(0, base + shape[0][0] + 1, "_")
-    for r in range(1, E + 1):
+    if laid:
+        # The ear lies back from the crown along the back, tip (＜) behind.
+        tip = H - (W + 1) // 2 - 2
+        k.fill(0, tip + 2, base + 3)
+        k.put(1, tip, "＜")
+        k.fill(1, tip + 2, base + 3)
+        shape = []
+    else:
+        k.put(0, base + shape[0][0] + 1, "_")
+    for r in range(1, E + 1 if shape else 1):
         lo, ro = shape[r - 1]
         nl, nr = shape[r] if r < E else (lo, ro)
         if r == 1:
@@ -134,6 +143,29 @@ def rabbit(H, W, E, F, B, grow_row=None):
     return out
 
 
+def sleeping(L, W=9, inhale=False):
+    """Asleep as a round bun: the upright ear lies flat back over the body,
+    the lopped ear still hangs along the cheek, a front paw is tucked under
+    the chin and the cotton tail sits at the back. L: body length behind
+    the head. Breathing in swells the flank a cell."""
+    k = Canvas()
+    H = L + 4                     # head's left column
+    E = 1
+    mid, r = head(k, H, W, E, laid=True)
+    b = 1 if inhale else 0
+    left = H - L - 1              # rump
+    k.put(2, left + 1 - b, "／")
+    for row in (3, 4, 5):
+        k.put(row, left - b, "(")
+    k.put(4, (left + H) // 2, "{c}")
+    k.put(5, left - 2 - b, "{t}")
+    chin = r - 1                  # the belly runs into the chin line
+    k.put(chin, left + 1 - b, "＼")
+    k.fill(chin, left + 3 - b, H - 3)
+    k.put(chin, H - 3, "({p})")
+    return k.lines()
+
+
 def hatchling(H=3, W=9, E=1):
     """Bunny with short new ears peeking out of the broken shell."""
     k = Canvas()
@@ -177,10 +209,23 @@ def baby(H=7, W=9, E=2):
 def main():
     global FLICK
     mode = sys.argv[1] if len(sys.argv) > 1 else "portraits"
-    if len(sys.argv) > 2:
-        if sys.argv[2] != "flick":
-            raise SystemExit(f"unknown pose {sys.argv[2]}")
-        FLICK = True
+    pose = sys.argv[2] if len(sys.argv) > 2 else ""
+    if pose and pose not in ("flick", "sleep", "inhale"):
+        raise SystemExit(f"unknown pose {pose}")
+    FLICK = pose == "flick"
+    if pose in ("sleep", "inhale"):
+        breath = pose == "inhale"
+        if mode == "portraits":
+            blocks = [sleeping(9, 9, breath), sleeping(11, 11, breath), sleeping(13, 13, breath)]
+        elif mode == "artwork":
+            # The hatchling sleeps in its shell; then baby, toddler and the
+            # compact forms for levels 4-9.
+            blocks = [hatchling(), sleeping(6, 9, breath), sleeping(7, 9, breath)]
+            blocks += [sleeping(L, 9, breath) for L in (7, 8, 8, 9, 9, 10)]
+        else:
+            raise SystemExit(__doc__)
+        print("\n=====\n".join("\n".join(b) for b in blocks))
+        return
     if mode == "portraits":
         blocks = [rabbit(12, 9, 4, 2, 3, 1), rabbit(14, 11, 5, 3, 3, 1), rabbit(16, 13, 6, 4, 4, 2)]
     elif mode == "artwork":
