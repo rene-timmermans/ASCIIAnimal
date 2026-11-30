@@ -20,31 +20,35 @@ def head(k, H, W, E):
     """Two long ears of E rows on a round, chubby face with whiskers beside
     the mouth. W must be odd. Returns (mid, first row below the face)."""
     mid = H + W // 2
-    # Left ear stands up from the crown and curves gently backwards towards
-    # its tip, which flicks ({a}). Lower rows are straight, upper rows lean.
-    base = H + 2
-    lean = max(0, min(2, E - 2))
-    def off(r):  # column offset at row r (1 = tip, E = base); steps of one
-        return -max(0, lean - (r - 1))
-    k.put(0, base + off(1) + 1, "_")
+    # Left ear stands up from the crown: narrow, rounded tip that leans
+    # back, widening about halfway down to a broader base. Each edge moves
+    # at most one column per row. (left, right) offsets from the tip down.
+    base = H + 1
+    shape = [(-2, 0), (-1, 1), (-1, 2)] if E >= 4 else [(-1, 1), (-1, 2), (0, 3)][-E:] if E >= 2 else [(0, 2)]
+    shape = shape + [(0, 3)] * (E - len(shape))
+    k.put(0, base + shape[0][0] + 1, "_")
     for r in range(1, E + 1):
-        c = base + off(r)
-        slant = r < E and off(r) < off(r + 1)
+        lo, ro = shape[r - 1]
+        nl, nr = shape[r] if r < E else (lo, ro)
         if r == 1:
-            k.put(r, c, "/")
-            k.put(r, c + 2, "{a}")
-        else:
-            k.put(r, c, "\\" if slant else "|")
-            k.put(r, c + 2, "\\" if slant else "|")
-    # Right ear is lopped: it folds over at the crown and hangs down along
-    # the cheek, ending in a rounded tip.
-    top = E
-    k.fill(top, H + W - 3, H + W + 1, "_", "_")
-    k.put(top + 1, H + W + 1, "\\")
-    for i, row in enumerate(range(top + 2, top + 5)):
-        k.put(row, H + W + 2, "\\" if i == 0 else "|")
-        k.put(row, H + W + 4, "\\" if i == 0 else "|")
-    k.put(top + 5, H + W + 2, "(_)")
+            k.put(r, base + lo, "/")
+            k.put(r, base + ro, "{a}")
+            continue
+        k.put(r, base + lo, "\\" if lo < nl else "|")
+        k.put(r, base + ro, "\\" if ro < nr else "/" if ro > nr else "|")
+    # Right ear is lopped: rooted on the crown, it folds over and drapes
+    # down along the cheek as a heavy flap with two edges all the way.
+    root = H + W - 1
+    k.fill(E, root, root + 3, "_", "_")
+    k.put(E + 1, root + 2, "\\")
+    k.put(E + 1, root + 4, "\\")
+    k.put(E + 2, root + 3, "\\")
+    k.put(E + 2, root + 5, "\\")
+    k.put(E + 3, root + 4, "|")
+    k.put(E + 3, root + 6, "|")
+    k.put(E + 4, root + 4, "|")
+    k.put(E + 4, root + 6, "|")
+    k.put(E + 5, root + 4, "(_)")
     r = E + 1
     k.put(r, H, "／")
     k.fill(r, H + 2, H + W - 1, "￣", "-")
@@ -112,7 +116,7 @@ def rabbit(H, W, E, F, B, grow_row=None):
     return out
 
 
-def hatchling(H=7, W=9, E=1):
+def hatchling(H=3, W=9, E=1):
     """Bunny with short new ears peeking out of the broken shell."""
     k = Canvas()
     mid, r = head(k, H, W, E)
