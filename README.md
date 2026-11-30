@@ -2,8 +2,8 @@
 
 <img src="packaging/icons/ttymagotchi-256.png" width="64" alt="TTYmagotchi-icoon">
 
-Een geanimeerd virtueel huisdier in je terminal. Het begint met een geheimzinnig ei. Wat eruit komt, en
-hoe het opgroeit als je er goed voor zorgt, ontdek je pas als je het zelf meemaakt.
+Een geanimeerd virtueel huisdier in je terminal. Broed een mysterieus ei uit en zorg voor een nieuw huisdier,
+van ei tot volwassen, getekend in de ronde stijl van Japanse ASCII-art.
 
 TTYmagotchi is een fork van [Termagotchi](https://github.com/ezeoleaf/termagotchi) van
 [Eze Olea Figueroa](https://github.com/ezeoleaf), gebaseerd op v0.2.0. De oorspronkelijke geschiedenis,
