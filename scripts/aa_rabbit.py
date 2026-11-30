@@ -20,14 +20,22 @@ def head(k, H, W, E):
     """Two long ears of E rows on a round, chubby face with whiskers beside
     the mouth. W must be odd. Returns (mid, first row below the face)."""
     mid = H + W // 2
-    # Left ear stands up; its tip {a} flicks.
-    left = H + 2
-    k.put(0, left + 1, "_")
-    k.put(1, left, "/")
-    k.put(1, left + 2, "{a}")
-    for r in range(2, E + 1):
-        k.put(r, left, "|")
-        k.put(r, left + 2, "|")
+    # Left ear stands up from the crown and curves gently backwards towards
+    # its tip, which flicks ({a}). Lower rows are straight, upper rows lean.
+    base = H + 2
+    lean = max(0, min(2, E - 2))
+    def off(r):  # column offset at row r (1 = tip, E = base); steps of one
+        return -max(0, lean - (r - 1))
+    k.put(0, base + off(1) + 1, "_")
+    for r in range(1, E + 1):
+        c = base + off(r)
+        slant = r < E and off(r) < off(r + 1)
+        if r == 1:
+            k.put(r, c, "/")
+            k.put(r, c + 2, "{a}")
+        else:
+            k.put(r, c, "\\" if slant else "|")
+            k.put(r, c + 2, "\\" if slant else "|")
     # Right ear is lopped: it folds over at the crown and hangs down along
     # the cheek, ending in a rounded tip.
     top = E
