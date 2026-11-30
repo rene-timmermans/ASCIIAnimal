@@ -39,7 +39,6 @@ De huidige versie is **0.4.0**.
 
 - Volledig met het toetsenbord: menu's met pijltjes en Enter, statusbalken per procent, een
   gebeurtenissenlog en voortgang die doorloopt terwijl je weg bent.
-- Een instelbaar tempo, van een week tot vijf minuten voor een volle maag.
 
 ## Installeren
 
@@ -116,7 +115,7 @@ en dan kies je zelf tussen **Stoppen met voeren** en **Toch voeren**.
 De levensfasen volgen gesimuleerde speldagen: ei (dag 0), kuiken (1), baby (2), peuter (3), jong (4),
 kind (5), voortiener (7), tiener (9), adolescent (12) en volwassen (14). Het tempo in Opties bepaalt hoe
 snel dat gaat: op 50% (standaard) duurt een speldag 24 uur en gaat Honger in acht uur van vol naar
-uitgehongerd; op 100% duurt een speldag 15 minuten. Tijd waarin je weg bent telt mee, met het opgeslagen tempo.
+uitgehongerd. Tijd waarin je weg bent telt mee, met het opgeslagen tempo.
 
 Je huisdier en instellingen staan in `~/.config/ttymagotchi/config.yml`. Een bestaande Termagotchi-save wordt
 bij de eerste start overgenomen; het origineel blijft ongewijzigd.
