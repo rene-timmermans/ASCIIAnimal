@@ -194,6 +194,16 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 			paw = "\\"
 		}
 	}
+	if alive && kind == "refuse" && frame%2 == 1 && headFusedToBody(t.Species) {
+		lines := make([]string, len(model.lines))
+		for i, line := range model.lines {
+			if i >= model.faceRow-1 && i <= model.mouthRow {
+				line = turnFace(line)
+			}
+			lines[i] = line
+		}
+		model.lines = lines
+	}
 	rows := make([]string, len(model.lines))
 	for i, line := range model.lines {
 		line = strings.Replace(line, "{b}", emotion.brow, 1)
@@ -229,12 +239,60 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 			}
 		}
 	}
-	if alive && kind == "refuse" && frame%2 == 1 {
-		for i := 0; i <= model.mouthRow; i++ {
+	if alive && kind == "refuse" && frame%2 == 1 && !headFusedToBody(t.Species) {
+		// The head shakes; the body stays. The rabbit's jaw line (with the
+		// tip of its lopped ear) sits one row below the mouth.
+		last := model.mouthRow
+		if t.Species == "rabbit" {
+			last++
+		}
+		for i := 0; i <= last; i++ {
 			rows[i] = "  " + rows[i]
 		}
 	}
 	return padPoseInFrame(rows, petArtSize(t))
+}
+
+// headFusedToBody reports whether the head has no neck to turn on, so that
+// shifting it would tear the outline (the guinea pig's loaf, Tux's body).
+// Those turn their face inside the head instead.
+func headFusedToBody(species string) bool {
+	return species == "guinea_pig" || species == "penguin"
+}
+
+// turnFace moves the face on one template row a cell to the right inside
+// the head: brows, eyes, the mouth or beak and the whiskers, with the eye
+// patches and beak edges that hug them. The outline stays where it is. A
+// row is left alone when there is no free cell after the face.
+func turnFace(line string) string {
+	start, end := -1, -1
+	for _, slot := range []string{"{b}", "{e}", "{m}"} {
+		if i := strings.Index(line, slot); i >= 0 && (start < 0 || i < start) {
+			start = i
+		}
+		if i := strings.LastIndex(line, slot); i >= 0 && i+len(slot) > end {
+			end = i + len(slot)
+		}
+	}
+	if start < 0 {
+		return line
+	}
+	if i := strings.Index(line, "ミ"); i >= 0 && i < start {
+		start = i
+	}
+	if i := strings.LastIndex(line, "彡"); i >= 0 && i+len("彡") > end {
+		end = i + len("彡")
+	}
+	if start > 0 && strings.ContainsAny(line[start-1:start], "(<") {
+		start--
+	}
+	if end < len(line) && strings.ContainsAny(line[end:end+1], ")>") {
+		end++
+	}
+	if end >= len(line) || line[end] != ' ' {
+		return line
+	}
+	return line[:start] + " " + line[start:end] + line[end+1:]
 }
 
 // A tear starts at an eye and follows a short path down the cheek. Each cycle
@@ -327,8 +385,9 @@ func eggPose(t Tamagotchi, kind string, frame int) []string {
 		}
 	}
 	if kind == "refuse" && frame%2 == 1 {
-		for i := 0; i <= model.mouthRow; i++ {
-			rows[i] = "  " + rows[i]
+		// The egg has no separate head: it wobbles as a whole.
+		for i := range rows {
+			rows[i] = " " + rows[i]
 		}
 	}
 	if t.IsAlive && t.Health > 0 && kind == "idle" {
