@@ -300,40 +300,31 @@ func addBathTub(s *spriteScene, pose []string, x, y, frame int) {
 	}
 }
 
-// addBrush sweeps a brush back and forth across the middle of the body and
-// leaves a tuft of loose fur behind it. It stays at or below minRow, so it
-// never covers the face of a pet with a big head and a small body.
+// addBrush strokes a brush down the body, one row per frame, from just below
+// the mouth to the bottom, then starts the next stroke at the top again, the
+// way fur is brushed. It never covers the face, and loose fur is left behind
+// where the brush has just been.
 func addBrush(s *spriteScene, pose []string, x, y, frame, minRow int) {
 	const brush = "[IIII]="
 	top, bottom := poseRows(pose)
-	row := min(bottom, max(minRow, top+(bottom-top)*3/5))
-	first, last := cellSpan(pose[row])
+	start := min(bottom, max(minRow, top+1))
+	end := max(start, bottom-1)
+	// A straight stroke: one column, centred on the body halfway down.
+	first, last := cellSpan(pose[(start+end)/2])
 	if first < 0 {
 		return
 	}
-	from := max(0, x+first-1)
-	to := max(from, min(sceneWidth-len(brush), x+last-len(brush)+2))
-	span := max(1, (to-from)/2)
-	// Ping-pong: two cells per frame, out and back again.
-	step := frame % (2 * span)
-	if step > span {
-		step = 2*span - step
-	}
-	col := from + 2*step
-	if col > to {
-		col = to
-	}
+	col := max(0, min(sceneWidth-len(brush), x+(first+last)/2-len(brush)/2))
+	row := start + frame%(end-start+1)
 	s.put(col, y+row, brush)
-	tuft := col - 2
-	if frame%(2*span) >= span {
-		tuft = col + len(brush) + 1
-	}
-	for _, mark := range []struct {
-		dx, dy int
-		text   string
-	}{{0, -1, "~"}, {1, 1, ","}} {
-		if s.blank(tuft+mark.dx, y+row+mark.dy) {
-			s.put(tuft+mark.dx, y+row+mark.dy, mark.text)
+	if row > start {
+		for _, mark := range []struct {
+			dx   int
+			text string
+		}{{-2, "~"}, {len(brush) + 1, ","}} {
+			if s.blank(col+mark.dx, y+row-1) {
+				s.put(col+mark.dx, y+row-1, mark.text)
+			}
 		}
 	}
 }
