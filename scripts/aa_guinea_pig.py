@@ -6,7 +6,7 @@ r"""Generate the AA-style guinea pig on an exact terminal-cell canvas.
 
 A lying "loaf" seen from the side with a big head at the front, turned
 towards the viewer so both eyes show; the head grows along with the body.
-Shaggy fur on the back, tiny ｎ ears, whiskers beside the mouth, two little
+Shaggy fur on the back, tiny round ⋂ ears, whiskers beside the mouth, two little
 feet and no tail.
 Slots: {b} brow, {e} eye, {m} mouth, {c} care contact, {p} paw.
 """
@@ -30,9 +30,15 @@ def guinea_pig(L, rows=0, grow_row=None, shell=False):
     mid = hx + W // 2
     d = min(W // 4 + 1, W // 2 - 2)  # eyes close to the snout
     # Head: rounded crown with tiny ears, slightly above the back.
-    k.put(0, hx + 2, "ｎ")
-    k.fill(0, hx + 4, hx + W - 3)
-    k.put(0, hx + W - 3, "ｎ")
+    # Tiny round ears (⋂: fixed one-cell width, unlike the ambiguous ∩),
+    # mirrored around the middle of the head.
+    k.put(0, hx + 2, "⋂")
+    n = W - 5                        # cells between the ears
+    k.fill(0, hx + 3, hx + 3 + n // 2 - (n // 2) % 2)
+    centre = hx + 3 + n // 2 - (n // 2) % 2
+    c = k.put(0, centre, "_" * (n - 2 * (n // 2 - (n // 2) % 2)))
+    k.fill(0, c, hx + W - 2)
+    k.put(0, hx + W - 2, "⋂")
     k.put(1, hx, "／")
     k.put(1, mid - d, "{b}")
     k.put(1, mid + d, "{b}")
