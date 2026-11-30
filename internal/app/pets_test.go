@@ -394,7 +394,7 @@ func TestEverySpeciesKeepsItsAgeFrameDuringMotion(t *testing.T) {
 // Species redrawn in the AA style mix wide katakana with narrow strokes. An
 // East Asian Ambiguous glyph is one cell in some terminals and two in others,
 // which would shear every row after it, so those glyphs are not allowed.
-var aaStyleSpecies = []string{"cat", "dog"}
+var aaStyleSpecies = petSpecies
 
 func TestAAStyleArtAvoidsAmbiguousWidth(t *testing.T) {
 	check := func(name string, art string) {
