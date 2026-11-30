@@ -42,7 +42,12 @@ sudo dnf install ./ttymagotchi-0.3.2-1.x86_64.rpm
 ```
 
 Packages install `/usr/bin/ttymagotchi` and an application menu entry that opens a
-terminal. A terminal with UTF-8, emoji support and a monospace font is recommended.
+terminal. They also pull in the fonts the pets are drawn with: DejaVu Sans Mono,
+Noto Sans CJK (katakana and full-width strokes) and Noto Color Emoji. Install the
+packages with `apt`, `dnf` or `pacman` as shown so these come along; a plain
+`dpkg -i` does not install dependencies. With the portable binary or `go install`,
+install those fonts yourself, for example `sudo pacman -S ttf-dejavu noto-fonts-cjk
+noto-fonts-emoji`. Terminals pick them up as fallback fonts automatically.
 Check downloaded files against the release's `SHA256SUMS` with `sha256sum -c`.
 These packages belong to this fork; the original Termagotchi AUR/Homebrew packages
 continue to install the upstream project.

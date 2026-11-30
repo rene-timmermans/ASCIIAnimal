@@ -32,9 +32,9 @@ case "$family" in
    id builder >/dev/null 2>&1 || useradd -m builder
    chmod 755 "$work"
    chown -R builder "$work"
-   su builder -c "cd '$work' && makepkg --noconfirm"
+   su builder -c "cd '$work' && makepkg --noconfirm --nodeps"
   else
-   makepkg --noconfirm
+   makepkg --noconfirm --nodeps
   fi
   cp ./*.pkg.tar.zst "$output/"
   ;;
