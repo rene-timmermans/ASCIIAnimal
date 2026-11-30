@@ -30,6 +30,8 @@ func RunArtPreview() error {
 	tired := false
 	compact := false
 	elapsed := time.Duration(0)
+	var trimKey previewTrimKey
+	trimKnown, trimTop, trimBottom := false, 0, 0
 	render := func() {
 		if !paused {
 			elapsed = time.Since(started)
@@ -51,12 +53,31 @@ func RunArtPreview() error {
 		if action == 0 {
 			art = strings.Join(actionPose(pet, "idle", int(elapsed/(400*time.Millisecond))), "\n")
 		}
+		// Trim the same blank margin from every frame of this action. Trimming
+		// each frame on its own made the pet jump whenever an effect such as
+		// Zzz or a bubble appeared above it. The margin is measured once per
+		// state on the first frame, with one row to spare above (Zzz) and below
+		// (the bottom of the bath tub); per-tick sampling was too slow under
+		// the race detector.
 		rows := strings.Split(art, "\n")
-		for len(rows) > 0 && strings.TrimSpace(rows[0]) == "" {
-			rows = rows[1:]
+		key := previewTrimKey{species, stage, mood, action, food, tired, compact}
+		if key != trimKey || !trimKnown {
+			trimKey, trimKnown = key, true
+			sample := strings.Split(renderActionSprite(pet, kinds[action], food, 0), "\n")
+			if action == 0 {
+				sample = actionPose(pet, "idle", 0)
+			}
+			trimTop, trimBottom = len(sample), 0
+			for row, line := range sample {
+				if strings.TrimSpace(line) != "" {
+					trimTop, trimBottom = min(trimTop, row), max(trimBottom, row)
+				}
+			}
+			trimTop, trimBottom = max(0, trimTop-1), trimBottom+1
 		}
-		for len(rows) > 0 && strings.TrimSpace(rows[len(rows)-1]) == "" {
-			rows = rows[:len(rows)-1]
+		trimBottom = min(trimBottom, len(rows)-1)
+		if trimTop <= trimBottom && trimBottom < len(rows) {
+			rows = rows[trimTop : trimBottom+1]
 		}
 		state := ""
 		if paused {
@@ -151,4 +172,11 @@ func RunArtPreview() error {
 		}
 	}()
 	return terminal.SetRoot(layout, true).SetFocus(view).EnableMouse(true).Run()
+}
+
+// previewTrimKey identifies what the preview shows; the blank margin around
+// the art only changes when one of these does.
+type previewTrimKey struct {
+	species, stage, mood, action, food int
+	tired, compact                     bool
 }

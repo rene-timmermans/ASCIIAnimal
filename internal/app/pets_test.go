@@ -1,6 +1,8 @@
 package app
 
 import (
+	"fmt"
+	"golang.org/x/text/width"
 	"strings"
 	"testing"
 	"time"
@@ -383,6 +385,154 @@ func TestEverySpeciesKeepsItsAgeFrameDuringMotion(t *testing.T) {
 							}
 						}
 					}
+				}
+			}
+		}
+	}
+}
+
+// Species redrawn in the AA style mix wide katakana with narrow strokes. An
+// East Asian Ambiguous glyph is one cell in some terminals and two in others,
+// which would shear every row after it, so those glyphs are not allowed.
+var aaStyleSpecies = petSpecies
+
+func TestAAStyleArtAvoidsAmbiguousWidth(t *testing.T) {
+	check := func(name string, art string) {
+		for _, r := range slotPlaceholders.Replace(art) {
+			if width.LookupRune(r).Kind() == width.EastAsianAmbiguous {
+				t.Errorf("%s: %q (U+%04X) has ambiguous terminal width", name, r, r)
+			}
+		}
+	}
+	check("egg", eggArt)
+	for _, species := range aaStyleSpecies {
+		for i, art := range petPortraits[species] {
+			check(fmt.Sprintf("%s portrait %d", species, i), art)
+		}
+		for i, art := range petArtwork[species] {
+			check(fmt.Sprintf("%s artwork %d", species, i), art)
+		}
+	}
+}
+
+func TestSlotColumnCountsCellsNotBytes(t *testing.T) {
+	if got := slotColumn("／＞ {b} {e}", "{e}"); got != 7 {
+		t.Fatalf("slotColumn = %d, want 7", got)
+	}
+	if got := slotColumn("no slot", "{e}"); got != -1 {
+		t.Fatalf("slotColumn = %d, want -1", got)
+	}
+}
+
+func TestCatMouthCentredBetweenEyes(t *testing.T) {
+	for _, stage := range growthStages[4:] {
+		p := *newDefaultTamagotchi("Test")
+		p.Species, p.Stage = "cat", stage
+		m := animalModel(p)
+		if 2*m.mouthCol != m.eyeCol+m.secondEyeCol {
+			t.Errorf("%s: mouth at %d, eyes at %d and %d", stage, m.mouthCol, m.eyeCol, m.secondEyeCol)
+		}
+	}
+}
+
+func TestAACatTailEndsInTipThatFlicks(t *testing.T) {
+	for _, compact := range []bool{false, true} {
+		for _, stage := range growthStages[2:] {
+			p := *newDefaultTamagotchi("Tail")
+			p.Species, p.Stage, p.compactArt = "cat", stage, compact
+			still := strings.Join(actionPose(p, "idle", 0), "\n")
+			flick := strings.Join(actionPose(p, "idle", 3), "\n")
+			if !strings.Contains(still, "つ") || strings.Contains(still, "ノ\n") {
+				t.Fatalf("%s compact=%v: resting tail should end in つ", stage, compact)
+			}
+			if !strings.Contains(flick, "ノ") || strings.Count(flick, "つ") != strings.Count(still, "つ")-1 {
+				t.Fatalf("%s compact=%v: tail tip does not flick", stage, compact)
+			}
+			for _, line := range strings.Split(still, "\n") {
+				if i := strings.Index(line, "つ"); i >= 0 && strings.TrimSpace(line[i+len("つ"):]) != "" {
+					t.Fatalf("%s compact=%v: something follows the tail tip: %q", stage, compact, line)
+				}
+			}
+		}
+	}
+}
+
+func TestCompactArtRespectsHeightLimit(t *testing.T) {
+	for _, species := range petSpecies {
+		for _, stage := range growthStages[1:] {
+			p := *newDefaultTamagotchi("Limit")
+			p.Species, p.Stage, p.compactArt, p.artHeightLimit = species, stage, true, 13
+			if rows := actionPose(p, "idle", 0); len(rows) > 13 {
+				t.Errorf("%s %s: %d rows, limit 13", species, stage, len(rows))
+			}
+		}
+	}
+}
+
+func TestRabbitEarFlickBendsOnlyTheEar(t *testing.T) {
+	for _, compact := range []bool{false, true} {
+		for _, stage := range growthStages[1:] {
+			p := *newDefaultTamagotchi("Ear")
+			p.Species, p.Stage, p.compactArt, p.Happiness = "rabbit", stage, compact, 70
+			rest, flick := actionPose(p, "idle", 0), actionPose(p, "idle", 4)
+			if len(rest) != len(flick) {
+				t.Fatalf("%s compact=%v: flick changes the height", stage, compact)
+			}
+			face := animalModel(p).faceRow - 1 // brow row: everything from here down stays put
+			changed := false
+			for i := range rest {
+				if rest[i] != flick[i] {
+					if i >= face {
+						t.Fatalf("%s compact=%v: flick changes row %d below the ear:\n%q\n%q", stage, compact, i, rest[i], flick[i])
+					}
+					changed = true
+				}
+			}
+			if !changed && growthIndex(stage) > 1 {
+				t.Fatalf("%s compact=%v: the ear does not flick", stage, compact)
+			}
+		}
+	}
+}
+
+// Refusing shakes the head; it must never tear the body. Animals with a neck
+// move their head, while the guinea pig and Tux (head fused to the body) only
+// turn their face inside an outline that stays put.
+func TestRefusalMovesOnlyTheHead(t *testing.T) {
+	// Stated here, not taken from the code under test, so a regression in
+	// headFusedToBody cannot switch its own check off.
+	fused := map[string]bool{"guinea_pig": true, "penguin": true}
+	faceGlyphs := strings.NewReplacer("(", " ", ")", " ", "<", " ", ">", " ", "ミ", "  ", "彡", "  ",
+		"^", " ", "⋂", " ", "●", " ", "ω", " ", "ᴗ", " ", "-", " ", "~", " ", "∩", " ", ";", " ", ".", " ")
+	for _, compact := range []bool{false, true} {
+		for _, species := range petSpecies {
+			for _, stage := range growthStages[1:] {
+				p := *newDefaultTamagotchi("No")
+				p.Species, p.Stage, p.compactArt, p.Happiness = species, stage, compact, 70
+				still, shake := actionPose(p, "refuse", 0), actionPose(p, "refuse", 1)
+				model := animalModel(p)
+				head := model.mouthRow
+				if species == "rabbit" {
+					head++
+				}
+				moved := false
+				for i := range still {
+					a, b := strings.TrimRight(still[i], " "), strings.TrimRight(shake[i], " ")
+					if a != b {
+						moved = true
+						if i > head {
+							t.Fatalf("%s %s compact=%v: refusal changes body row %d:\n%q\n%q", species, stage, compact, i, a, b)
+						}
+					}
+					if !fused[species] && i <= head && a != "" && a == b {
+						t.Fatalf("%s %s compact=%v: head row %d stays behind while the head shakes: %q", species, stage, compact, i, a)
+					}
+					if fused[species] && strings.TrimRight(faceGlyphs.Replace(a), " ") != strings.TrimRight(faceGlyphs.Replace(b), " ") {
+						t.Fatalf("%s %s compact=%v: refusal moves the outline on row %d:\n%q\n%q", species, stage, compact, i, a, b)
+					}
+				}
+				if !moved {
+					t.Fatalf("%s %s compact=%v: refusal does not move", species, stage, compact)
 				}
 			}
 		}

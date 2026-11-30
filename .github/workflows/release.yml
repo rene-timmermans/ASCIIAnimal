@@ -61,7 +61,7 @@ jobs:
         run: |
           sh packaging/build.sh "$FAMILY" dist dist
           case "$FAMILY" in
-            debian) dpkg -i dist/*.deb ;;
+            debian) apt-get install -y ./dist/*.deb ;;
             fedora) dnf install -y ./dist/*.rpm ;;
             arch) pacman -U --noconfirm dist/*.pkg.tar.zst ;;
           esac
@@ -86,7 +86,8 @@ jobs:
           name: package-debian
           path: packages
       - run: |
-          dpkg -i packages/*.deb
+          apt-get update
+          apt-get install -y ./packages/*.deb
           ttymagotchi --version
   publish:
     needs: [prepare, package, ubuntu]
