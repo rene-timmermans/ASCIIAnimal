@@ -100,6 +100,31 @@ def dog(H, W, F, B, ls, grow_row=None):
     return out
 
 
+def sleeping(L, W=8, inhale=False):
+    """Lying down asleep: the head rests on both front paws stretched out
+    under the chin, the body lies behind it and the tail lies flat on the
+    floor. L: body length behind the head. Breathing in raises the back a
+    row and swells the flank a cell."""
+    k = Canvas()
+    H = L + 7                     # head's left column
+    head(k, H, W)
+    b = 1 if inhale else 0
+    k.fill(1 - b, 9, H - 1)       # the back
+    k.put(2 - b, 7, "／")
+    if b:
+        k.put(2, 6, "/")
+    k.put(3, 5 - b, "(")
+    k.put(4, 5 - b, "(")
+    k.put(3, (H + 6) // 2, "{c}")
+    # Belly line, the tail flat on the floor behind, both front paws forward.
+    k.put(5, 1 - b, "{t}＿＿")     # attached to the rump
+    k.put(5, 6 - b, "＼")
+    k.fill(5, 8 - b, H)
+    c = k.put(5, H, "(＿{p}_)")
+    k.put(5, c, "(＿{p}_)")
+    return k.lines()
+
+
 def collar(k, H, W, r):
     mid = H + W // 2
     k.fill(r, H + 1, mid, "＝", "=")
@@ -152,8 +177,22 @@ def baby(H=8, W=8):
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "portraits"
-    if len(sys.argv) > 2:
-        raise SystemExit(f"unknown pose {sys.argv[2]}")
+    pose = sys.argv[2] if len(sys.argv) > 2 else ""
+    if pose and pose not in ("sleep", "inhale"):
+        raise SystemExit(f"unknown pose {pose}")
+    if pose:
+        breath = pose == "inhale"
+        if mode == "portraits":
+            blocks = [sleeping(8, 10, breath), sleeping(11, 12, breath), sleeping(14, 14, breath)]
+        elif mode == "artwork":
+            # The hatchling sleeps in its shell; then baby, toddler and the
+            # compact forms for levels 4-9.
+            blocks = [hatchling(), sleeping(4, 8, breath), sleeping(5, 8, breath)]
+            blocks += [sleeping(L, 8, breath) for L in (6, 7, 8, 9, 10, 10)]
+        else:
+            raise SystemExit(__doc__)
+        print("\n=====\n".join("\n".join(b) for b in blocks))
+        return
     if mode == "portraits":
         blocks = [dog(10, 10, 1, 3, 0, 1), dog(12, 12, 3, 3, 1, 1), dog(14, 14, 5, 4, 2, 2)]
     elif mode == "artwork":

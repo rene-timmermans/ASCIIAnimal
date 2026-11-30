@@ -17,11 +17,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from aa_cat import Canvas  # noqa: E402
 
 
-def guinea_pig(L, rows=0, grow_row=None, shell=False):
+def guinea_pig(L, rows=0, grow_row=None, shell=False, asleep=False):
     """A round loaf with a big head at the front that grows along with the
     body (about half its length), raised a little above the back, a rounded
     front and two little feet. L: overall length, rows: extra belly rows,
-    shell: still half inside the broken eggshell (hatchling)."""
+    shell: still half inside the broken eggshell (hatchling), asleep: sunk
+    down with the feet tucked away under the loaf."""
     k = Canvas()
     W = max(8, L // 2)           # head width, grows with the body
     W += W % 2                   # even, so the mouth sits in the middle
@@ -89,6 +90,8 @@ def guinea_pig(L, rows=0, grow_row=None, shell=False):
     k.fill(r, bx - 1, hx + W + 1)
     k.put(r, hx + W + 1, "ノ")
     r += 1
+    if asleep:  # the feet are tucked away under the loaf
+        return k.lines()
     # Two little feet: one under the rump, one under the head.
     for x in (bx, mid - 1):
         k.put(r, x, "(")
@@ -102,8 +105,22 @@ def guinea_pig(L, rows=0, grow_row=None, shell=False):
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "portraits"
-    if len(sys.argv) > 2:
-        raise SystemExit(f"unknown pose {sys.argv[2]}")
+    pose = sys.argv[2] if len(sys.argv) > 2 else ""
+    if pose and pose not in ("sleep", "inhale"):
+        raise SystemExit(f"unknown pose {pose}")
+    if pose:
+        # Asleep the loaf sinks down (one belly row less than awake, no feet);
+        # breathing in adds the row back, so the back rises and falls.
+        up = 1 if pose == "inhale" else 0
+        if mode == "portraits":
+            blocks = [guinea_pig(26, 0 + up, asleep=True), guinea_pig(32, 2 + up, asleep=True), guinea_pig(38, 5 + up, asleep=True)]
+        elif mode == "artwork":
+            blocks = [guinea_pig(13, shell=True), guinea_pig(15, up, asleep=True), guinea_pig(17, up, asleep=True)]
+            blocks += [guinea_pig(L, rows + up, asleep=True) for L, rows in ((19, 0), (21, 0), (23, 0), (24, 1), (24, 2), (24, 3))]
+        else:
+            raise SystemExit(__doc__)
+        print("\n=====\n".join("\n".join(b) for b in blocks))
+        return
     if mode == "portraits":
         blocks = [guinea_pig(26, 1, 0), guinea_pig(32, 3, 1), guinea_pig(38, 6)]
     elif mode == "artwork":
