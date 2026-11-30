@@ -77,12 +77,12 @@ func (a *App) feedTamagotchi(foodIndex int) {
 		a.currentTamagotchi.Health = max(0, a.currentTamagotchi.Health-damage)
 	}
 	a.currentTamagotchi.Hunger = max(0, a.currentTamagotchi.Hunger-food.Nutrition)
-	a.currentTamagotchi.Happiness = min(100, a.currentTamagotchi.Happiness+food.Happiness)
+	a.currentTamagotchi.Happiness = min(moodCap(*a.currentTamagotchi), a.currentTamagotchi.Happiness+food.Happiness)
 	a.currentTamagotchi.Energy = min(100, a.currentTamagotchi.Energy+food.Energy)
 	a.currentTamagotchi.Weight += food.WeightGain
 	a.currentTamagotchi.LastFed = now
 	a.resetRecoveryIfNeededLocked()
-	a.checkDeathLocked()
+	a.checkDeathLocked("overfeeding")
 	a.stateMu.Unlock()
 
 	a.updateConfigFromState()

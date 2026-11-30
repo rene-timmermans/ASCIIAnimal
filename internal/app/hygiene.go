@@ -8,11 +8,130 @@ import (
 )
 
 // Each neglected need contributes independently; damage increases toward zero.
-func hygieneDamage(value int) int {
-	if value > 20 {
+// hygieneMoodCap is the highest Happiness a pet can feel while its worst
+// hygiene need (cleanliness, or diaper/brushing) is neglected: at most
+// neutral in the thirties, worried in the twenties and sad at 20% or below.
+// Washing lifts the cap, but lost happiness has to be earned back.
+func hygieneMoodCap(t Tamagotchi) int {
+	switch worst := min(t.Cleanliness, ageCareLevel(t)); {
+	case worst >= 40:
+		return 100
+	case worst >= 30:
+		return 59
+	case worst > 20:
+		return 39
+	default:
+		return 19
+	}
+}
+
+// moodCap is the highest Happiness a pet can feel given how it is doing. A
+// pet in trouble must look it long before it dies: as health falls, hunger
+// rises or hygiene is neglected, its face passes through content, neutral,
+// worried, sad and finally crying, urging the player to act.
+func moodCap(t Tamagotchi) int {
+	health := healthMoodCap(t)
+	hunger := 100
+	switch {
+	case t.Hunger >= 100:
+		hunger = 0
+	case t.Hunger >= 90:
+		hunger = 19
+	case t.Hunger >= 80:
+		hunger = 39
+	case t.Hunger >= 60:
+		hunger = 59
+	}
+	return min(min(health, hunger), hygieneMoodCap(t))
+}
+
+// healthMoodCap is the part of moodCap that comes from health alone.
+func healthMoodCap(t Tamagotchi) int {
+	switch {
+	case t.Health < 10:
+		return 0
+	case t.Health < 20:
+		return 19
+	case t.Health < 40:
+		return 39
+	case t.Health < 60:
+		return 59
+	case t.Health < 80:
+		return 79
+	default:
+		return 100
+	}
+}
+
+// hygieneDamage is the health a pet loses per tick for one neglected hygiene
+// need. Being dirty is unpleasant rather than acute, so it is punished
+// lightly: below 40% a point every third tick, at 20% or below a point per
+// tick and at 0% two. From full health that takes about eight hours at
+// normal speed, time enough to notice the sad face and the warnings.
+func hygieneDamage(value, careTick int) int {
+	switch {
+	case value >= 40:
+		return 0
+	case value > 20:
+		if careTick%3 == 0 {
+			return 1
+		}
+		return 0
+	case value > 0:
+		return 1
+	default:
+		return 2
+	}
+}
+
+// starvationDamage is the health a pet loses per tick when it is not fed.
+// Hunger builds up slowly (eight hours from full to empty at normal speed),
+// but a starving pet declines fast: three points per tick from 90%, six at
+// 100%.
+func starvationDamage(hunger int) int {
+	switch {
+	case hunger >= 100:
+		return 6
+	case hunger >= 90:
+		return 3
+	default:
 		return 0
 	}
-	return 1 + (20-max(0, value))/5
+}
+
+// warnAboutNeglectLocked writes a log warning when a need crosses into danger,
+// so a pet never declines without notice.
+func (a *App) warnAboutNeglectLocked(before Tamagotchi) {
+	t := a.currentTamagotchi
+	crossedUp := func(old, now, limit int) bool { return old < limit && now >= limit }
+	crossedDown := func(old, now, limit int) bool { return old >= limit && now < limit }
+	switch {
+	case crossedUp(before.Hunger, t.Hunger, 90):
+		a.addLocalizedEvent("WARNING", "Your pet is starving! Its health is dropping fast. Feed it now.")
+	case crossedUp(before.Hunger, t.Hunger, 80):
+		a.addLocalizedEvent("WARNING", "Your pet is very hungry.")
+	}
+	switch {
+	case crossedDown(before.Cleanliness, t.Cleanliness, 21):
+		a.addLocalizedEvent("WARNING", "Your pet is so dirty that it is getting sick. Wash it.")
+	case crossedDown(before.Cleanliness, t.Cleanliness, 40):
+		a.addLocalizedEvent("WARNING", "Your pet is getting dirty and unhappy.")
+	}
+	kind := ageCareKind(*t)
+	if ageCareKind(before) != kind {
+		return
+	}
+	old, now := ageCareLevel(before), ageCareLevel(*t)
+	switch {
+	case kind == "diaper" && crossedDown(old, now, 21):
+		a.addLocalizedEvent("WARNING", "The dirty diaper is making your pet sick. Change it.")
+	case kind == "diaper" && crossedDown(old, now, 40):
+		a.addLocalizedEvent("WARNING", "The diaper needs changing.")
+	case kind == "brushing" && crossedDown(old, now, 21):
+		a.addLocalizedEvent("WARNING", "The neglected coat is making your pet sick. Brush it.")
+	case kind == "brushing" && crossedDown(old, now, 40):
+		a.addLocalizedEvent("WARNING", "Your pet needs brushing.")
+	}
 }
 
 func (a *App) generateHygieneList(list *tview.List) {
@@ -40,7 +159,7 @@ func (a *App) generateHygieneList(list *tview.List) {
 	list.AddItem(a.tr(ageCareLabel(t))+": "+ageCareIcon(t)+" "+a.createProgressBar(ageCareLevel(t), 100), "", 0, nil)
 	list.AddItem(fmt.Sprintf(a.tr("Health: %s %s"), healthIcon(t.Health), fmt.Sprintf("%d/100", t.Health)), "", 0, nil)
 	list.AddItem("", "", 0, nil)
-	list.AddItem(a.tr("At 20% or below, neglected hygiene damages health."), "", 0, nil)
+	list.AddItem(a.tr("Below 40%, neglected hygiene damages health; the lower, the more."), "", 0, nil)
 	list.AddItem(a.tr("Closer to 0% = more damage. Each active need counts independently."), "", 0, nil)
 	if needsDiaper(t) {
 		list.AddItem(a.tr("Accidents: 4–5 per day at 50% speed."), "", 0, nil)

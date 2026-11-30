@@ -21,12 +21,23 @@ func TestRecoveryNeedsAndBoundaries(t *testing.T) {
 	if !needsMet(base) {
 		t.Fatal("exact 40% needs should permit recovery, even at health 1")
 	}
-	for _, change := range []func(*Tamagotchi){func(p *Tamagotchi) { p.Hunger = 61 }, func(p *Tamagotchi) { p.Energy = 39 }, func(p *Tamagotchi) { p.Happiness = 39 }, func(p *Tamagotchi) { p.Cleanliness = 39 }, func(p *Tamagotchi) { p.Grooming = 39 }, func(p *Tamagotchi) { p.IsAlive = false }} {
+	for _, change := range []func(*Tamagotchi){func(p *Tamagotchi) { p.Hunger = 61 }, func(p *Tamagotchi) { p.Energy = 39 }, func(p *Tamagotchi) { p.Happiness, p.Health = 39, 100 }, func(p *Tamagotchi) { p.Cleanliness = 39 }, func(p *Tamagotchi) { p.Grooming = 39 }, func(p *Tamagotchi) { p.IsAlive = false }} {
 		pet := base
 		change(&pet)
 		if needsMet(pet) {
 			t.Fatal("unmet need allowed recovery")
 		}
+	}
+	// A sick pet cannot be happier than its health allows; at that ceiling it
+	// is happy enough to recover, or it never could.
+	sick := base
+	sick.Health, sick.Happiness = 30, healthMoodCap(Tamagotchi{Health: 30})
+	if !needsMet(sick) {
+		t.Fatal("a sick pet at its happiest possible mood cannot recover")
+	}
+	sick.Happiness--
+	if needsMet(sick) {
+		t.Fatal("a sick pet below its possible mood recovers anyway")
 	}
 }
 

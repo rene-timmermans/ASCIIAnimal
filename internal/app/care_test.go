@@ -56,14 +56,14 @@ func TestOverfeedingStarvationAndDeath(t *testing.T) {
 		t.Fatal("excess nutrition did not cause damage")
 	}
 	pet.Hunger = 89
-	pet.Health = 3
+	pet.Health = 4
 	a.advanceTime(a.updateInterval)
-	if pet.Health != 1 || !pet.IsAlive {
+	if pet.Health != 4-starvationDamage(90) || !pet.IsAlive {
 		t.Fatal("starvation did not damage health")
 	}
 	a.advanceTime(a.updateInterval)
-	if pet.Health != 0 || pet.IsAlive {
-		t.Fatal("zero health is not death")
+	if pet.Health != 0 || pet.IsAlive || pet.DeathCause != "starvation" {
+		t.Fatalf("zero health is not death by starvation: health %d, cause %q", pet.Health, pet.DeathCause)
 	}
 	before := *pet
 	a.feedTamagotchi(0)
@@ -95,8 +95,15 @@ func TestOverfeedingStarvationAndDeath(t *testing.T) {
 }
 
 func TestHygieneDamageGradient(t *testing.T) {
-	for value, want := range map[int]int{100: 0, 21: 0, 20: 1, 16: 1, 15: 2, 10: 3, 5: 4, 0: 5} {
-		if got := hygieneDamage(value); got != want {
+	// Neglected hygiene is punished lightly: from 39% down to 21% a point
+	// every third tick only.
+	for _, tc := range []struct{ value, tick, want int }{{40, 0, 0}, {39, 0, 1}, {39, 1, 0}, {39, 2, 0}, {21, 3, 1}, {21, 4, 0}} {
+		if got := hygieneDamage(tc.value, tc.tick); got != tc.want {
+			t.Fatalf("hygiene %d at tick %d: damage=%d want=%d", tc.value, tc.tick, got, tc.want)
+		}
+	}
+	for value, want := range map[int]int{100: 0, 40: 0, 20: 1, 10: 1, 1: 1, 0: 2} {
+		if got := hygieneDamage(value, 1); got != want {
 			t.Fatalf("hygiene %d damage=%d want=%d", value, got, want)
 		}
 		a := testApp(t)
@@ -115,10 +122,10 @@ func TestHygieneDamageGradient(t *testing.T) {
 	pet.Grooming = 0
 	pet.Diaper = 0
 	pet.Hunger = 0
-	pet.Health = 10
+	pet.Health = 4
 	a.advanceTime(a.updateInterval)
-	if pet.Health != 0 || pet.IsAlive {
-		t.Fatal("combined neglect did not kill")
+	if pet.Health != 0 || pet.IsAlive || pet.DeathCause == "" {
+		t.Fatal("combined neglect did not kill with a named cause")
 	}
 }
 
@@ -347,5 +354,41 @@ func TestFullSpeedRangeKeyIsSessionOnlyAndUndocumented(t *testing.T) {
 		if strings.Contains(texts, hint) {
 			t.Fatalf("player-facing text mentions %q", hint)
 		}
+	}
+}
+
+// Neglected hygiene caps how happy a pet can be: at 12% cleanliness it is at
+// most sad, whatever treats it gets; washing lifts the cap but the lost
+// happiness has to be earned back.
+func TestNeglectedHygieneCapsHappiness(t *testing.T) {
+	for _, tc := range []struct{ clean, cap int }{{100, 100}, {40, 100}, {39, 59}, {30, 59}, {29, 39}, {21, 39}, {20, 19}, {12, 19}, {0, 19}} {
+		p := Tamagotchi{Stage: "adult", Cleanliness: tc.clean, Grooming: 100}
+		if got := hygieneMoodCap(p); got != tc.cap {
+			t.Fatalf("cleanliness %d: cap %d, want %d", tc.clean, got, tc.cap)
+		}
+	}
+	if cap := hygieneMoodCap(Tamagotchi{Stage: "baby", Cleanliness: 100, Diaper: 30}); cap != 59 {
+		t.Fatalf("a diaper at 30%% should cap happiness at 59, got %d", cap)
+	}
+	if cap := hygieneMoodCap(Tamagotchi{Stage: "baby", Cleanliness: 100, Diaper: 0}); cap != 19 {
+		t.Fatalf("a full diaper should cap happiness at 19, got %d", cap)
+	}
+	a := testApp(t)
+	pet := a.currentTamagotchi
+	pet.Stage, pet.Hunger, pet.Energy, pet.Grooming = "adult", 0, 100, 100
+	pet.Cleanliness, pet.Happiness = 12, 88
+	a.advanceTime(a.updateInterval)
+	if pet.Happiness > 19 || expressionFor(pet.Happiness, true).eyes != expressionFor(10, true).eyes {
+		t.Fatalf("at 12%% cleanliness the pet is not sad: happiness %d", pet.Happiness)
+	}
+	a.feedTamagotchi(4) // ice cream, the happiest treat
+	if pet.Happiness > 19 {
+		t.Fatalf("a treat lifted happiness above the cap: %d", pet.Happiness)
+	}
+	pet.Cleanliness = 100
+	before := pet.Happiness
+	a.advanceTime(a.updateInterval)
+	if pet.Happiness > before {
+		t.Fatal("washing gave happiness back for free")
 	}
 }

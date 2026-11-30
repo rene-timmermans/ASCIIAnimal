@@ -108,7 +108,7 @@ func TestLanguageAppliesImmediatelyAndPersists(t *testing.T) {
 	a.addLocalizedEvent("FEED", "Fed %s! Hunger -%d, Happiness +%d, Health -%d", translatedArgument(availableFoods[0].Name), 20, 5, 0)
 	for _, code := range languageCodes {
 		a.setLanguage(code)
-		title, _ := a.viewsList["status"].GetItemText(1)
+		title, _ := a.viewsList["status"].GetItemText(2) // after Status and What is wrong
 		if title != fmt.Sprintf(a.tr("Name: %s"), "Energy") {
 			t.Fatalf("%s translated a pet name", code)
 		}
@@ -257,5 +257,29 @@ func TestDutchOptionSelectionAndLanguageArrows(t *testing.T) {
 	saved, err := config.LoadConfig()
 	if err != nil || saved.App.Language != "nl" {
 		t.Fatal("Dutch preference did not survive reload")
+	}
+}
+
+// Emoji built from a narrow base plus VS16 (🍽️) or joined with ZWJ (🏃‍♂️)
+// are drawn at a different width by different terminals. The rest of the row
+// then shifts in the terminal but not in the game, and stale characters stay
+// behind on screen. Only plain wide emoji are used.
+func TestNoTerminalWidthAmbiguousEmoji(t *testing.T) {
+	files, _ := filepath.Glob("*.go")
+	locales, _ := filepath.Glob("locales/*.json")
+	for _, name := range append(files, locales...) {
+		if strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		data, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, bad := range []string{"️", "‍"} {
+			if i := strings.Index(string(data), bad); i >= 0 {
+				start := max(0, i-12)
+				t.Errorf("%s uses %q near %q", name, bad, string(data[start:i+len(bad)]))
+			}
+		}
 	}
 }

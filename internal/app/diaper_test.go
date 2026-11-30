@@ -172,7 +172,9 @@ func TestSoiledDiaperClampsAndAffectsHealth(t *testing.T) {
 	p.DiaperDayTicks = 19
 	p.Diaper = 20
 	a.advanceTime(a.updateInterval)
-	if p.Diaper != 0 || p.Health != 95 || p.Happiness != 49 || hygieneLevel(*p) != 0 {
+	// An accident in an unchanged diaper costs 30 Happiness, then the empty
+	// diaper drains 3 more in the same tick.
+	if p.Diaper != 0 || p.Health != 100-hygieneDamage(0, 0) || p.Happiness != min(moodCap(*p), 50-unchangedDiaperUnhappiness-3) || hygieneLevel(*p) != 0 {
 		t.Fatal("a full diaper did not apply neglect consequences")
 	}
 }
@@ -190,5 +192,42 @@ func TestLegacyOrInvalidScheduleStartsWithoutSoiling(t *testing.T) {
 	ensureDiaperSchedule(p)
 	if !validDiaperSchedule(*p) || p.Diaper != 42 {
 		t.Fatal("invalid saved schedule was not repaired safely")
+	}
+}
+
+// A dirty diaper makes a pet unhappy: a little at a first accident, a lot
+// when the previous one was never changed, and steadily (deeply after two
+// unchanged accidents) for as long as it is not changed.
+func TestDirtyDiaperDrainsHappiness(t *testing.T) {
+	a := testApp(t)
+	p := a.currentTamagotchi
+	p.Stage, p.Age, p.AgeTicks = "hatchling", 1, ageTicksPerDay
+	p.Hunger, p.Energy, p.Cleanliness, p.Happiness, p.Diaper = 0, 100, 100, 100, 100
+	fixedDiaperSchedule(p)
+	p.DiaperDayTicks = 19
+	a.advanceDiaperLocked() // first accident in a clean diaper
+	if p.Diaper != 65 || p.Happiness != 100-soiledDiaperUnhappiness {
+		t.Fatalf("first accident: diaper %d, happiness %d", p.Diaper, p.Happiness)
+	}
+	p.DiaperDayTicks = 79
+	a.advanceDiaperLocked() // second accident, never changed
+	if p.Diaper != 30 || p.Happiness != 100-soiledDiaperUnhappiness-unchangedDiaperUnhappiness {
+		t.Fatalf("unchanged accident: diaper %d, happiness %d", p.Diaper, p.Happiness)
+	}
+	if dirtyDiaperDrain(*p) != 3 {
+		t.Fatal("two unchanged accidents should drain happiness deeply")
+	}
+	p.Diaper = 65
+	if dirtyDiaperDrain(*p) != 1 {
+		t.Fatal("a soiled diaper should drain happiness steadily")
+	}
+	p.Diaper = 100
+	if dirtyDiaperDrain(*p) != 0 {
+		t.Fatal("a fresh diaper should not drain happiness")
+	}
+	p.Stage = "toddler"
+	p.Diaper = 0
+	if dirtyDiaperDrain(*p) != 0 {
+		t.Fatal("pets out of diapers are not affected")
 	}
 }

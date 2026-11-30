@@ -83,7 +83,7 @@ func (a *App) putTamagotchiToSleep(sleepIndex int) {
 
 	a.currentTamagotchi.Energy = min(100, a.currentTamagotchi.Energy+sleep.EnergyGain)
 	a.currentTamagotchi.Health = min(100, a.currentTamagotchi.Health+sleep.HealthGain)
-	a.currentTamagotchi.Happiness = min(100, a.currentTamagotchi.Happiness+sleep.Happiness)
+	a.currentTamagotchi.Happiness = min(moodCap(*a.currentTamagotchi), a.currentTamagotchi.Happiness+sleep.Happiness)
 	a.currentTamagotchi.LastSleep = now
 	a.resetRecoveryIfNeededLocked()
 	a.stateMu.Unlock()

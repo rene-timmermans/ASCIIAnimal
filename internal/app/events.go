@@ -32,7 +32,7 @@ func (a *App) generateEventsList(listEvents *tview.List) {
 		case "DIAPER":
 			eventIcon = "💩"
 		case "FEED":
-			eventIcon = "🍽️"
+			eventIcon = "🍴"
 		case "PLAY":
 			eventIcon = "🎮"
 		case "SLEEP":
@@ -41,6 +41,8 @@ func (a *App) generateEventsList(listEvents *tview.List) {
 			eventIcon = "🌟"
 		case "DEATH":
 			eventIcon = "💔"
+		case "WARNING":
+			eventIcon = "❗"
 		case "RESTART":
 			eventIcon = "🔄"
 		default:
