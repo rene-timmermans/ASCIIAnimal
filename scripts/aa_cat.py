@@ -6,7 +6,8 @@
     python3 scripts/aa_cat.py egg         # the shared mystery egg
 
 Blocks are separated by "=====". Preview them with scripts/aa_preview.py.
-Slots: {b} brow, {e} eye, {m} mouth, {c} care contact, {p} paw, {t} tail.
+Slots: {b} brow, {e} eye, {m} mouth, {c} care contact, {p} paw. The tail tip
+つ has no slot: animalPose flicks it to ノ.
 """
 import re
 import sys
@@ -117,20 +118,19 @@ def cat(H, W, F, B, ls, grow_row=None):
     r += 1
     k.put(r, back - 4, "|")
     c = k.put(r, back - 2, "(￣ヽ")
-    # Like the original: the first front leg curls into ヽ, and each paw is a
-    # short run closed by ")" just before the next leg. Nothing sticks out
-    # past the last leg.
-    k.fill(r, c, legs[0] - 1)
-    c = k.put(r, legs[0] - 1, "ヽ")
+    # Like the original: the first front leg curls into ヽ right below it,
+    # and each paw closes with ")" right below the next leg.
+    k.fill(r, c, legs[0])
+    c = k.put(r, legs[0], "ヽ")
     for nxt in legs[1:]:
-        if c < nxt - 1:
+        if c < nxt:
             c = k.put(r, c, "{p}")
-        k.fill(r, c, nxt - 1, "_", "_")
-        c = k.put(r, nxt - 1, ")")
+        k.fill(r, c, nxt, "_", "_")
+        c = k.put(r, nxt, ")")
     r += 1
     c = k.put(r, back - 4, "＼")
     k.fill(r, c, c + 4, "二", "=")
-    k.put(r, c + 4, "つ{t}")
+    k.put(r, c + 4, "つ")  # tail tip; the idle flick swaps it for ノ
     out = k.lines()
     if grow_at is not None:
         out.insert(grow_at + 1, "{grow}")
@@ -168,7 +168,7 @@ def baby(H=7, W=8):
     k.put(5, H + W + 1, "\\")
     k.put(6, H - 2, "(")
     k.put(6, H + W + 2, ")")
-    k.put(6, H + W + 3, "つ{t}")
+    k.put(6, H + W + 3, "つ")
     k.put(7, H - 1, "\\")
     k.put(7, mid - 3, "(")
     k.put(7, mid - 2, "{p}")

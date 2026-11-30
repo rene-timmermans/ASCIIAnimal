@@ -434,3 +434,25 @@ func TestCatMouthCentredBetweenEyes(t *testing.T) {
 		}
 	}
 }
+
+func TestAACatTailEndsInTipThatFlicks(t *testing.T) {
+	for _, compact := range []bool{false, true} {
+		for _, stage := range growthStages[2:] {
+			p := *newDefaultTamagotchi("Tail")
+			p.Species, p.Stage, p.compactArt = "cat", stage, compact
+			still := strings.Join(actionPose(p, "idle", 0), "\n")
+			flick := strings.Join(actionPose(p, "idle", 3), "\n")
+			if !strings.Contains(still, "つ") || strings.Contains(still, "ノ\n") {
+				t.Fatalf("%s compact=%v: resting tail should end in つ", stage, compact)
+			}
+			if !strings.Contains(flick, "ノ") || strings.Count(flick, "つ") != strings.Count(still, "つ")-1 {
+				t.Fatalf("%s compact=%v: tail tip does not flick", stage, compact)
+			}
+			for _, line := range strings.Split(still, "\n") {
+				if i := strings.Index(line, "つ"); i >= 0 && strings.TrimSpace(line[i+len("つ"):]) != "" {
+					t.Fatalf("%s compact=%v: something follows the tail tip: %q", stage, compact, line)
+				}
+			}
+		}
+	}
+}
