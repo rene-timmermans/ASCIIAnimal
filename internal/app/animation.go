@@ -184,12 +184,12 @@ func renderActionSprite(t Tamagotchi, kind string, index int, elapsed time.Durat
 			s.put(min(x+right+2, canvas.width-3), max(0, y+top-1), "Zzz")
 		}
 	case "wash":
-		if growthIndex(t.Stage) > 0 && knownSpecies(t.Species) {
+		if growthIndex(t.Stage) == 0 || knownSpecies(t.Species) {
 			addBathTub(s, pose, x, y, frame)
 		}
 	case "brush":
-		if growthIndex(t.Stage) > 0 && knownSpecies(t.Species) {
-			addBrush(s, pose, x, y, frame)
+		if growthIndex(t.Stage) == 0 || knownSpecies(t.Species) {
+			addBrush(s, pose, x, y, frame, mouthRow+1)
 		}
 	}
 	rows := make([]string, canvas.height)
@@ -297,11 +297,12 @@ func addBathTub(s *spriteScene, pose []string, x, y, frame int) {
 }
 
 // addBrush sweeps a brush back and forth across the middle of the body and
-// leaves a tuft of loose fur behind it.
-func addBrush(s *spriteScene, pose []string, x, y, frame int) {
+// leaves a tuft of loose fur behind it. It stays at or below minRow, so it
+// never covers the face of a pet with a big head and a small body.
+func addBrush(s *spriteScene, pose []string, x, y, frame, minRow int) {
 	const brush = "[IIII]="
 	top, bottom := poseRows(pose)
-	row := top + (bottom-top)*3/5
+	row := min(bottom, max(minRow, top+(bottom-top)*3/5))
 	first, last := cellSpan(pose[row])
 	if first < 0 {
 		return
