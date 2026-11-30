@@ -154,8 +154,7 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 		tail = "/"
 	}
 	if t.Species == "rabbit" {
-		// Cotton tail; the tip of the upright ear rests as \ and flicks to /.
-		tail, ear = "o", "\\"
+		tail = "o" // cotton tail
 	}
 	if alive && kind == "idle" {
 		switch t.Species {
@@ -169,7 +168,9 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 			}
 		case "rabbit":
 			if phase >= 4 && phase <= 6 {
-				ear = "/"
+				// The upright ear bends further as one piece: swap in the
+				// flicked drawing; the face and every slot stay in place.
+				model.lines = frameTemplate(portraitFrom(t, rabbitFlickPortraits, rabbitFlickArtwork), petArtSize(t))
 			}
 		case "guinea_pig":
 			if phase == 4 {

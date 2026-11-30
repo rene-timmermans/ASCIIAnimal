@@ -3,11 +3,14 @@ r"""Generate the AA-style rabbit on an exact terminal-cell canvas.
 
     python3 scripts/aa_rabbit.py portraits   # detailed portraits, levels 4-9
     python3 scripts/aa_rabbit.py artwork     # petArtwork: levels 1-3, compact 4-9
+    python3 scripts/aa_rabbit.py portraits flick   # the same with the ear flicked
 
 Blocks are separated by "=====". Preview them with scripts/aa_preview.py.
+
 Slots: {b} brow, {e} eye, {m} mouth, {c} care contact, {p} paw, {t} cotton
-tail (o), {a} tip of the upright left ear (\\ at rest, / when it flicks).
-The right ear is lopped and hangs along the cheek.
+tail (o). The upright left ear flicks by swapping in the "flick" drawings,
+in which everything above its bend sits one column further left. The right
+ear is lopped and hangs along the cheek.
 """
 import os
 import sys
@@ -15,27 +18,42 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from aa_cat import Canvas  # noqa: E402
 
+FLICK = False  # draw the upright ear bent further at its knee
+
 
 def head(k, H, W, E):
     """Two long ears of E rows on a round, chubby face with whiskers beside
     the mouth. W must be odd. Returns (mid, first row below the face)."""
     mid = H + W // 2
-    # Left ear stands up from the crown: narrow, rounded tip that leans
-    # back, widening about halfway down to a broader base. Each edge moves
-    # at most one column per row. (left, right) offsets from the tip down.
+    # Left ear: straight from the crown up to a bend, then leaning left
+    # (rows of equal width) to a narrow rounded tip. When it flicks (FLICK)
+    # the ear bends further as one piece: the row at the bend keeps its gentle
+    # lean, the row above leans twice as much (the long ＼) and the tip swings
+    # furthest, so the curve grows gradually instead of breaking in two.
     base = H + 1
-    shape = [(-2, 0), (-1, 1), (-1, 2)] if E >= 4 else [(-1, 1), (-1, 2), (0, 3)][-E:] if E >= 2 else [(0, 2)]
-    shape = shape + [(0, 3)] * (E - len(shape))
+    if E >= 4:
+        rest, flick = [(-2, 0), (-2, 1), (-1, 2)], [(-4, -2), (-3, 0), (-1, 2)]
+    elif E == 3:
+        rest, flick = [(-1, 1), (-1, 2)], [(-2, 0), (-1, 2)]
+    elif E == 2:
+        rest, flick = [(-1, 1)], [(-2, 0)]
+    else:
+        rest, flick = [], []
+    upper = flick if FLICK else rest
+    shape = upper + [(0, 3) if E >= 3 else (0, 2)] * (E - len(upper))
     k.put(0, base + shape[0][0] + 1, "_")
     for r in range(1, E + 1):
         lo, ro = shape[r - 1]
         nl, nr = shape[r] if r < E else (lo, ro)
         if r == 1:
             k.put(r, base + lo, "/")
-            k.put(r, base + ro, "{a}")
+            k.put(r, base + ro, "\\")
             continue
-        k.put(r, base + lo, "\\" if lo < nl else "|")
-        k.put(r, base + ro, "\\" if ro < nr else "/" if ro > nr else "|")
+        for col, nxt in ((lo, nl), (ro, nr)):
+            if nxt - col >= 2:
+                k.put(r, base + col, "＼")
+            else:
+                k.put(r, base + col, "\\" if nxt > col else "|")
     # Right ear is lopped: rooted on the crown, it folds over and drapes
     # down along the cheek as a heavy flap with two edges all the way.
     root = H + W - 1
@@ -44,11 +62,11 @@ def head(k, H, W, E):
     k.put(E + 1, root + 4, "\\")
     k.put(E + 2, root + 3, "\\")
     k.put(E + 2, root + 5, "\\")
-    k.put(E + 3, root + 4, "|")
-    k.put(E + 3, root + 6, "|")
-    k.put(E + 4, root + 4, "|")
-    k.put(E + 4, root + 6, "|")
-    k.put(E + 5, root + 4, "(_)")
+    k.put(E + 3, root + 3, "|")
+    k.put(E + 3, root + 5, "|")
+    k.put(E + 4, root + 3, "|")
+    k.put(E + 4, root + 5, "|")
+    k.put(E + 5, root + 3, "(_)")
     r = E + 1
     k.put(r, H, "／")
     k.fill(r, H + 2, H + W - 1, "￣", "-")
@@ -157,7 +175,10 @@ def baby(H=7, W=9, E=2):
 
 
 def main():
+    global FLICK
     mode = sys.argv[1] if len(sys.argv) > 1 else "portraits"
+    if len(sys.argv) > 2 and sys.argv[2] == "flick":
+        FLICK = True
     if mode == "portraits":
         blocks = [rabbit(12, 9, 4, 2, 3, 1), rabbit(14, 11, 5, 3, 3, 1), rabbit(16, 13, 6, 4, 4, 2)]
     elif mode == "artwork":

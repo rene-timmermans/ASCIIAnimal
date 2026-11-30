@@ -468,3 +468,29 @@ func TestCompactArtRespectsHeightLimit(t *testing.T) {
 		}
 	}
 }
+
+func TestRabbitEarFlickBendsOnlyTheEar(t *testing.T) {
+	for _, compact := range []bool{false, true} {
+		for _, stage := range growthStages[1:] {
+			p := *newDefaultTamagotchi("Ear")
+			p.Species, p.Stage, p.compactArt, p.Happiness = "rabbit", stage, compact, 70
+			rest, flick := actionPose(p, "idle", 0), actionPose(p, "idle", 4)
+			if len(rest) != len(flick) {
+				t.Fatalf("%s compact=%v: flick changes the height", stage, compact)
+			}
+			face := animalModel(p).faceRow - 1 // brow row: everything from here down stays put
+			changed := false
+			for i := range rest {
+				if rest[i] != flick[i] {
+					if i >= face {
+						t.Fatalf("%s compact=%v: flick changes row %d below the ear:\n%q\n%q", stage, compact, i, rest[i], flick[i])
+					}
+					changed = true
+				}
+			}
+			if !changed && growthIndex(stage) > 1 {
+				t.Fatalf("%s compact=%v: the ear does not flick", stage, compact)
+			}
+		}
+	}
+}
