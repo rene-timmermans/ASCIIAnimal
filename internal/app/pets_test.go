@@ -1,6 +1,7 @@
 package app
 
 import (
+	"fmt"
 	"golang.org/x/text/width"
 	"strings"
 	"testing"
@@ -396,13 +397,20 @@ func TestEverySpeciesKeepsItsAgeFrameDuringMotion(t *testing.T) {
 var aaStyleSpecies = []string{"cat"}
 
 func TestAAStyleArtAvoidsAmbiguousWidth(t *testing.T) {
+	check := func(name string, art string) {
+		for _, r := range slotPlaceholders.Replace(art) {
+			if width.LookupRune(r).Kind() == width.EastAsianAmbiguous {
+				t.Errorf("%s: %q (U+%04X) has ambiguous terminal width", name, r, r)
+			}
+		}
+	}
+	check("egg", eggArt)
 	for _, species := range aaStyleSpecies {
 		for i, art := range petPortraits[species] {
-			for _, r := range slotPlaceholders.Replace(art) {
-				if width.LookupRune(r).Kind() == width.EastAsianAmbiguous {
-					t.Errorf("%s portrait %d: %q (U+%04X) has ambiguous terminal width", species, i, r, r)
-				}
-			}
+			check(fmt.Sprintf("%s portrait %d", species, i), art)
+		}
+		for i, art := range petArtwork[species] {
+			check(fmt.Sprintf("%s artwork %d", species, i), art)
 		}
 	}
 }
