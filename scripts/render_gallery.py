@@ -176,10 +176,10 @@ def main():
     groups = [(section, [c for c in cards if c["section"] == section]) for section in ["Growth", "Compact", "Expressions", "Idle", "Care", "Food", "Legacy", "Games", "Dialogs"]]
     output = args.output.resolve()
     # Indexed PNGs keep the full atlas memory bounded despite its many frames.
-    artifacts = [sheet(output / "all-art.png", "TTYMAGOTCHI — COMPLETE ASCII & ANIMATION ATLAS", "5 pets × 10 growth forms • every expression • every distinct frame • all food icons • minigames • refusals • legacy artwork", groups, 18000, 9)]
+    artifacts = [sheet(output / "all-art.png", "TTYMAGOTCHI — COMPLETE ASCII & ANIMATION ATLAS", "5 pets × 10 growth forms • every expression • every distinct frame • all food icons • minigames • refusals • legacy artwork", groups, 30000, 9)]
     for species in data["species"]:
         subset = [(section, [c for c in selected if c["species"] == species]) for section, selected in groups]
-        artifacts.append(sheet(output / f"{species}.png", f"TTYMAGOTCHI — {SPECIES[species].upper()}", "Complete species sheet • ten growth stages • all distinct frames and expressions", subset, 6000, 11))
+        artifacts.append(sheet(output / f"{species}.png", f"TTYMAGOTCHI — {SPECIES[species].upper()}", "Complete species sheet • ten growth stages • all distinct frames and expressions", subset, 9000, 11))
     samples = []
     for label, stage in [("Eating", "adult"), ("Sleeping", "adult"), ("Washing", "adult"), ("Diaper", "baby"), ("Brushing", "adult"), ("Refusal (sleep / full stomach)", "adult")]:
         selected = [c for c in cards if c["section"] == "Care" and c["species"] == "cat" and c["stage"] == stage and c["label"] == label]
