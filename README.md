@@ -1,313 +1,187 @@
-# ttymagotchi 🐾
+# ttymagotchi
 
-An animated virtual pet for your terminal. Hatch a mystery egg, raise a cat, dog,
-rabbit, guinea pig or penguin, and care for it through ten growth stages.
+<img src="packaging/icons/ttymagotchi-256.png" width="64" alt="ttymagotchi-icoon">
 
-**This is a fork of [Termagotchi](https://github.com/ezeoleaf/termagotchi) by
-[Eze Olea Figueroa](https://github.com/ezeoleaf), based on v0.2.0.** The original
-project, history and MIT license are preserved. ttymagotchi adds interactive games,
-animated care, five species, realistic care timing and five interface languages.
+Een geanimeerd virtueel huisdier in je terminal. Broed een mysterieus ei uit en zorg voor een kat, hond,
+konijn, cavia of pinguïn, van kuiken tot volwassen dier, getekend in de ronde stijl van Japanse ASCII-art.
 
-## Features
+ttymagotchi is een fork van [Termagotchi](https://github.com/ezeoleaf/termagotchi) van
+[Eze Olea Figueroa](https://github.com/ezeoleaf), gebaseerd op v0.2.0. De oorspronkelijke geschiedenis,
+naamsvermelding en MIT-licentie zijn behouden.
 
-- Five randomly assigned species, each with ten growth forms; all start in the same mystery egg.
-- Random names drawn from the 100 most common Dutch first names.
-- Individually drawn animal portraits: a cat with curled tail, a dog with muzzle and floppy ears, long-eared rabbits, squat guinea pigs and flippered penguins.
-- Nine separately drawn post-egg ages per species, changing posture, limb proportions, ears and body shape.
-- Calm idle behaviours, blinking, sniffing, ear twitches, tail wags, waddling and occasional tears when unhappy; low Energy adds a short yawn.
-- Eight distinct playable minigames; performance determines rewards.
-- Animated feeding, sleeping, washing, diaper changes and brushing.
-- Health consequences for starvation, overfeeding and poor hygiene; sustained good care restores health.
-- A clear animated **No!** when your pet is full or too energetic to sleep.
-- Discrete diaper accidents, gradual adult brushing needs, and speed settings from a week to five minutes.
-- English, Nederlands, Français, Español and Deutsch, switchable in Options.
-- Keyboard navigation, one-percent status bars, event history and saved offline progression.
+![Vijf huisdieren en al hun uitdrukkingen](docs/gallery/character-review.png)
 
-## Installation
+De huidige versie is **0.4.0**.
 
-### Linux packages (Arch, Debian / Ubuntu, Fedora)
+## Wat het kan
 
-Download the matching **x86_64** installer from
-[Releases](https://github.com/rene-timmermans/ttymagotchi/releases/latest), then run:
+**Huisdieren**
+
+- Vijf diersoorten in de stijl van de bekende "sad cat": kat, hond, konijn (met één hangoor), cavia en
+  Tux, de Linux-pinguïn. Elk dier groeit door tien levensfasen, van een gedeeld mysterieus ei tot volwassen.
+- Elk stadium is apart getekend en groeit mee: oren, poten, staart en lijf veranderen per leeftijd.
+- Zes uitdrukkingen voor geluk, van lachende ogen tot tranen, ook zichtbaar tijdens verzorging.
+- Levendig in rust: knipperen, kwispelen, een staart die wipt, een oor dat vanuit de knik doorbuigt,
+  waggelen en snuffelen. Jonge dieren wiebelen, moe gaan ze gapen.
+- Een willekeurige naam uit de honderd meest gegeven Nederlandse voornamen.
+
+**Verzorging**
+
+- Voeren met het eten bij de mond, en een duidelijk geanimeerd **Nee!** als je huisdier vol zit of nog
+  niet moe is. Bij "nee" schudt de kop, of draait het gezicht weg, zonder dat het lijf breekt.
+- Slapen in een echte slaaphouding: de kat ligt opgerold, de hond met zijn kop op de poten, het konijn
+  met het oor plat over de rug, de cavia ingezakt en Tux ineengedoken. Ze ademen zichtbaar, met Zzz.
+- Wassen in een teil met sop, borstelen in streken van boven naar beneden en luiers verschonen.
+- Gezondheid die afhangt van honger, overvoeren en hygiëne; goede zorg herstelt die weer.
+
+**Spelletjes**
+
+- Acht eigen minispelletjes, van bal vangen en rennen tot zingen, tekenen en verstoppertje. Hoe beter je
+  speelt, hoe groter de beloning.
+
+**Bediening**
+
+- Volledig met het toetsenbord: menu's met pijltjes en Enter, statusbalken per procent, een
+  gebeurtenissenlog en voortgang die doorloopt terwijl je weg bent.
+- Een instelbaar tempo, van een week tot vijf minuten voor een volle maag.
+- Een voorbeeldmodus (`ttymagotchi --preview`) om elk dier, elke fase, stemming en animatie te bekijken
+  zonder je eigen huisdier te openen.
+
+## Installeren
+
+Download het pakket voor jouw distributie bij de nieuwste
+[release](https://github.com/rene-timmermans/ttymagotchi/releases/latest). Je pakketbeheerder installeert
+alles wat ttymagotchi nodig heeft automatisch mee, ook de lettertypen waarin de dieren getekend zijn
+(DejaVu Sans Mono, Noto Sans CJK en Noto Color Emoji). Daarna staat ttymagotchi in het menu (Spellen),
+of start je het in een terminal met `ttymagotchi`.
+
+Voer het installatiecommando uit in de downloadmap en vervang `<versie>` door het versienummer op het pakket.
+
+| Distributie | Installeren | Verwijderen |
+|---|---|---|
+| Arch Linux, SteamOS, Manjaro, EndeavourOS | `sudo pacman -U ./ttymagotchi-<versie>-1-x86_64.pkg.tar.zst` | `sudo pacman -R ttymagotchi` |
+| Debian 13, recente Ubuntu | `sudo apt install ./ttymagotchi_<versie>-1_amd64.deb` | `sudo apt remove ttymagotchi` |
+| Fedora | `sudo dnf install ./ttymagotchi-<versie>-1.x86_64.rpm` | `sudo dnf remove ttymagotchi` |
+
+De pakketten zijn voor **x86-64 / amd64** en worden bij iedere release gebouwd, geïnstalleerd en getest.
+Gebruik `apt`, `dnf` of `pacman` zoals hierboven: een kale `dpkg -i` installeert de lettertypen niet mee.
+Controleer downloads met `sha256sum -c SHA256SUMS`.
+
+**Zonder installatie**, bijvoorbeeld op een Steam Deck, werkt het losse programma uit het archief
+`ttymagotchi-<versie>-linux-amd64.tar.gz`:
 
 ```sh
-# Arch Linux / SteamOS desktop mode (where system package installation is enabled)
-sudo pacman -U ./ttymagotchi-0.3.2-1-x86_64.pkg.tar.zst
-
-# Debian / Ubuntu
-sudo apt install ./ttymagotchi_0.3.2-1_amd64.deb
-
-# Fedora
-sudo dnf install ./ttymagotchi-0.3.2-1.x86_64.rpm
+tar xzf ttymagotchi-<versie>-linux-amd64.tar.gz
+install -Dm755 ttymagotchi-<versie>/bin/ttymagotchi ~/.local/bin/ttymagotchi
 ```
 
-Packages install `/usr/bin/ttymagotchi` and an application menu entry that opens a
-terminal. They also pull in the fonts the pets are drawn with: DejaVu Sans Mono,
-Noto Sans CJK (katakana and full-width strokes) and Noto Color Emoji. Install the
-packages with `apt`, `dnf` or `pacman` as shown so these come along; a plain
-`dpkg -i` does not install dependencies. With the portable binary or `go install`,
-install those fonts yourself, for example `sudo pacman -S ttf-dejavu noto-fonts-cjk
-noto-fonts-emoji`. Terminals pick them up as fallback fonts automatically.
-Check downloaded files against the release's `SHA256SUMS` with `sha256sum -c`.
-These packages belong to this fork; the original Termagotchi AUR/Homebrew packages
-continue to install the upstream project.
+Installeer dan zelf de lettertypen, bijvoorbeeld `sudo pacman -S ttf-dejavu noto-fonts-cjk noto-fonts-emoji`.
+Terminals gebruiken ze vanzelf voor tekens die hun eigen lettertype mist.
 
-### Portable Linux binary
+**Vanuit de broncode** (Go 1.24 of nieuwer): `make build` en daarna `./bin/ttymagotchi`, of
+`go install github.com/rene-timmermans/ttymagotchi/cmd/ttymagotchi@latest`.
 
-This also works without modifying the system, including on Steam Deck:
+## Gebruik
 
-```sh
-tar xzf ttymagotchi-0.3.2-linux-amd64.tar.gz
-mkdir -p ~/.local/bin
-install -m755 ttymagotchi-0.3.2/bin/ttymagotchi ~/.local/bin/ttymagotchi
-~/.local/bin/ttymagotchi
-```
+Start `ttymagotchi` in een terminal; `ttymagotchi --version` toont de versie. Maak het venster groot voor
+de gedetailleerde tekeningen; in een klein venster tekent ttymagotchi compacte versies.
 
-### From source
+| Toets | Actie |
+|---|---|
+| Esc / Ctrl+S | Terug naar Status |
+| Ctrl+F | Voeren |
+| Ctrl+P | Spelen |
+| Ctrl+L | Slapen |
+| Ctrl+Y | Verzorging |
+| Ctrl+O | Opties: taal en tempo |
+| Ctrl+E | Gebeurtenissen |
+| Ctrl+H | Hulp en verzorgingstips |
+| Ctrl+R | Opnieuw beginnen met een nieuw ei (met bevestiging) |
+| Ctrl+C | Opslaan en afsluiten |
 
-Requires Go 1.24 or newer:
+Op het statusscherm kies je een balk en druk je op Enter: Honger opent Voeren, Geluk opent Spelen,
+Energie opent Slapen en Hygiëne de verzorging. Elk spelletje toont zijn eigen toetsen; Esc breekt een
+spelletje af zonder beloning of energiekosten.
 
-```sh
-git clone https://github.com/rene-timmermans/ttymagotchi.git
-cd ttymagotchi
-make build
-./bin/ttymagotchi
-```
+In de **voorbeeldmodus** kies je met 1–5 een dier, met ↑/↓ een levensfase, met ←/→ een stemming en met
+Tab of Enter een animatie. Spatie pauzeert, F kiest ander eten, T maakt moe, C wisselt tussen compact en
+gedetailleerd, Page Up/Down scrollt en Esc of Q sluit af. Je eigen huisdier blijft onaangeroerd.
 
-Or use `go install github.com/rene-timmermans/ttymagotchi/cmd/ttymagotchi@latest`.
-The source supports Go's terminal platforms; this release's native installers and
-portable executable target Linux x86_64.
+## Spelregels
 
-## Usage
+| Waarde | Betekenis |
+|---|---|
+| Honger | 0% is vol, 100% is uitgehongerd. Voer voordat het 90% bereikt. |
+| Geluk | Speel spelletjes; de gezichtsuitdrukking wordt droeviger als dit daalt. |
+| Gezondheid | Bij 0% sterft je huisdier. Overvoeren, honger en slechte hygiëne kosten gezondheid. |
+| Energie | Slapen vult dit aan. Boven 60% weigert je huisdier te slapen. |
+| Hygiëne | Netheid plus luier (fase 1–3) of borstelen (vanaf fase 4). |
+| Herstel | Of de zorg goed genoeg is om gezondheid langzaam terug te winnen. |
 
-Run `ttymagotchi` in a terminal. `ttymagotchi --version` prints the build version.
+Houd Geluk, Energie en hygiëne boven 40% en Honger onder 60%, dan herstelt je huisdier op normaal tempo
+één gezondheidspunt per 24 minuten. Een luierongelukje kost in één keer 35 punten; borstelen loopt in
+ongeveer zeven dagen van 100 naar 0. Overvoeren kost altijd gezondheid: vol zit je huisdier bij Honger 0,
+en dan kies je zelf tussen **Stoppen met voeren** en **Toch voeren**.
 
-To inspect the new characters immediately, run `ttymagotchi --preview`. It starts
-with an adult cat and never loads or changes your saved pet. Keys 1–5 select a
-species, Up/Down select a growth stage, Left/Right change mood, and Tab/Enter
-cycle idle, eating, washing, diaper/brushing, sleeping and refusal animations.
-Space pauses playback, F selects another food, T toggles tiredness to preview yawning,
-C switches compact/detail, Page Up/Down scrolls tall drawings, and Esc/Q exits. In the normal
-game, the species stays hidden during the shared egg stage until day one.
+De levensfasen volgen gesimuleerde speldagen: ei (dag 0), kuiken (1), baby (2), peuter (3), jong (4),
+kind (5), voortiener (7), tiener (9), adolescent (12) en volwassen (14). Het tempo in Opties bepaalt hoe
+snel dat gaat: op 50% (standaard) duurt een speldag 24 uur en gaat Honger in acht uur van vol naar
+uitgehongerd; op 100% duurt een speldag 15 minuten. Tijd waarin je weg bent telt mee, met het opgeslagen tempo.
 
-### Controls
+Je huisdier en instellingen staan in `~/.config/ttymagotchi/config.yml`. Een bestaande Termagotchi-save wordt
+bij de eerste start overgenomen; het origineel blijft ongewijzigd.
 
-| Key | Action |
-| --- | --- |
-| Esc / Ctrl+S | Return to Status |
-| Ctrl+F | Feed |
-| Ctrl+P | Play |
-| Ctrl+L | Sleep |
-| Ctrl+Y | Hygiene |
-| Ctrl+O | Options: language and speed |
-| Ctrl+E | Event history |
-| Ctrl+H | Help and care guidance |
-| Ctrl+R | Restart with a new random egg and name (confirmation required) |
-| Ctrl+C | Save and quit |
+## Taal
 
-### Navigation
+ttymagotchi is er in het Engels, Nederlands, Frans, Spaans en Duits. Kies een andere taal via **Opties**
+(Ctrl+O); de keuze geldt meteen en wordt met je huisdier bewaard.
 
-Use arrows and Enter in menus. On Status, select a bar and press Enter: Hunger
-opens Feed, Happiness opens Play, Energy opens Sleep, and Hygiene opens care.
-Cleanliness starts washing directly; Diaper or Brushing starts the appropriate
-care action. Health and Recovery open care guidance.
+## Wat er nieuw is
 
-Each minigame displays its controls. Esc cancels an unfinished game without its
-rewards or energy cost. During food/care, Esc finishes the selected action once
-and returns to Status. In the full-stomach decision, Esc stops unconfirmed feeding.
+**[0.4.0](https://github.com/rene-timmermans/ttymagotchi/releases/tag/v0.4.0)** Alle dieren opnieuw getekend
+in de stijl van Japanse ASCII-art, met een echte slaaphouding en ademhaling, een teil met sop, borstelen in
+streken, een geanimeerde luierwissel, lachende ogen en een eigen programma-icoon. De pakketten installeren
+de benodigde lettertypen mee.
 
-## Game Mechanics
+**[0.3.2](https://github.com/rene-timmermans/ttymagotchi/releases/tag/v0.3.2)** Eerste uitgave van de fork
+met native pakketten voor Arch, Debian/Ubuntu en Fedora: vijf diersoorten, tien levensfasen, acht
+minispelletjes, verzorging en vijf talen.
 
-### Stats
+Overzichten van alle tekeningen en animaties staan in [docs/gallery](docs/gallery): onder meer de
+[complete atlas](docs/gallery/all-art.png), de [groeifasen](docs/gallery/growth-review.png) en
+[bewegende voorbeelden](docs/gallery/behaviours.gif).
 
-| Stat | Meaning and care |
-| --- | --- |
-| Hunger | 0% is full; 100% is starving. Feed before it reaches 90%. |
-| Happiness | Play games; facial expressions become sadder as this falls. |
-| Health | 0% means death. Overfeeding, starvation and neglected hygiene cause damage. |
-| Energy | Sleeping restores it. Above 60%, your pet refuses to sleep. |
-| Hygiene | Overall hygiene indicator, combining the active care needs. |
-| Cleanliness | Wash your pet to restore this to 100%. |
-| Diaper | Active during stages 1–3. Four or five accidents per normal day, each costing 35 points. |
-| Brushing | Replaces Diaper from stage 4. Declines slowly: about seven normal days from 100 to 0. |
-| Recovery | Shows whether care is sufficient for gradual health recovery. |
-
-Bars display one-percent changes. At 20% or less, neglected cleanliness and the
-active Diaper/Brushing need damage health, increasingly strongly toward zero.
-Starvation starts damaging health at Hunger 90%. Overfeeding costs at least five
-health, increasing with excess food. At Hunger 0, the pet protests and shows the
-cost before you choose **Stop feeding** or **Feed anyway**; Stop is the default.
-A potentially fatal choice is explicitly marked.
-
-Keep Happiness, Energy and active hygiene needs at least 40%, and Hunger no higher
-than 60%, continuously to recover one health point every 24 minutes at normal
-speed. A lapse or overfeeding resets recovery progress. Death is permanent for
-that pet; restarting creates a new egg. Sleep and successful games can also award
-health according to the selected activity.
-
-### Life Stages
-
-| Stage | Form | Age in days |
-| --- | --- | --- |
-| 1 | Egg | 0 |
-| 2 | Hatchling | 1 |
-| 3 | Baby | 2 |
-| 4 | Toddler | 3 |
-| 5 | Youngster | 4 |
-| 6 | Child | 5 |
-| 7 | Preteen | 7 |
-| 8 | Teen | 9 |
-| 9 | Adolescent | 12 |
-| 10 | Adult | 14 |
-
-A mystery egg hides the species until hatching. A new pet randomly becomes a cat,
-dog, rabbit, guinea pig or penguin (Tux). Growth follows simulated game days;
-the speed setting controls age, needs and their health effects together. Diaper care ends after
-the Baby stage; Brushing takes its place at Toddler.
-
-### Food Types
-
-Apple, Pizza, Salad, Burger, Ice Cream, Carrot, Chocolate and Steak offer different
-nutrition, Happiness, Energy and weight effects. The Feed menu shows exact values.
-Feeding animates food held at the mouth and the pet chewing it. Pay attention
-to nutrition compared with remaining Hunger to avoid overfeeding.
-
-### Games
-
-Every Play activity triggers its own three-round minigame:
-
-| Activity | Challenge |
-| --- | --- |
-| Play Ball | Press Space when the marker reaches the target zone. |
-| Run Around | Dodge obstacles with Left/Right or A/D. |
-| Sing Songs | Select the requested notes with 1–3. |
-| Draw Pictures | Trace an outline clockwise with arrows or WASD. |
-| Solve Puzzle | Remember and repeat a hidden arrow sequence. |
-| Dance Party | Follow the displayed arrows. |
-| Read Books | Choose the first letter of a localized word with 1–3. |
-| Play Hide & Seek | Follow shuffled boxes and choose with 1–3. |
-
-Score scales Happiness, Health and weight rewards. Completing a game costs the
-activity's listed Energy; canceling an unfinished game applies no result.
-
-### Sleep Options
-
-Choose an option in Sleep to restore the listed Energy and Health. Your pet closes
-its eyes, settles down and displays animated Zzz. With Energy above 60%, it shakes
-its head and says **No!**; no sleep reward is granted.
-
-## Tips for Success
-
-- At the default 50% speed, Hunger takes eight hours to go from full to starving: plan roughly three meals a day.
-- Use food portions that fit the remaining Hunger rather than repeatedly feeding a full pet.
-- Keep care needs above 40% for sustained recovery; attend to hygiene before it falls to 20%.
-- A diaper accident is a sudden 35-point drop, rather than a continuously draining timer.
-- Play for Happiness and watch your pet's expression for an early sign of neglect.
-- Set a slower pace in Options if you will be away; offline time still counts.
-
-## Configuration
-
-Settings and your pet are stored in the platform's user configuration directory:
-`~/.config/ttymagotchi/config.yml` on Linux (or `$XDG_CONFIG_HOME/ttymagotchi/config.yml`).
-Language, speed and care progress persist automatically. On first use after renaming,
-if no ttymagotchi save exists, an existing `termagotchi/config.yml` is imported.
-The old save remains untouched; subsequent saves use the new directory.
-
-In Options, Left/Right or +/- adjusts speed from 0 to 100:
-
-| Speed | Time for Hunger 0 → 100% | One game day |
-| --- | --- | --- |
-| 0% | One week | Three weeks |
-| 50% (default) | Eight hours | 24 hours |
-| 100% | Five minutes | 15 minutes |
-
-Intermediate settings interpolate geometrically. Other need changes, diaper
-schedules, age, growth, health damage and recovery scale with this pace. Changing
-speed preserves the age already earned, including partial days. Offline time uses
-the saved speed; older saves retain their existing age. Birth dates remain real
-calendar dates; Time Alive displays simulated lifetime. Animation playback
-duration stays the same. Languages switch immediately and save with your pet.
-
-## Screenshots
-
-Every species shares the same frame and ground line at each age, from a 24 × 10
-egg to a 58 × 34 adult. Large terminals show detailed portraits with shaped ears,
-muzzles, paws and coats. Smaller terminals use compact drawings for all ages,
-so growing never unexpectedly switches to a smaller display mode. Maximize the
-terminal for more room. The preview always opens detailed portraits, even in a
-small window: use Page Up/Down to scroll, or C to choose compact drawings.
-The status panel still selects a size that fits its available space.
-
-![Five pets and all Happiness expressions](docs/gallery/character-review.png)
-
-[Detailed adult portraits](docs/gallery/adult-portraits.png) · [Growth stages side by side](docs/gallery/growth-review.png) · [Animated behaviour examples](docs/gallery/behaviours.gif) · [Full overview](docs/gallery/overview.png)
-
-[Complete PNG atlas](docs/gallery/all-art.png) · [Cat](docs/gallery/cat.png) ·
-[Dog](docs/gallery/dog.png) · [Rabbit](docs/gallery/rabbit.png) ·
-[Guinea pig](docs/gallery/guinea_pig.png) · [Penguin](docs/gallery/penguin.png)
-
-The complete atlas contains every distinct exported frame; exact dimensions and
-frame counts are recorded in [the gallery manifest](docs/gallery/manifest.json). Identical frames are grouped and labeled with their
-frame numbers. It includes all 50 growth forms, six living expressions plus death,
-idle and care frames, food icons, minigame screens and refusal choices. The original
-upstream sprites are included in a separately labeled legacy section.
-This is a static frame review, rendered directly from the game's ASCII functions.
-
-## Development
+## Ontwikkelen
 
 ```sh
 make build
 go test -race ./...
 go vet ./...
-go build -tags artgallery ./cmd/artgallery
 python3 scripts/smoke_test.py bin/ttymagotchi egg nl
 ```
 
-Regenerate the atlas with `python3 scripts/render_gallery.py` (Go, Pillow,
-DejaVu Sans Mono and a supported color emoji font). This tool never opens or
-changes your personal pet save. Tests use isolated configuration directories.
+De tekeningen komen uit de generatoren `scripts/aa_<dier>.py`; `scripts/aa_alt_go.py` maakt daaruit de
+alternatieve houdingen (slapen, ademen, de oorknik van het konijn), `scripts/aa_preview.py` toont een ontwerp
+op het terminalraster en `scripts/make_icon.py` maakt het programma-icoon. `scripts/render_gallery.py`
+vernieuwt de overzichten in docs/gallery. Releases bouwt GitHub bij een tag `v<versie>`.
 
-Native release builds use `python3 scripts/prepare_release.py`, then
-`sh packaging/build.sh debian|fedora|arch dist dist` in the corresponding build
-environment with `dpkg-deb`, `rpmbuild` or `makepkg`. The Arch PKGBUILD and RPM recipe
-package the same static, tested executable as the Debian package. Release CI builds
-all three installers and verifies installation before publishing a versioned release.
+## Licentie
 
-### Project Structure
+ttymagotchi is vrije software onder de [MIT-licentie](LICENSE), overgenomen van Termagotchi, inclusief de
+oorspronkelijke copyrightvermelding: Copyright (c) 2025 Eze Olea Figueroa. Voor het oorspronkelijke project
+kun je terecht in [de upstream-repository](https://github.com/ezeoleaf/termagotchi); de AUR- en
+Homebrew-pakketten van Termagotchi installeren dat project, niet deze fork.
 
-- `cmd/ttymagotchi/`: terminal application entry point.
-- `internal/app/`: simulation, pet art, animation, UI, minigames and locale catalogs.
-- `internal/config/`: persistence and legacy save import.
-- `cmd/artgallery/`, `scripts/`: optional gallery exporter, renderer and terminal smoke test.
-- `packaging/`: native package recipes, staging and terminal application entry.
-- `docs/gallery/`: review PNGs and generation manifest.
-- `.github/workflows/`: verification and tagged package releases.
+## Dankwoord
 
-### Dependencies
-
-Go modules: [tview](https://github.com/rivo/tview),
-[tcell](https://github.com/gdamore/tcell),
-[uniseg](https://github.com/rivo/uniseg) and
-[yaml.v3](https://github.com/go-yaml/yaml). The Linux release executable is built
-with CGO disabled and requires no separate Go installation.
-
-## License
-
-MIT, inherited from Termagotchi. See [LICENSE](LICENSE), including the original
-copyright notice: Copyright (c) 2025 Eze Olea Figueroa.
-
-## Contributing
-
-Issues and pull requests for this fork are welcome here. For the original project,
-please use [the upstream repository](https://github.com/ezeoleaf/termagotchi).
-Run the Go checks and relevant terminal smoke tests before submitting a change.
-The maintainer requests explicit confirmation before publishing each future change;
-see [AGENTS.md](AGENTS.md).
-
-## Acknowledgments
-
-- **Eze Olea Figueroa** for creating [Termagotchi](https://github.com/ezeoleaf/termagotchi), its original game, ASCII art and MIT-licensed foundation.
-- Rene Timmermans for the ttymagotchi fork's direction and expanded care, animation and game design, implemented with Codex assistance.
-- [Nederlandse Voornamenbank / Meertens Instituut](https://nvb.meertens.knaw.nl/downloads/Top_eerste_voornamen_NL_2022.zip) for the 2022 first-name frequency data (male/female totals combined for the 100-name list).
-- Visual direction inspired by [ASCII art style cat by noriko](https://store.line.me/stickershop/product/15658844/en); this fork uses original terminal drawings for all five species.
-- The maintainers of the terminal UI, Unicode and YAML libraries listed above.
+- **Eze Olea Figueroa** voor [Termagotchi](https://github.com/ezeoleaf/termagotchi): het oorspronkelijke
+  spel, de ASCII-art en de MIT-gelicentieerde basis.
+- Rene Timmermans voor de richting van deze fork en de uitgebreide verzorging, animaties en spelopzet,
+  uitgewerkt met hulp van AI-assistenten.
+- [Nederlandse Voornamenbank / Meertens Instituut](https://nvb.meertens.knaw.nl/downloads/Top_eerste_voornamen_NL_2022.zip)
+  voor de voornamen van 2022.
+- De tekenstijl is geïnspireerd op de Japanse ASCII-art-traditie, waaronder de bekende "sad cat" en
+  [ASCII art style cat van noriko](https://store.line.me/stickershop/product/15658844/en); alle tekeningen
+  in ttymagotchi zijn eigen werk.
+- De makers van [tview](https://github.com/rivo/tview), [tcell](https://github.com/gdamore/tcell),
+  [uniseg](https://github.com/rivo/uniseg) en [yaml.v3](https://github.com/go-yaml/yaml).

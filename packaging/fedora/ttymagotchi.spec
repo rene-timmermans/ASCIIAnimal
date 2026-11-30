@@ -29,5 +29,6 @@ sh packaging/stage.sh %{buildroot}
 %files
 /usr/bin/ttymagotchi
 /usr/share/applications/ttymagotchi.desktop
+/usr/share/icons/hicolor/*/apps/ttymagotchi.png
 %license /usr/share/licenses/ttymagotchi/LICENSE
 %doc /usr/share/doc/ttymagotchi/README.md
