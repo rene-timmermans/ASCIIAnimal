@@ -394,7 +394,7 @@ func TestEverySpeciesKeepsItsAgeFrameDuringMotion(t *testing.T) {
 // Species redrawn in the AA style mix wide katakana with narrow strokes. An
 // East Asian Ambiguous glyph is one cell in some terminals and two in others,
 // which would shear every row after it, so those glyphs are not allowed.
-var aaStyleSpecies = []string{"cat"}
+var aaStyleSpecies = []string{"cat", "dog"}
 
 func TestAAStyleArtAvoidsAmbiguousWidth(t *testing.T) {
 	check := func(name string, art string) {
@@ -452,6 +452,18 @@ func TestAACatTailEndsInTipThatFlicks(t *testing.T) {
 				if i := strings.Index(line, "つ"); i >= 0 && strings.TrimSpace(line[i+len("つ"):]) != "" {
 					t.Fatalf("%s compact=%v: something follows the tail tip: %q", stage, compact, line)
 				}
+			}
+		}
+	}
+}
+
+func TestCompactArtRespectsHeightLimit(t *testing.T) {
+	for _, species := range petSpecies {
+		for _, stage := range growthStages[1:] {
+			p := *newDefaultTamagotchi("Limit")
+			p.Species, p.Stage, p.compactArt, p.artHeightLimit = species, stage, true, 13
+			if rows := actionPose(p, "idle", 0); len(rows) > 13 {
+				t.Errorf("%s %s: %d rows, limit 13", species, stage, len(rows))
 			}
 		}
 	}

@@ -103,9 +103,9 @@ func animalModel(t Tamagotchi) petModel {
 }
 
 // aaStyleArt reports whether the pet is drawn in the sparse 2channel AA style.
-// So far that covers every form of the cat.
+// So far that covers every form of the cat and the dog.
 func aaStyleArt(p Tamagotchi) bool {
-	return p.Species == "cat"
+	return p.Species == "cat" || p.Species == "dog"
 }
 
 // slotColumn returns the terminal cell column of slot in an art template, or -1.
@@ -196,7 +196,7 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 	for i, line := range model.lines {
 		line = strings.Replace(line, "{b}", emotion.brow, 1)
 		rows[i] = strings.NewReplacer("{b}", emotion.rightBrow(), "{e}", eyes, "{m}", mouth, "{c}", " ", "{p}", paw, "{t}", tail, "{a}", ear).Replace(line)
-		if aaStyleArt(t) && tail != ")" {
+		if aaStyleArt(t) && t.Species == "cat" && tail != ")" {
 			// The AA cat's tail ends in つ with nothing after it; a flick lifts
 			// the tip to ノ, which is just as wide, so nothing shifts.
 			rows[i] = strings.Replace(rows[i], "つ", "ノ", 1)
