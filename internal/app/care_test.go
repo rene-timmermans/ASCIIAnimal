@@ -200,7 +200,7 @@ func TestSleepEyesClosedForAllStages(t *testing.T) {
 		if stage != "egg" {
 			faceRow = animalModel(pet).faceRow
 		}
-		if strings.Contains(pose[faceRow], "^") || strings.Contains(pose[faceRow], "o") {
+		if strings.ContainsAny(pose[faceRow], "^⋂o") {
 			t.Fatalf("eyes open for %s", stage)
 		}
 	}
