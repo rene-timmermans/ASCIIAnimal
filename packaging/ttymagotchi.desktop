@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=ttymagotchi
+Name=TTYmagotchi
 Comment=An animated virtual pet for your terminal
 Exec=ttymagotchi
 Icon=ttymagotchi

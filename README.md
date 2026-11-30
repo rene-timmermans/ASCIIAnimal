@@ -1,11 +1,11 @@
-# ttymagotchi
+# TTYmagotchi
 
-<img src="packaging/icons/ttymagotchi-256.png" width="64" alt="ttymagotchi-icoon">
+<img src="packaging/icons/ttymagotchi-256.png" width="64" alt="TTYmagotchi-icoon">
 
 Een geanimeerd virtueel huisdier in je terminal. Broed een mysterieus ei uit en zorg voor een kat, hond,
 konijn, cavia of pinguïn, van kuiken tot volwassen dier, getekend in de ronde stijl van Japanse ASCII-art.
 
-ttymagotchi is een fork van [Termagotchi](https://github.com/ezeoleaf/termagotchi) van
+TTYmagotchi is een fork van [Termagotchi](https://github.com/ezeoleaf/termagotchi) van
 [Eze Olea Figueroa](https://github.com/ezeoleaf), gebaseerd op v0.2.0. De oorspronkelijke geschiedenis,
 naamsvermelding en MIT-licentie zijn behouden.
 
@@ -48,9 +48,9 @@ De huidige versie is **0.4.0**.
 ## Installeren
 
 Download het pakket voor jouw distributie bij de nieuwste
-[release](https://github.com/rene-timmermans/ttymagotchi/releases/latest). Je pakketbeheerder installeert
-alles wat ttymagotchi nodig heeft automatisch mee, ook de lettertypen waarin de dieren getekend zijn
-(DejaVu Sans Mono, Noto Sans CJK en Noto Color Emoji). Daarna staat ttymagotchi in het menu (Spellen),
+[release](https://github.com/rene-timmermans/TTYmagotchi/releases/latest). Je pakketbeheerder installeert
+alles wat TTYmagotchi nodig heeft automatisch mee, ook de lettertypen waarin de dieren getekend zijn
+(DejaVu Sans Mono, Noto Sans CJK en Noto Color Emoji). Daarna staat TTYmagotchi in het menu (Spellen),
 of start je het in een terminal met `ttymagotchi`.
 
 Voer het installatiecommando uit in de downloadmap en vervang `<versie>` door het versienummer op het pakket.
@@ -82,7 +82,7 @@ Terminals gebruiken ze vanzelf voor tekens die hun eigen lettertype mist.
 ## Gebruik
 
 Start `ttymagotchi` in een terminal; `ttymagotchi --version` toont de versie. Maak het venster groot voor
-de gedetailleerde tekeningen; in een klein venster tekent ttymagotchi compacte versies.
+de gedetailleerde tekeningen; in een klein venster tekent TTYmagotchi compacte versies.
 
 | Toets | Actie |
 |---|---|
@@ -131,17 +131,17 @@ bij de eerste start overgenomen; het origineel blijft ongewijzigd.
 
 ## Taal
 
-ttymagotchi is er in het Engels, Nederlands, Frans, Spaans en Duits. Kies een andere taal via **Opties**
+TTYmagotchi is er in het Engels, Nederlands, Frans, Spaans en Duits. Kies een andere taal via **Opties**
 (Ctrl+O); de keuze geldt meteen en wordt met je huisdier bewaard.
 
 ## Wat er nieuw is
 
-**[0.4.0](https://github.com/rene-timmermans/ttymagotchi/releases/tag/v0.4.0)** Alle dieren opnieuw getekend
+**[0.4.0](https://github.com/rene-timmermans/TTYmagotchi/releases/tag/v0.4.0)** Alle dieren opnieuw getekend
 in de stijl van Japanse ASCII-art, met een echte slaaphouding en ademhaling, een teil met sop, borstelen in
 streken, een geanimeerde luierwissel, lachende ogen en een eigen programma-icoon. De pakketten installeren
 de benodigde lettertypen mee.
 
-**[0.3.2](https://github.com/rene-timmermans/ttymagotchi/releases/tag/v0.3.2)** Eerste uitgave van de fork
+**[0.3.2](https://github.com/rene-timmermans/TTYmagotchi/releases/tag/v0.3.2)** Eerste uitgave van de fork
 met native pakketten voor Arch, Debian/Ubuntu en Fedora: vijf diersoorten, tien levensfasen, acht
 minispelletjes, verzorging en vijf talen.
 
@@ -158,7 +158,7 @@ Releases bouwt GitHub bij een tag `v<versie>`.
 
 ## Licentie
 
-ttymagotchi is vrije software onder de [MIT-licentie](LICENSE), overgenomen van Termagotchi, inclusief de
+TTYmagotchi is vrije software onder de [MIT-licentie](LICENSE), overgenomen van Termagotchi, inclusief de
 oorspronkelijke copyrightvermelding: Copyright (c) 2025 Eze Olea Figueroa. Voor het oorspronkelijke project
 kun je terecht in [de upstream-repository](https://github.com/ezeoleaf/termagotchi); de AUR- en
 Homebrew-pakketten van Termagotchi installeren dat project, niet deze fork.
@@ -173,6 +173,6 @@ Homebrew-pakketten van Termagotchi installeren dat project, niet deze fork.
   voor de voornamen van 2022.
 - De tekenstijl is geïnspireerd op de Japanse ASCII-art-traditie, waaronder de bekende "sad cat" en
   [ASCII art style cat van noriko](https://store.line.me/stickershop/product/15658844/en); alle tekeningen
-  in ttymagotchi zijn eigen werk.
+  in TTYmagotchi zijn eigen werk.
 - De makers van [tview](https://github.com/rivo/tview), [tcell](https://github.com/gdamore/tcell),
   [uniseg](https://github.com/rivo/uniseg) en [yaml.v3](https://github.com/go-yaml/yaml).
