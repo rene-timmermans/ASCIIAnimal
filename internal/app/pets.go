@@ -102,6 +102,12 @@ func animalModel(t Tamagotchi) petModel {
 	return model
 }
 
+// aaStyleArt reports whether the pet is currently drawn in the sparse 2channel
+// AA style. So far that covers the detailed cat portraits only.
+func aaStyleArt(p Tamagotchi) bool {
+	return p.Species == "cat" && !p.compactArt && growthIndex(p.Stage) >= 4
+}
+
 // slotColumn returns the terminal cell column of slot in an art template, or -1.
 // Byte offsets are wrong once wide or multi-byte glyphs (katakana, ／) precede
 // the slot, and every placeholder before it occupies a single cell.
@@ -191,32 +197,22 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 		line = strings.Replace(line, "{b}", emotion.brow, 1)
 		rows[i] = strings.NewReplacer("{b}", emotion.rightBrow(), "{e}", eyes, "{m}", mouth, "{c}", " ", "{p}", paw, "{t}", tail, "{a}", ear).Replace(line)
 	}
-	if alive && kind == "sleep" {
+	if alive && kind == "sleep" && !aaStyleArt(t) {
 		// The paws settle on the ground; mouth and chest move with each breath.
+		// The sparse AA drawings have no paw outline there, so a lone bracket
+		// would float; their breathing comes from the mouth alone.
 		if frame%2 == 1 {
 			rows[model.waistRow] = replacePetCells(rows[model.waistRow], model.careCol, "(")
 		}
 	}
-	if alive && (kind == "wash" || kind == "brush" || kind == "diaper") {
-		tool := "(=)"
-		switch kind {
-		case "wash":
-			if frame%2 == 1 {
-				tool = "(~)"
-			}
-		case "brush":
-			tool = "[|]"
-			if frame%2 == 1 {
-				tool = "[/]"
-			}
-		case "diaper":
-			if frame < 5 {
-				tool = "[#]"
-			} else if frame < 10 {
-				tool = "[=]"
-			} else {
-				tool = "[ ]"
-			}
+	// The bath tub and the brush are drawn over the whole scene by
+	// renderActionSprite; only the diaper is a small tool at the waist.
+	if alive && kind == "diaper" {
+		tool := "[ ]"
+		if frame < 5 {
+			tool = "[#]"
+		} else if frame < 10 {
+			tool = "[=]"
 		}
 		// Contact points are authored with each drawing, so tools touch the animal.
 		rows[model.waistRow] = replacePetCells(rows[model.waistRow], model.careCol, tool)
