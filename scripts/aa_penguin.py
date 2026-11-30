@@ -101,6 +101,8 @@ def tux(X, W, rows, grow_row=None, shell=False):
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "portraits"
+    if len(sys.argv) > 2:
+        raise SystemExit(f"unknown pose {sys.argv[2]}")
     if mode == "portraits":
         blocks = [tux(10, 14, 5, 2), tux(12, 16, 6, 3), tux(14, 18, 8)]
     elif mode == "artwork":

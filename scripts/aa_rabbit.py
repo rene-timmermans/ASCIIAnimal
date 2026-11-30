@@ -177,7 +177,9 @@ def baby(H=7, W=9, E=2):
 def main():
     global FLICK
     mode = sys.argv[1] if len(sys.argv) > 1 else "portraits"
-    if len(sys.argv) > 2 and sys.argv[2] == "flick":
+    if len(sys.argv) > 2:
+        if sys.argv[2] != "flick":
+            raise SystemExit(f"unknown pose {sys.argv[2]}")
         FLICK = True
     if mode == "portraits":
         blocks = [rabbit(12, 9, 4, 2, 3, 1), rabbit(14, 11, 5, 3, 3, 1), rabbit(16, 13, 6, 4, 4, 2)]

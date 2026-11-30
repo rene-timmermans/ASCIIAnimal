@@ -152,6 +152,8 @@ def baby(H=8, W=8):
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "portraits"
+    if len(sys.argv) > 2:
+        raise SystemExit(f"unknown pose {sys.argv[2]}")
     if mode == "portraits":
         blocks = [dog(10, 10, 1, 3, 0, 1), dog(12, 12, 3, 3, 1, 1), dog(14, 14, 5, 4, 2, 2)]
     elif mode == "artwork":

@@ -4,6 +4,8 @@
     python3 scripts/aa_cat.py portraits   # detailed portraits, levels 4-9
     python3 scripts/aa_cat.py artwork     # petArtwork: levels 1-3, compact 4-9
     python3 scripts/aa_cat.py egg         # the shared mystery egg
+    python3 scripts/aa_cat.py portraits sleep    # curled up asleep (exhaling)
+    python3 scripts/aa_cat.py artwork inhale     # asleep, breathing in
 
 Blocks are separated by "=====". Preview them with scripts/aa_preview.py.
 Slots: {b} brow, {e} eye, {m} mouth, {c} care contact, {p} paw. The tail tip
@@ -180,6 +182,37 @@ def baby(H=7, W=8):
     return k.lines()
 
 
+def sleeping(L, W=8, inhale=False):
+    """Curled up asleep: a round body with the head resting on its front
+    paw and the tail curled round the front. L: body length behind the head.
+    When inhaling the back rises a row and the flank swells a cell."""
+    k = Canvas()
+    H = L + 3                     # head's left column
+    head(k, H, W)
+    b = 1 if inhale else 0
+    k.fill(1 - b, 6, H - 1)       # the rounded back
+    k.put(2 - b, 3, "／")
+    if b:
+        k.put(2, 2, "/")
+    k.put(3, 1 - b, "(")
+    k.put(4, 1 - b, "(")
+    k.put(3, (H + 2) // 2, "{c}")
+    k.put(5, 2 - b, "＼")
+    # The front paw tucked under the chin breaks the belly line.
+    k.fill(5, 4 - b, H + 1)
+    c = k.put(5, H + 1, "({p})")
+    k.fill(5, c, H + W - 1)
+    k.put(5, H + W - 1, "ノ")
+    # The tail comes round the rump (ヽ is the hind leg) and curls along the
+    # front towards the paw.
+    k.put(4, 3, "ヽ")
+    k.put(6, 3, "＼")
+    end = 5 + 2 * ((H - 6) // 2)  # whole 二 strokes only
+    k.fill(6, 5, end, "二", "二")
+    k.put(6, end, "つ")
+    return k.lines()
+
+
 def egg(c=11):
     """Egg on a terminal grid, mirrored around column c: pointed top, broad
     base, widest just below the middle. Rows 4/5/6 hold brows, eyes and
@@ -211,7 +244,21 @@ def egg(c=11):
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "portraits"
-    if mode == "portraits":
+    pose = sys.argv[2] if len(sys.argv) > 2 else ""
+    if pose in ("sleep", "inhale"):
+        breath = pose == "inhale"
+        if mode == "portraits":
+            blocks = [sleeping(8, 8, breath), sleeping(11, 10, breath), sleeping(14, 12, breath)]
+        elif mode == "artwork":
+            # The hatchling sleeps in its shell; then baby, toddler and the
+            # compact forms for levels 4-9.
+            blocks = [hatchling(), sleeping(6, 8, breath), sleeping(7, 8, breath)]
+            blocks += [sleeping(L, 8, breath) for L in (7, 8, 8, 9, 10, 10)]
+        else:
+            raise SystemExit(__doc__)
+    elif pose:
+        raise SystemExit(f"unknown pose {pose}")
+    elif mode == "portraits":
         blocks = [cat(10, 8, 1, 3, 3, 1), cat(12, 10, 3, 3, 3, 1), cat(14, 12, 5, 4, 4, 2)]
     elif mode == "artwork":
         blocks = [hatchling(), baby(), cat(9, 8, 0, 1, 2)]
