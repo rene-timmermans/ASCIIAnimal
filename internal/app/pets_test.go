@@ -1,6 +1,7 @@
 package app
 
 import (
+	"golang.org/x/text/width"
 	"strings"
 	"testing"
 	"time"
@@ -386,5 +387,31 @@ func TestEverySpeciesKeepsItsAgeFrameDuringMotion(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// Species redrawn in the AA style mix wide katakana with narrow strokes. An
+// East Asian Ambiguous glyph is one cell in some terminals and two in others,
+// which would shear every row after it, so those glyphs are not allowed.
+var aaStyleSpecies = []string{"cat"}
+
+func TestAAStyleArtAvoidsAmbiguousWidth(t *testing.T) {
+	for _, species := range aaStyleSpecies {
+		for i, art := range petPortraits[species] {
+			for _, r := range slotPlaceholders.Replace(art) {
+				if width.LookupRune(r).Kind() == width.EastAsianAmbiguous {
+					t.Errorf("%s portrait %d: %q (U+%04X) has ambiguous terminal width", species, i, r, r)
+				}
+			}
+		}
+	}
+}
+
+func TestSlotColumnCountsCellsNotBytes(t *testing.T) {
+	if got := slotColumn("／＞ {b} {e}", "{e}"); got != 7 {
+		t.Fatalf("slotColumn = %d, want 7", got)
+	}
+	if got := slotColumn("no slot", "{e}"); got != -1 {
+		t.Fatalf("slotColumn = %d, want -1", got)
 	}
 }
