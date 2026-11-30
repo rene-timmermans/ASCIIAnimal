@@ -176,9 +176,20 @@ func renderActionSprite(t Tamagotchi, kind string, index int, elapsed time.Durat
 			s.put(x+mouthCol, y+mouthRow, icon)
 		}
 	case "sleep":
-		// Keep the requested Zzz close to the head; breathing comes from the body.
+		// Keep the Zzz beside the top of the head, wherever the drawing sits in
+		// its age frame; breathing comes from the body.
 		if frame%2 == 0 {
-			s.put(x+width-5, y, "Zzz")
+			top, _ := poseRows(pose)
+			_, right := cellSpan(pose[top])
+			s.put(min(x+right+2, canvas.width-3), max(0, y+top-1), "Zzz")
+		}
+	case "wash":
+		if growthIndex(t.Stage) > 0 && knownSpecies(t.Species) {
+			addBathTub(s, pose, x, y, frame)
+		}
+	case "brush":
+		if growthIndex(t.Stage) > 0 && knownSpecies(t.Species) {
+			addBrush(s, pose, x, y, frame)
 		}
 	}
 	rows := make([]string, canvas.height)
@@ -186,4 +197,138 @@ func renderActionSprite(t Tamagotchi, kind string, index int, elapsed time.Durat
 		rows[row] = strings.Join(s[row][:canvas.width], "")
 	}
 	return strings.Join(rows, "\n")
+}
+
+// poseRows returns the first and last rows that contain any drawing.
+func poseRows(pose []string) (top, bottom int) {
+	top, bottom = -1, -1
+	for row, line := range pose {
+		if strings.TrimSpace(line) != "" {
+			if top < 0 {
+				top = row
+			}
+			bottom = row
+		}
+	}
+	return max(0, top), max(0, bottom)
+}
+
+// cellSpan returns the first and last terminal cells of a line that are not
+// blank, or (-1, -1) for a blank line.
+func cellSpan(line string) (first, last int) {
+	first, last = -1, -1
+	column := 0
+	g := uniseg.NewGraphemes(line)
+	for g.Next() {
+		cell := g.Str()
+		width := uniseg.StringWidth(cell)
+		if cell != " " && width > 0 {
+			if first < 0 {
+				first = column
+			}
+			last = column + width - 1
+		}
+		column += width
+	}
+	return first, last
+}
+
+// blank reports whether a scene cell is empty, so effects never cover the pet.
+func (s *spriteScene) blank(x, y int) bool {
+	return y >= 0 && y < sceneHeight && x >= 0 && x < sceneWidth && s[y][x] == " "
+}
+
+// addBathTub seats the pet in a tub of suds: the water hides the lower body,
+// foam shimmers on the surface and bubbles rise beside the pet.
+func addBathTub(s *spriteScene, pose []string, x, y, frame int) {
+	top, bottom := poseRows(pose)
+	depth := max(3, (bottom-top+1)/4)
+	surface := bottom - depth + 1
+	// The tub fits the body at the waterline; everything below the surface,
+	// tail and paws included, is under water.
+	first, last := cellSpan(pose[surface])
+	if first < 0 {
+		return
+	}
+	left, right := max(0, x+first-3), min(sceneWidth-1, x+last+3)
+	for row := surface; row <= bottom+1; row++ {
+		for col := x; col < min(sceneWidth, x+uniseg.StringWidth(pose[min(row, bottom)])); col++ {
+			s.clearCell(col, y+row)
+		}
+	}
+	// Foam crests drift sideways each frame; the walls stay put.
+	for col := left; col <= right; col++ {
+		foam := "~"
+		switch (col + frame) % 5 {
+		case 1:
+			foam = "o"
+		case 3:
+			foam = "O"
+		}
+		s.put(col, y+surface, foam)
+	}
+	for row := surface + 1; row <= bottom+1; row++ {
+		if row == bottom+1 {
+			s.put(left+1, y+row, `\`+strings.Repeat("_", max(0, right-left-3))+`/`)
+		} else {
+			s.put(left, y+row, "|")
+			s.put(right, y+row, "|")
+		}
+	}
+	// Bubbles rise in three columns and pop after three rows.
+	for i, col := range []int{left + 1, (left + right) / 2, right - 1} {
+		step := (frame + i*2) % 4
+		if step == 3 {
+			continue
+		}
+		bubble := []string{"o", "O", "."}[step]
+		row := y + surface - 1 - step
+		for offset := 0; offset < 4; offset++ {
+			if s.blank(col+offset, row) {
+				s.put(col+offset, row, bubble)
+				break
+			}
+			if s.blank(col-offset, row) {
+				s.put(col-offset, row, bubble)
+				break
+			}
+		}
+	}
+}
+
+// addBrush sweeps a brush back and forth across the middle of the body and
+// leaves a tuft of loose fur behind it.
+func addBrush(s *spriteScene, pose []string, x, y, frame int) {
+	const brush = "[IIII]="
+	top, bottom := poseRows(pose)
+	row := top + (bottom-top)*3/5
+	first, last := cellSpan(pose[row])
+	if first < 0 {
+		return
+	}
+	from := max(0, x+first-1)
+	to := max(from, min(sceneWidth-len(brush), x+last-len(brush)+2))
+	span := max(1, (to-from)/2)
+	// Ping-pong: two cells per frame, out and back again.
+	step := frame % (2 * span)
+	if step > span {
+		step = 2*span - step
+	}
+	col := from + 2*step
+	if col > to {
+		col = to
+	}
+	s.put(col, y+row, brush)
+	tuft := col - 2
+	if frame%(2*span) >= span {
+		tuft = col + len(brush) + 1
+	}
+	for _, mark := range []struct {
+		dx, dy int
+		text   string
+	}{{0, -1, "~"}, {1, 1, ","}} {
+		if s.blank(tuft+mark.dx, y+row+mark.dy) {
+			s.put(tuft+mark.dx, y+row+mark.dy, mark.text)
+		}
+	}
 }

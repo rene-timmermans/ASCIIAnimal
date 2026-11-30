@@ -90,7 +90,7 @@ var petPortraits = map[string][]string{
           フ     フ
           | {b}   {b} |
           | {e}   {e} |
-        ミヽ＿{m}＿ノ彡
+          ヽミ{m}彡ノ
          /        |
         / ヽ    ﾉ
        /  {c}\     /
@@ -105,7 +105,7 @@ var petPortraits = map[string][]string{
             フ       フ
             | {b}     {b} |
             | {e}     {e} |
-          ミヽ＿_{m}_＿ノ彡
+            ヽミ_{m}_彡ノ
            /          |
           /           |
          /            |
@@ -122,7 +122,7 @@ var petPortraits = map[string][]string{
               フ         フ
               | {b}       {b} |
               | {e}       {e} |
-            ミヽ＿＿{m}＿＿ノ彡
+              ヽミ＿{m}＿彡ノ
              /            |
             /             |
            /              |

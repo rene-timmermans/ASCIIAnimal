@@ -35,11 +35,11 @@ def cat(H, W, F, B, ls, grow_row):
     d = W // 2 - 2
     for row, slot in ((2, "{b}"), (3, "{e}")):
         k.put(row, H, "|"); k.put(row, mid - d, slot); k.put(row, mid + d, slot); k.put(row, H + W, "|")
-    k.put(4, H - 2, "ミヽ")                    # whiskers on both cheeks, rounded chin
-    k.fill(4, H + 2, mid); k.put(4, mid, "{m}")
+    k.put(4, H, "ヽミ")                         # rounded chin, whiskers hug the mouth
+    k.fill(4, H + 4, mid); k.put(4, mid, "{m}")
     c = mid + 1
-    while (H + W - 1 - c) % 2: c = k.put(4, c, "_")
-    k.fill(4, c, H + W - 1); k.put(4, H + W - 1, "ノ彡")
+    while (H + W - 3 - c) % 2: c = k.put(4, c, "_")
+    k.fill(4, c, H + W - 3); k.put(4, H + W - 3, "彡ノ")
     front = H + W
     back = H - 1
     r = 5

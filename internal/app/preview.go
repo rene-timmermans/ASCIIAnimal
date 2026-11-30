@@ -51,12 +51,24 @@ func RunArtPreview() error {
 		if action == 0 {
 			art = strings.Join(actionPose(pet, "idle", int(elapsed/(400*time.Millisecond))), "\n")
 		}
+		// Trim the same blank margin from every frame of this action. Trimming
+		// each frame on its own made the pet jump whenever an effect such as
+		// Zzz or a bubble appeared above it.
 		rows := strings.Split(art, "\n")
-		for len(rows) > 0 && strings.TrimSpace(rows[0]) == "" {
-			rows = rows[1:]
+		top, bottom := len(rows), 0
+		for frame := 0; frame < 16; frame++ {
+			sample := strings.Split(renderActionSprite(pet, kinds[action], food, time.Duration(frame)*250*time.Millisecond), "\n")
+			if action == 0 {
+				sample = actionPose(pet, "idle", frame)
+			}
+			for row, line := range sample {
+				if strings.TrimSpace(line) != "" {
+					top, bottom = min(top, row), max(bottom, row)
+				}
+			}
 		}
-		for len(rows) > 0 && strings.TrimSpace(rows[len(rows)-1]) == "" {
-			rows = rows[:len(rows)-1]
+		if top <= bottom && bottom < len(rows) {
+			rows = rows[top : bottom+1]
 		}
 		state := ""
 		if paused {
