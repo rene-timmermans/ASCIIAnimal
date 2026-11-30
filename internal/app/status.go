@@ -28,8 +28,24 @@ func (a *App) generateStatusList(listStatus *tview.List) {
 	}
 	if !t.IsAlive {
 		status = a.tr("🔴 Dead")
+		if label, ok := deathCauseLabels[t.DeathCause]; ok {
+			status += " — " + a.tr(label)
+		}
 	}
 	listStatus.AddItem(fmt.Sprintf(a.tr("Status: %s"), status), "", 0, nil)
+	// What is wrong, so a sad face comes with what to do about it. The row is
+	// always there (empty when all is well) so the selection never shifts.
+	trouble := ""
+	if t.IsAlive {
+		if needs := troubles(t); len(needs) > 0 {
+			labels := make([]string, len(needs))
+			for i, need := range needs {
+				labels[i] = a.tr(need)
+			}
+			trouble = fmt.Sprintf(a.tr("What is wrong: %s"), strings.Join(labels, ", "))
+		}
+	}
+	listStatus.AddItem(trouble, "", 0, nil)
 
 	// Basic info
 	listStatus.AddItem(fmt.Sprintf(a.tr("Name: %s"), t.Name), "", 0, nil)
@@ -44,7 +60,7 @@ func (a *App) generateStatusList(listStatus *tview.List) {
 
 	// Hunger bar
 	hungerBar := a.createProgressBar(t.Hunger, 100)
-	hungerColor := "🍽️"
+	hungerColor := "🍴"
 	if t.Hunger > 80 {
 		hungerColor = "😫"
 	} else if t.Hunger > 60 {
@@ -392,4 +408,33 @@ func (a *App) startStatusAgeCare() {
 	if pet, ok := a.tamagotchiSnapshot(); ok {
 		a.startCare(ageCareKind(pet), 0)
 	}
+}
+
+// troubles lists what is wrong with a pet, most urgent first: the needs that
+// make it sad or sick and that the player can do something about.
+func troubles(t Tamagotchi) []string {
+	var out []string
+	switch {
+	case t.Hunger >= 90:
+		out = append(out, "starving")
+	case t.Hunger >= 60:
+		out = append(out, "hungry")
+	}
+	if t.Health < 60 {
+		out = append(out, "sick")
+	}
+	if t.Cleanliness < 40 {
+		out = append(out, "dirty")
+	}
+	if ageCareLevel(t) < 40 {
+		if needsDiaper(t) {
+			out = append(out, "dirty diaper")
+		} else {
+			out = append(out, "needs brushing")
+		}
+	}
+	if t.Energy < 20 {
+		out = append(out, "tired")
+	}
+	return out
 }

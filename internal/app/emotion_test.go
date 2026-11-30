@@ -67,8 +67,22 @@ func TestNeglectGraduallyLowersHappiness(t *testing.T) {
 			p.Energy = 19
 		}
 		a.advanceTime(5 * a.updateInterval)
-		if p.Happiness != 95 {
-			t.Fatalf("%s did not reduce Happiness gradually: %d", neglect, p.Happiness)
+		switch neglect {
+		case "hunger":
+			// Hunger at 80% makes the pet worried at once (moodCap).
+			if p.Happiness != 39-4 {
+				t.Fatalf("hunger at 80%% did not make the pet worried: %d", p.Happiness)
+			}
+		case "cleanliness", "brushing":
+			// Hygiene at 20% makes the pet sad at once (hygieneMoodCap),
+			// and it keeps losing a point per tick.
+			if p.Happiness != 19-4 {
+				t.Fatalf("%s at 20%% did not make the pet sad: %d", neglect, p.Happiness)
+			}
+		default:
+			if p.Happiness != 95 {
+				t.Fatalf("%s did not reduce Happiness gradually: %d", neglect, p.Happiness)
+			}
 		}
 	}
 }
@@ -103,7 +117,8 @@ func TestNeglectedAgeCareHurtsHealthAtEveryAge(t *testing.T) {
 		p.Diaper = 0
 		p.Hunger = 0
 		a.advanceTime(a.updateInterval)
-		if p.Health != 95 || p.Happiness != 49 || needsMet(*p) {
+		// A soiled diaper drains Happiness harder than neglected brushing.
+		if p.Health != 100-hygieneDamage(0, 0) || p.Happiness != min(moodCap(*p), 50-max(1, dirtyDiaperDrain(*p))) || needsMet(*p) {
 			t.Fatalf("brushing neglect ignored at %s", stage)
 		}
 	}

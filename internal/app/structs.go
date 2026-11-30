@@ -33,6 +33,7 @@ type Tamagotchi struct {
 	LastPlay         time.Time
 	LastSleep        time.Time
 	IsAlive          bool
+	DeathCause       string // starvation, overfeeding, dirt, diaper or brushing
 }
 
 type GameEvent struct {

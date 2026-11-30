@@ -17,7 +17,7 @@ type Game struct {
 
 var availableGames = []Game{
 	{Name: "🎾 Play Ball", Happiness: 20, Energy: -15, Health: 5, WeightLoss: 0.5},
-	{Name: "🏃‍♂️ Run Around", Happiness: 15, Energy: -25, Health: 10, WeightLoss: 1.0},
+	{Name: "🏃 Run Around", Happiness: 15, Energy: -25, Health: 10, WeightLoss: 1.0},
 	{Name: "🎵 Sing Songs", Happiness: 25, Energy: -5, Health: 3, WeightLoss: 0.1},
 	{Name: "🎨 Draw Pictures", Happiness: 30, Energy: -10, Health: 2, WeightLoss: 0.2},
 	{Name: "🧩 Solve Puzzle", Happiness: 35, Energy: -20, Health: 8, WeightLoss: 0.3},
@@ -104,7 +104,7 @@ func (a *App) rewardGame(gameIndex, score, total int) string {
 		a.stateMu.Unlock()
 		return a.tr("Your pet cannot play right now. No stats changed.")
 	}
-	t.Happiness = min(100, t.Happiness+happiness)
+	t.Happiness = min(moodCap(*t), t.Happiness+happiness)
 	t.Health = min(100, t.Health+health)
 	t.Energy = max(0, t.Energy+game.Energy)
 	t.Weight = maxWeight(10, t.Weight-game.WeightLoss*float64(score)/float64(total))

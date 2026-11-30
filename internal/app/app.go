@@ -123,20 +123,21 @@ func (a *App) initializeStateFromConfig() {
 			Species:      cfg.Species,
 			HealthyTicks: cfg.HealthyTicks,
 			Cleanliness:  cfg.Cleanliness, Grooming: cfg.Grooming, GroomTicks: cfg.GroomTicks, CareTicks: cfg.CareTicks, LastWash: cfg.LastWash, LastBrush: cfg.LastBrush,
-			Name:      cfg.Name,
-			Age:       cfg.Age,
-			AgeTicks:  initialAgeTicks(cfg, a.Config.App.LastLogin),
-			Hunger:    cfg.Hunger,
-			Happiness: cfg.Happiness,
-			Health:    cfg.Health,
-			Energy:    cfg.Energy,
-			Weight:    cfg.Weight,
-			Stage:     cfg.Stage,
-			Created:   cfg.Created,
-			LastFed:   cfg.LastFed,
-			LastPlay:  cfg.LastPlay,
-			LastSleep: cfg.LastSleep,
-			IsAlive:   cfg.IsAlive,
+			Name:       cfg.Name,
+			Age:        cfg.Age,
+			AgeTicks:   initialAgeTicks(cfg, a.Config.App.LastLogin),
+			Hunger:     cfg.Hunger,
+			Happiness:  cfg.Happiness,
+			Health:     cfg.Health,
+			Energy:     cfg.Energy,
+			Weight:     cfg.Weight,
+			Stage:      cfg.Stage,
+			Created:    cfg.Created,
+			LastFed:    cfg.LastFed,
+			LastPlay:   cfg.LastPlay,
+			LastSleep:  cfg.LastSleep,
+			IsAlive:    cfg.IsAlive,
+			DeathCause: cfg.DeathCause,
 		}
 	}
 
@@ -147,7 +148,7 @@ func (a *App) initializeStateFromConfig() {
 	a.updateStageLocked(a.currentTamagotchi.Stage)
 	ensureDiaperSchedule(a.currentTamagotchi)
 	a.timeAccumulator = maxDuration(0, minDuration(a.updateInterval-1, a.Config.App.TickRemainder))
-	a.checkDeathLocked()
+	a.checkDeathLocked("")
 	a.applyOfflineProgress()
 }
 
@@ -281,6 +282,7 @@ func (a *App) applyTickLocked() {
 	}
 
 	t := a.currentTamagotchi
+	before := *t
 
 	if t.AgeTicks < maxAgeTicks {
 		t.AgeTicks++
@@ -302,17 +304,32 @@ func (a *App) applyTickLocked() {
 		}
 	}
 
+	drain := 0
 	if t.Hunger >= 80 || t.Cleanliness <= 20 || ageCareLevel(*t) <= 20 || t.Energy < 20 {
-		t.Happiness = max(0, t.Happiness-1)
+		drain = 1
 	}
-	damage := 0
-	if t.Hunger >= 90 {
-		damage += 2
+	drain = max(drain, dirtyDiaperDrain(*t))
+	t.Happiness = max(0, min(moodCap(*t), t.Happiness-drain))
+	a.warnAboutNeglectLocked(before)
+	// Starvation is punished hard, neglected hygiene lightly; the source that
+	// does the most damage is named if the pet dies.
+	sources := []struct {
+		cause  string
+		damage int
+	}{
+		{"starvation", starvationDamage(t.Hunger)},
+		{"dirt", hygieneDamage(t.Cleanliness, t.CareTicks)},
+		{ageCareKind(*t), hygieneDamage(ageCareLevel(*t), t.CareTicks)},
 	}
-	damage += hygieneDamage(t.Cleanliness)
-	damage += hygieneDamage(ageCareLevel(*t))
+	damage, cause, worst := 0, "", 0
+	for _, s := range sources {
+		damage += s.damage
+		if s.damage > worst {
+			cause, worst = s.cause, s.damage
+		}
+	}
 	t.Health = max(0, t.Health-damage)
-	a.checkDeathLocked()
+	a.checkDeathLocked(cause)
 	if !t.IsAlive {
 		return
 	}
@@ -457,6 +474,7 @@ func (a *App) updateConfigFromState() {
 	a.Config.Tamagotchi.Energy = t.Energy
 	a.Config.Tamagotchi.Weight = t.Weight
 	a.Config.Tamagotchi.Stage = t.Stage
+	a.Config.Tamagotchi.DeathCause = t.DeathCause
 	a.Config.Tamagotchi.Created = t.Created
 	a.Config.Tamagotchi.LastFed = t.LastFed
 	a.Config.Tamagotchi.LastPlay = t.LastPlay
@@ -577,17 +595,34 @@ func max(a, b int) int {
 }
 
 // Call while holding stateMu, or before starting the game loop.
-func (a *App) checkDeathLocked() {
+// checkDeathLocked ends the pet's life at zero health and records the cause,
+// so the player can see what went wrong.
+func (a *App) checkDeathLocked(cause string) {
 	t := a.currentTamagotchi
 	if t != nil && t.Health <= 0 {
 		t.Health = 0
 		t.HealthyTicks = 0
 		if t.IsAlive {
 			t.IsAlive = false
-			a.addLocalizedEvent("DEATH", "Your tamagotchi has passed away... 💔")
+			t.DeathCause = cause
+			if label, ok := deathCauseLabels[cause]; ok {
+				a.addLocalizedEvent("DEATH", "Your tamagotchi has passed away: %s 💔", translatedArgument(label))
+			} else {
+				a.addLocalizedEvent("DEATH", "Your tamagotchi has passed away... 💔")
+			}
 		}
 	}
 }
+
+// deathCauseLabels name what a pet died of, for the status screen and log.
+var deathCauseLabels = map[string]string{
+	"starvation":  "starvation",
+	"overfeeding": "overfeeding",
+	"dirt":        "illness from dirt",
+	"diaper":      "illness from a dirty diaper",
+	"brushing":    "illness from a neglected coat",
+}
+
 func minDuration(a, b time.Duration) time.Duration {
 	if a < b {
 		return a

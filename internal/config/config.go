@@ -51,6 +51,7 @@ type TamagotchiConfig struct {
 	LastPlay         time.Time `yaml:"last_play"`
 	LastSleep        time.Time `yaml:"last_sleep"`
 	IsAlive          bool      `yaml:"is_alive"`
+	DeathCause       string    `yaml:"death_cause,omitempty"`
 }
 
 func LoadConfig() (*Config, error) {
