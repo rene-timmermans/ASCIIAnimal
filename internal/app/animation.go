@@ -191,6 +191,10 @@ func renderActionSprite(t Tamagotchi, kind string, index int, elapsed time.Durat
 		if growthIndex(t.Stage) == 0 || knownSpecies(t.Species) {
 			addBrush(s, pose, x, y, frame, mouthRow+1)
 		}
+	case "diaper":
+		if growthIndex(t.Stage) == 0 || knownSpecies(t.Species) {
+			addDiaper(s, pose, x, y, frame)
+		}
 	}
 	rows := make([]string, canvas.height)
 	for row := range rows {
@@ -330,6 +334,75 @@ func addBrush(s *spriteScene, pose []string, x, y, frame, minRow int) {
 	}{{0, -1, "~"}, {1, 1, ","}} {
 		if s.blank(tuft+mark.dx, y+row+mark.dy) {
 			s.put(tuft+mark.dx, y+row+mark.dy, mark.text)
+		}
+	}
+}
+
+// addDiaper changes the diaper in four steps: the dirty one sits round the
+// bottom with a whiff of stink, slides off to the side, a fresh one slides
+// in from the other side and then sits snugly with a little sparkle.
+func addDiaper(s *spriteScene, pose []string, x, y, frame int) {
+	top, bottom := poseRows(pose)
+	band := max(top, bottom-1)
+	left, right := sceneWidth, -1
+	for row := band; row <= bottom; row++ {
+		if first, last := cellSpan(pose[row]); first >= 0 {
+			left, right = min(left, first), max(right, last)
+		}
+	}
+	if right < 0 {
+		return
+	}
+	left, right = x+left-1, x+right+1
+	width := right - left + 1
+	fill, offset := "=", 0
+	switch {
+	case frame < 5:
+		fill = ":."
+	case frame < 8:
+		fill, offset = ":.", 3*(frame-4) // the old one slides off to the right
+	case frame < 10:
+		offset = -3 * (10 - frame) // the fresh one slides in from the left
+	}
+	drawDiaper(s, left+offset, y+band, y+bottom, width, fill)
+	switch {
+	case frame < 5:
+		// Stink rises beside the dirty diaper.
+		for i, col := range []int{left - 2, right + 2} {
+			row := y + band - 1 - (frame+i)%2
+			if s.blank(col, row) {
+				s.put(col, row, "~")
+			}
+		}
+	case frame >= 10 && frame%2 == 0:
+		for _, col := range []int{left - 2, right + 2} {
+			if s.blank(col, y+band) {
+				s.put(col, y+band, "*")
+			}
+		}
+	}
+}
+
+// drawDiaper draws a diaper from column left over the band and bottom rows,
+// clipped to the scene.
+func drawDiaper(s *spriteScene, left, bandRow, bottomRow, width int, fill string) {
+	band := []rune(`\` + strings.Repeat(fill, width)[:max(0, width-2)] + `/`)
+	seat := []rune(" " + `\` + strings.Repeat("_", max(0, width-4)) + `/`)
+	for i, r := range band {
+		if col := left + i; col >= 0 && col < sceneWidth {
+			s.clearCell(col, bandRow)
+			s.put(col, bandRow, string(r))
+		}
+	}
+	if bottomRow == bandRow {
+		return
+	}
+	for i, r := range seat {
+		if col := left + i; col >= 0 && col < sceneWidth {
+			s.clearCell(col, bottomRow)
+			if r != ' ' {
+				s.put(col, bottomRow, string(r))
+			}
 		}
 	}
 }

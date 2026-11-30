@@ -102,10 +102,10 @@ func animalModel(t Tamagotchi) petModel {
 	return model
 }
 
-// aaStyleArt reports whether the pet is drawn in the sparse 2channel AA style.
-// So far that covers every form of the cat and the dog.
+// aaStyleArt reports whether the pet is drawn in the sparse 2channel AA style,
+// which now covers every form of all five species.
 func aaStyleArt(p Tamagotchi) bool {
-	return p.Species == "cat" || p.Species == "dog"
+	return knownSpecies(p.Species)
 }
 
 // slotColumn returns the terminal cell column of slot in an art template, or -1.
@@ -154,7 +154,8 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 		tail = "/"
 	}
 	if t.Species == "rabbit" {
-		tail = "o"
+		// Cotton tail; the tip of the upright ear rests as \ and flicks to /.
+		tail, ear = "o", "\\"
 	}
 	if alive && kind == "idle" {
 		switch t.Species {
@@ -168,7 +169,7 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 			}
 		case "rabbit":
 			if phase >= 4 && phase <= 6 {
-				ear = "|"
+				ear = "/"
 			}
 		case "guinea_pig":
 			if phase == 4 {
@@ -210,18 +211,8 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 			rows[model.waistRow] = replacePetCells(rows[model.waistRow], model.careCol, "(")
 		}
 	}
-	// The bath tub and the brush are drawn over the whole scene by
-	// renderActionSprite; only the diaper is a small tool at the waist.
-	if alive && kind == "diaper" {
-		tool := "[ ]"
-		if frame < 5 {
-			tool = "[#]"
-		} else if frame < 10 {
-			tool = "[=]"
-		}
-		// Contact points are authored with each drawing, so tools touch the animal.
-		rows[model.waistRow] = replacePetCells(rows[model.waistRow], model.careCol, tool)
-	}
+	// The bath tub, the brush and the diaper are drawn over the whole scene
+	// by renderActionSprite.
 	if alive && kind == "idle" {
 		rows = addPetTear(rows, model, t, phase)
 		// Young animals briefly wobble on short legs; adults stay grounded.
@@ -326,19 +317,10 @@ func eggPose(t Tamagotchi, kind string, frame int) []string {
 		line = strings.Replace(line, "{b}", emotion.brow, 1)
 		rows[i] = strings.NewReplacer("{b}", emotion.rightBrow(), "{e}", eyes, "{m}", mouth).Replace(line)
 	}
-	if kind == "diaper" {
-		tool := "[ v ]"
-		if frame < 5 {
-			tool = "[###]"
-		} else if frame < 10 {
-			tool = "[===]"
-		}
-		column := model.mouthCol - 2 + []int{-2, 0, 2, 0}[frame%4]
-		rows[model.waistRow] = replacePetCells(rows[model.waistRow], column, tool)
-	}
-	if (kind == "wash" || kind == "brush") && frame%2 == 1 {
-		// The egg rocks in its bath and under the brush; the tub and the brush
-		// themselves are drawn over the scene by renderActionSprite.
+	if (kind == "wash" || kind == "brush" || kind == "diaper") && frame%2 == 1 {
+		// The egg rocks in its bath, under the brush and while it is changed;
+		// the tub, brush and diaper are drawn over the scene by
+		// renderActionSprite.
 		for i := range rows {
 			rows[i] = " " + rows[i]
 		}
