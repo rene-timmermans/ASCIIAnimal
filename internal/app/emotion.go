@@ -9,7 +9,9 @@ func expressionFor(happiness int, alive bool) petExpression {
 	}
 	switch {
 	case happiness >= 80:
-		return petExpression{"^", "ᴗ", "^"}
+		// Smiling eyes are a round arch (⋂, fixed one-cell width), so they
+		// do not repeat the ^ brows right above them.
+		return petExpression{"⋂", "ᴗ", "^"}
 	case happiness >= 60:
 		return petExpression{"●", "ω", "^"}
 	case happiness >= 40:

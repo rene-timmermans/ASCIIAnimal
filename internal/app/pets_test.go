@@ -503,7 +503,7 @@ func TestRefusalMovesOnlyTheHead(t *testing.T) {
 	// headFusedToBody cannot switch its own check off.
 	fused := map[string]bool{"guinea_pig": true, "penguin": true}
 	faceGlyphs := strings.NewReplacer("(", " ", ")", " ", "<", " ", ">", " ", "ミ", "  ", "彡", "  ",
-		"^", " ", "●", " ", "ω", " ", "ᴗ", " ", "-", " ", "~", " ", "∩", " ", ";", " ", ".", " ")
+		"^", " ", "⋂", " ", "●", " ", "ω", " ", "ᴗ", " ", "-", " ", "~", " ", "∩", " ", ";", " ", ".", " ")
 	for _, compact := range []bool{false, true} {
 		for _, species := range petSpecies {
 			for _, stage := range growthStages[1:] {
