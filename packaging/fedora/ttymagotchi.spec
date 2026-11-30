@@ -14,7 +14,8 @@ Requires: (google-noto-sans-cjk-vf-fonts or google-noto-sans-cjk-fonts)
 Requires: google-noto-color-emoji-fonts
 
 %description
-Five species, ten growth stages, animated care and eight minigames.
+Hatch a mystery egg and raise what comes out through ten life stages, with
+animated care and eight minigames.
 Fork of Termagotchi by Eze Olea Figueroa.
 
 %prep
