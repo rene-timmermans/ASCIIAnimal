@@ -281,8 +281,8 @@ func portraitFor(p Tamagotchi) []string {
 }
 
 // portraitFrom picks the form for the pet's age and frame from a set of
-// detailed portraits and compact/young artwork. Alternative poses, such as
-// the rabbit's flicked ear, use the same selection so the forms line up.
+// detailed portraits and compact/young artwork. Alternative poses (asleep,
+// the rabbit's flicked ear) use the same selection so the forms line up.
 func portraitFrom(p Tamagotchi, portraits, artwork map[string][]string) []string {
 	level := growthIndex(p.Stage)
 	if p.compactArt || level < 4 {

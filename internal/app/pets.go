@@ -82,7 +82,31 @@ type petModel struct {
 }
 
 func animalModel(t Tamagotchi) petModel {
-	rows := frameTemplate(portraitFor(t), petArtSize(t))
+	return animalModelFrom(frameTemplate(portraitFor(t), petArtSize(t)))
+}
+
+// poseModel is the drawing an action shows at a given frame: asleep the pet
+// lies down and breathes (the inhale and sleep poses alternate), and the
+// rabbit's upright ear flicks. Species without such a drawing keep their
+// normal one. Slot positions are measured on the drawing actually shown.
+func poseModel(t Tamagotchi, kind string, frame int) petModel {
+	alive := t.IsAlive && t.Health > 0
+	portraits, artwork := map[string][]string(nil), map[string][]string(nil)
+	switch {
+	case alive && kind == "sleep" && frame%2 == 0:
+		portraits, artwork = inhalePortraits, inhaleArtwork
+	case alive && kind == "sleep":
+		portraits, artwork = sleepPortraits, sleepArtwork
+	case alive && kind == "idle" && t.Species == "rabbit" && frame%24 >= 4 && frame%24 <= 6:
+		portraits, artwork = flickPortraits, flickArtwork
+	}
+	if portraits[t.Species] == nil || artwork[t.Species] == nil {
+		return animalModel(t)
+	}
+	return animalModelFrom(frameTemplate(portraitFrom(t, portraits, artwork), petArtSize(t)))
+}
+
+func animalModelFrom(rows []string) petModel {
 	model := petModel{lines: rows}
 	for row, line := range rows {
 		if strings.Contains(line, "{e}") {
@@ -122,7 +146,7 @@ func slotColumn(line, slot string) int {
 var slotPlaceholders = strings.NewReplacer("{b}", " ", "{e}", " ", "{m}", " ", "{c}", " ", "{p}", " ", "{t}", " ", "{a}", " ")
 
 func animalPose(t Tamagotchi, kind string, frame int) []string {
-	model := animalModel(t)
+	model := poseModel(t, kind, frame)
 	alive := t.IsAlive && t.Health > 0
 	emotion := expressionFor(t.Happiness, alive)
 	eyes, mouth := emotion.eyes, emotion.mouth
@@ -167,11 +191,7 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 				tail = "\\"
 			}
 		case "rabbit":
-			if phase >= 4 && phase <= 6 {
-				// The upright ear bends further as one piece: swap in the
-				// flicked drawing; the face and every slot stay in place.
-				model.lines = frameTemplate(portraitFrom(t, rabbitFlickPortraits, rabbitFlickArtwork), petArtSize(t))
-			}
+			// The upright ear flicks: poseModel swaps in its bent drawing.
 		case "guinea_pig":
 			if phase == 4 {
 				paw = "/"

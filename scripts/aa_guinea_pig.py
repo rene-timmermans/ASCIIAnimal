@@ -102,6 +102,8 @@ def guinea_pig(L, rows=0, grow_row=None, shell=False):
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "portraits"
+    if len(sys.argv) > 2:
+        raise SystemExit(f"unknown pose {sys.argv[2]}")
     if mode == "portraits":
         blocks = [guinea_pig(26, 1, 0), guinea_pig(32, 3, 1), guinea_pig(38, 6)]
     elif mode == "artwork":
