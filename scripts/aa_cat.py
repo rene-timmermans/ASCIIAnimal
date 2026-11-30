@@ -30,7 +30,7 @@ def cat(H, W, F, B, ls, grow_row):
     """H: head left col, W: head width, F: chest rows, B: leg rows, ls: leg spacing."""
     k = Canvas(); r = 0
     k.fill(0, H + 2, H + W - 2)
-    k.put(1, H, "／＞"); k.put(1, H + W - 1, "フ")
+    k.put(1, H, "フ"); k.put(1, H + W - 1, "フ")
     mid = H + W // 2                          # mouth sits exactly between the eyes
     d = W // 2 - 2
     for row, slot in ((2, "{b}"), (3, "{e}")):
