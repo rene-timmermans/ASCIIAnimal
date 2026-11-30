@@ -2,37 +2,33 @@
 
 <img src="packaging/icons/ttymagotchi-256.png" width="64" alt="TTYmagotchi-icoon">
 
-Een geanimeerd virtueel huisdier in je terminal. Broed een mysterieus ei uit en zorg voor een kat, hond,
-konijn, cavia of pinguïn, van kuiken tot volwassen dier, getekend in de ronde stijl van Japanse ASCII-art.
+Een geanimeerd virtueel huisdier in je terminal. Het begint met een geheimzinnig ei. Wat eruit komt, en
+hoe het opgroeit als je er goed voor zorgt, ontdek je pas als je het zelf meemaakt.
 
 TTYmagotchi is een fork van [Termagotchi](https://github.com/ezeoleaf/termagotchi) van
 [Eze Olea Figueroa](https://github.com/ezeoleaf), gebaseerd op v0.2.0. De oorspronkelijke geschiedenis,
 naamsvermelding en MIT-licentie zijn behouden.
 
-![Vijf huisdieren en al hun uitdrukkingen](docs/gallery/character-review.png)
-
 De huidige versie is **0.4.0**.
 
 ## Wat het kan
 
-**Huisdieren**
+**Je huisdier**
 
-- Vijf diersoorten in de stijl van de bekende "sad cat": kat, hond, konijn (met één hangoor), cavia en
-  Tux, de Linux-pinguïn. Elk dier groeit door tien levensfasen, van een gedeeld mysterieus ei tot volwassen.
-- Elk stadium is apart getekend en groeit mee: oren, poten, staart en lijf veranderen per leeftijd.
-- Zes uitdrukkingen voor geluk, van lachende ogen tot tranen, ook zichtbaar tijdens verzorging.
-- Levendig in rust: knipperen, kwispelen, een staart die wipt, een oor dat vanuit de knik doorbuigt,
-  waggelen en snuffelen. Jonge dieren wiebelen, moe gaan ze gapen.
-- Een willekeurige naam uit de honderd meest gegeven Nederlandse voornamen.
+- Een geheimzinnig ei waarvan niemand weet wat erin zit, tot het uitkomt.
+- Een lang leven met tien levensfasen; houd het lang genoeg vol en zie je huisdier veranderen.
+- Getekend met tekens in de ronde stijl van Japanse ASCII-art, met een eigen karakter en een gezicht dat
+  laat zien hoe het zich voelt.
+- Levendig, ook als je niets doet; met een willekeurige naam uit de honderd meest gegeven Nederlandse
+  voornamen.
 
 **Verzorging**
 
-- Voeren met het eten bij de mond, en een duidelijk geanimeerd **Nee!** als je huisdier vol zit of nog
-  niet moe is. Bij "nee" schudt de kop, of draait het gezicht weg, zonder dat het lijf breekt.
-- Slapen in een echte slaaphouding: de kat ligt opgerold, de hond met zijn kop op de poten, het konijn
-  met het oor plat over de rug, de cavia ingezakt en Tux ineengedoken. Ze ademen zichtbaar, met Zzz.
-- Wassen in een teil met sop, borstelen in streken van boven naar beneden en luiers verschonen.
-- Gezondheid die afhangt van honger, overvoeren en hygiëne; goede zorg herstelt die weer.
+- Voeren, spelen, slapen, wassen en verschonen, allemaal geanimeerd.
+- Een eigen wil: zit je huisdier vol, dan protesteert het met **Nee!** en vertelt het wat toch voeren aan
+  gezondheid kost; jij beslist of je doorzet. Is het nog niet moe, dan weigert het te slapen.
+- Gezondheid die afhangt van honger, overvoeren en hygiëne; goede zorg herstelt die weer, verwaarlozing
+  laat zijn sporen na.
 
 **Spelletjes**
 
@@ -44,8 +40,6 @@ De huidige versie is **0.4.0**.
 - Volledig met het toetsenbord: menu's met pijltjes en Enter, statusbalken per procent, een
   gebeurtenissenlog en voortgang die doorloopt terwijl je weg bent.
 - Een instelbaar tempo, van een week tot vijf minuten voor een volle maag.
-- Een voorbeeldmodus (`ttymagotchi --preview`) om elk dier, elke fase, stemming en animatie te bekijken
-  zonder je eigen huisdier te openen.
 
 ## Installeren
 
@@ -103,10 +97,6 @@ Op het statusscherm kies je een balk en druk je op Enter: Honger opent Voeren, G
 Energie opent Slapen en Hygiëne de verzorging. Elk spelletje toont zijn eigen toetsen; Esc breekt een
 spelletje af zonder beloning of energiekosten.
 
-In de **voorbeeldmodus** kies je met 1–5 een dier, met ↑/↓ een levensfase, met ←/→ een stemming en met
-Tab of Enter een animatie. Spatie pauzeert, F kiest ander eten, T maakt moe, C wisselt tussen compact en
-gedetailleerd, Page Up/Down scrollt en Esc of Q sluit af. Je eigen huisdier blijft onaangeroerd.
-
 ## Spelregels
 
 | Waarde | Betekenis |
@@ -138,18 +128,13 @@ TTYmagotchi is er in het Engels, Nederlands, Frans, Spaans en Duits. Kies een an
 
 ## Wat er nieuw is
 
-**[0.4.0](https://github.com/rene-timmermans/TTYmagotchi/releases/tag/v0.4.0)** Alle dieren opnieuw getekend
-in de stijl van Japanse ASCII-art, met een echte slaaphouding en ademhaling, een teil met sop, borstelen in
-streken, een geanimeerde luierwissel, lachende ogen en een eigen programma-icoon. De pakketten installeren
-de benodigde lettertypen mee.
+**[0.4.0](https://github.com/rene-timmermans/TTYmagotchi/releases/tag/v0.4.0)** Alles opnieuw getekend in
+de stijl van Japanse ASCII-art, met veel meer en vloeiendere animaties bij rust, slapen en verzorging, en een
+eigen programma-icoon. De pakketten installeren de benodigde lettertypen mee.
 
 **[0.3.2](https://github.com/rene-timmermans/TTYmagotchi/releases/tag/v0.3.2)** Eerste uitgave van de fork
-met native pakketten voor Arch, Debian/Ubuntu en Fedora: vijf diersoorten, tien levensfasen, acht
-minispelletjes, verzorging en vijf talen.
-
-Overzichten van alle tekeningen en animaties staan in [docs/gallery](docs/gallery): onder meer de
-[complete atlas](docs/gallery/all-art.png), de [groeifasen](docs/gallery/growth-review.png) en
-[bewegende voorbeelden](docs/gallery/behaviours.gif).
+met native pakketten voor Arch, Debian/Ubuntu en Fedora: tien levensfasen, acht minispelletjes,
+verzorging en vijf talen.
 
 ## Ontwikkelen
 
@@ -160,10 +145,15 @@ go vet ./...
 python3 scripts/smoke_test.py bin/ttymagotchi egg nl
 ```
 
-De tekeningen komen uit de generatoren `scripts/aa_<dier>.py`; `scripts/aa_alt_go.py` maakt daaruit de
-alternatieve houdingen (slapen, ademen, de oorknik van het konijn), `scripts/aa_preview.py` toont een ontwerp
-op het terminalraster en `scripts/make_icon.py` maakt het programma-icoon. `scripts/render_gallery.py`
-vernieuwt de overzichten in docs/gallery. Releases bouwt GitHub bij een tag `v<versie>`.
+> **Let op, spoilers:** de voorbeeldmodus, de generatoren in `scripts/` en de overzichten in `docs/gallery`
+> laten zien wat er uit het ei kan komen en hoe het opgroeit. Wil je de verrassing bewaren, speel dan eerst.
+
+`ttymagotchi --preview` toont elke tekening en animatie zonder je eigen huisdier te openen: 1–5, ↑/↓, ←/→ en
+Tab of Enter kiezen wat je ziet, Spatie pauzeert, C wisselt tussen compact en gedetailleerd, Esc of Q sluit af.
+De tekeningen komen uit de generatoren `scripts/aa_*.py`; `scripts/aa_alt_go.py` maakt daaruit de alternatieve
+houdingen, `scripts/aa_preview.py` toont een ontwerp op het terminalraster en `scripts/make_icon.py` maakt het
+programma-icoon. `scripts/render_gallery.py` vernieuwt de overzichten in docs/gallery. Releases bouwt GitHub bij
+een tag `v<versie>`.
 
 ## Licentie
 
@@ -180,8 +170,8 @@ Homebrew-pakketten van Termagotchi installeren dat project, niet deze fork.
   uitgewerkt met hulp van AI-assistenten.
 - [Nederlandse Voornamenbank / Meertens Instituut](https://nvb.meertens.knaw.nl/downloads/Top_eerste_voornamen_NL_2022.zip)
   voor de voornamen van 2022.
-- De tekenstijl is geïnspireerd op de Japanse ASCII-art-traditie, waaronder de bekende "sad cat" en
-  [ASCII art style cat van noriko](https://store.line.me/stickershop/product/15658844/en); alle tekeningen
+- De tekenstijl is geïnspireerd op de Japanse ASCII-art-traditie en de
+  [ASCII-art-stickers van noriko](https://store.line.me/stickershop/product/15658844/en); alle tekeningen
   in TTYmagotchi zijn eigen werk.
 - De makers van [tview](https://github.com/rivo/tview), [tcell](https://github.com/gdamore/tcell),
   [uniseg](https://github.com/rivo/uniseg) en [yaml.v3](https://github.com/go-yaml/yaml).
