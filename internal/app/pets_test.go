@@ -494,3 +494,47 @@ func TestRabbitEarFlickBendsOnlyTheEar(t *testing.T) {
 		}
 	}
 }
+
+// Refusing shakes the head; it must never tear the body. Animals with a neck
+// move their head, while the guinea pig and Tux (head fused to the body) only
+// turn their face inside an outline that stays put.
+func TestRefusalMovesOnlyTheHead(t *testing.T) {
+	// Stated here, not taken from the code under test, so a regression in
+	// headFusedToBody cannot switch its own check off.
+	fused := map[string]bool{"guinea_pig": true, "penguin": true}
+	faceGlyphs := strings.NewReplacer("(", " ", ")", " ", "<", " ", ">", " ", "ミ", "  ", "彡", "  ",
+		"^", " ", "●", " ", "ω", " ", "ᴗ", " ", "-", " ", "~", " ", "∩", " ", ";", " ", ".", " ")
+	for _, compact := range []bool{false, true} {
+		for _, species := range petSpecies {
+			for _, stage := range growthStages[1:] {
+				p := *newDefaultTamagotchi("No")
+				p.Species, p.Stage, p.compactArt, p.Happiness = species, stage, compact, 70
+				still, shake := actionPose(p, "refuse", 0), actionPose(p, "refuse", 1)
+				model := animalModel(p)
+				head := model.mouthRow
+				if species == "rabbit" {
+					head++
+				}
+				moved := false
+				for i := range still {
+					a, b := strings.TrimRight(still[i], " "), strings.TrimRight(shake[i], " ")
+					if a != b {
+						moved = true
+						if i > head {
+							t.Fatalf("%s %s compact=%v: refusal changes body row %d:\n%q\n%q", species, stage, compact, i, a, b)
+						}
+					}
+					if !fused[species] && i <= head && a != "" && a == b {
+						t.Fatalf("%s %s compact=%v: head row %d stays behind while the head shakes: %q", species, stage, compact, i, a)
+					}
+					if fused[species] && strings.TrimRight(faceGlyphs.Replace(a), " ") != strings.TrimRight(faceGlyphs.Replace(b), " ") {
+						t.Fatalf("%s %s compact=%v: refusal moves the outline on row %d:\n%q\n%q", species, stage, compact, i, a, b)
+					}
+				}
+				if !moved {
+					t.Fatalf("%s %s compact=%v: refusal does not move", species, stage, compact)
+				}
+			}
+		}
+	}
+}
