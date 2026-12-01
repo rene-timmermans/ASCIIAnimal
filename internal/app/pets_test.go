@@ -374,7 +374,11 @@ func TestEverySpeciesKeepsItsAgeFrameDuringMotion(t *testing.T) {
 				pet.Happiness = 0
 				size := petArtSize(pet)
 				for _, kind := range []string{"idle", "refuse", "food", "wash", "brush", "diaper", "sleep"} {
-					for _, frame := range []int{0, 1, 5, 11, 16} {
+					frames := []int{0, 1, 5, 11, 16}
+					if kind == "idle" || kind == "food" {
+						frames = []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23}
+					}
+					for _, frame := range frames {
 						rows := actionPose(pet, kind, frame)
 						if len(rows) != size.height {
 							t.Fatalf("%s %s %s: height %d, want %d", species, stage, kind, len(rows), size.height)
@@ -535,6 +539,108 @@ func TestRefusalMovesOnlyTheHead(t *testing.T) {
 					t.Fatalf("%s %s compact=%v: refusal does not move", species, stage, compact)
 				}
 			}
+		}
+	}
+}
+
+// Every idle move of the cycle: the dog wags its whole tail, the cat sweeps
+// its tail up, Tux beats his flippers and waddles, the rabbit's whiskers
+// twitch, a happy guinea pig popcorns, and every pet blinks through a
+// half-shut lid. None of them may move the face of the walkers and sitters.
+func TestIdleMoves(t *testing.T) {
+	for _, compact := range []bool{false, true} {
+		for _, stage := range growthStages[2:] {
+			pet := func(species string) Tamagotchi {
+				p := *newDefaultTamagotchi("Idle")
+				p.Species, p.Stage, p.compactArt, p.Happiness, p.Energy = species, stage, compact, 70, 100
+				return p
+			}
+			name := fmt.Sprintf("%s compact=%v", stage, compact)
+			pose := func(p Tamagotchi, phase int) string { return strings.Join(actionPose(p, "idle", phase), "\n") }
+
+			dog := pet("dog")
+			rest, wag := actionPose(dog, "idle", 2), actionPose(dog, "idle", 3)
+			face := animalModel(dog).mouthRow
+			for i := 0; i <= face; i++ {
+				// The puppy's raised tail tip may sit beside its chin, but
+				// the head itself keeps its place.
+				if !strings.HasSuffix(wag[i], strings.TrimLeft(rest[i], " ")) {
+					t.Fatalf("%s: the wag moves the dog's head row %d:\n%q\n%q", name, i, rest[i], wag[i])
+				}
+			}
+			if strings.Join(rest, "") == strings.Join(wag, "") {
+				t.Fatalf("%s: the dog does not wag", name)
+			}
+			if dog.Happiness = 30; pose(dog, 3) != pose(dog, 2) {
+				t.Fatalf("%s: an unhappy dog wags", name)
+			}
+
+			cat := pet("cat")
+			if swish := pose(cat, 15); strings.Contains(swish, "つ") || swish == pose(cat, 0) {
+				t.Fatalf("%s: the cat's tail does not swish up", name)
+			}
+			if len(actionPose(cat, "idle", 15)) != len(actionPose(cat, "idle", 0)) {
+				t.Fatalf("%s: the swish changes the cat's height", name)
+			}
+
+			tux := pet("penguin")
+			if pose(tux, 3) == pose(tux, 0) || pose(tux, 4) == pose(tux, 3) {
+				t.Fatalf("%s: Tux does not beat his flippers", name)
+			}
+			right, left := actionPose(tux, "idle", 8), actionPose(tux, "idle", 9)
+			_, feet := poseRows(right)
+			if right[feet] != left[feet] || right[feet-1] == left[feet-1] {
+				t.Fatalf("%s: Tux should sway over planted feet", name)
+			}
+
+			if rabbit := pet("rabbit"); !strings.Contains(pose(rabbit, 13), "三") || strings.Contains(pose(rabbit, 0), "三") {
+				t.Fatalf("%s: the rabbit's whiskers do not twitch", name)
+			}
+
+			guinea := pet("guinea_pig")
+			still, jump := actionPose(guinea, "idle", 13), actionPose(guinea, "idle", 14)
+			top, bottom := poseRows(still)
+			jtop, jbottom := poseRows(jump)
+			if top > 0 && (jtop != top-1 || jbottom != bottom || !strings.Contains(jump[bottom], "'")) {
+				t.Fatalf("%s: the guinea pig does not popcorn", name)
+			}
+			if guinea.Happiness = 50; pose(guinea, 14) != pose(guinea, 13) {
+				t.Fatalf("%s: a merely content guinea pig popcorns", name)
+			}
+
+			blink := pet("cat")
+			if !strings.Contains(pose(blink, 10), "◒") || !strings.Contains(pose(blink, 11), "-") {
+				t.Fatalf("%s: the blink has no half-shut stage", name)
+			}
+		}
+	}
+}
+
+// Eating: the food drops in front of the face, the pet leans in and its jaw
+// chews, and when the food is gone crumbs fall.
+func TestEatingLeansInAndChews(t *testing.T) {
+	for _, species := range petSpecies {
+		p := *newDefaultTamagotchi("Eat")
+		p.Species, p.Stage, p.Happiness = species, "adult", 70
+		icon := strings.Fields(availableFoods[0].Name)[0]
+		at := func(frame int) string {
+			return renderActionSprite(p, "food", 0, time.Duration(frame)*250*time.Millisecond)
+		}
+		for frame := 0; frame < eatGoneFrame; frame++ {
+			if !strings.Contains(at(frame), icon) {
+				t.Fatalf("%s frame %d: no food in the scene", species, frame)
+			}
+		}
+		if strings.Contains(at(eatGoneFrame), icon) || !strings.Contains(at(eatGoneFrame), ".") {
+			t.Fatalf("%s: the food is not eaten down to crumbs", species)
+		}
+		rest, lean := actionPose(p, "food", 0), actionPose(p, "food", eatBiteFrame)
+		model := animalModel(p)
+		if rest[model.faceRow] == lean[model.faceRow] {
+			t.Fatalf("%s: does not lean to the food", species)
+		}
+		if a, b := actionPose(p, "food", eatBiteFrame), actionPose(p, "food", eatBiteFrame+1); a[model.mouthRow] == b[model.mouthRow] {
+			t.Fatalf("%s: the jaw does not chew", species)
 		}
 	}
 }

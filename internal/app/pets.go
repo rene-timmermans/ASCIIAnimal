@@ -86,9 +86,11 @@ func animalModel(t Tamagotchi) petModel {
 }
 
 // poseModel is the drawing an action shows at a given frame: asleep the pet
-// lies down and breathes (the inhale and sleep poses alternate), and the
-// rabbit's upright ear flicks. Species without such a drawing keep their
-// normal one. Slot positions are measured on the drawing actually shown.
+// lies down and breathes (the inhale and sleep poses alternate), and while
+// idle the rabbit's upright ear flicks, the dog wags its whole tail, the cat
+// swishes its tail and Tux beats his flippers. Species without such a
+// drawing keep their normal one. Slot positions are measured on the drawing
+// actually shown.
 func poseModel(t Tamagotchi, kind string, frame int) petModel {
 	alive := t.IsAlive && t.Health > 0
 	portraits, artwork := map[string][]string(nil), map[string][]string(nil)
@@ -97,13 +99,64 @@ func poseModel(t Tamagotchi, kind string, frame int) petModel {
 		portraits, artwork = inhalePortraits, inhaleArtwork
 	case alive && kind == "sleep":
 		portraits, artwork = sleepPortraits, sleepArtwork
-	case alive && kind == "idle" && t.Species == "rabbit" && frame%24 >= 4 && frame%24 <= 6:
-		portraits, artwork = flickPortraits, flickArtwork
+	case alive && kind == "idle":
+		portraits, artwork = idlePose(t, frame%24)
 	}
 	if portraits[t.Species] == nil || artwork[t.Species] == nil {
 		return animalModel(t)
 	}
-	return animalModelFrom(frameTemplate(portraitFrom(t, portraits, artwork), petArtSize(t)))
+	// A pose may leave its bottom rows empty (the cat's tail swept up off
+	// the floor); keep them, so the pet does not drop in its frame.
+	rows := portraitFrom(t, portraits, artwork)
+	for rest := len(portraitFor(t)); len(rows) < rest; {
+		rows = append(rows, "")
+	}
+	return animalModelFrom(frameTemplate(rows, petArtSize(t)))
+}
+
+// idlePose picks the alternative drawing for one phase of the idle cycle
+// (24 frames), or nil for the normal one. Playful moves (wagging, flapping)
+// need a pet that is at least content.
+func idlePose(t Tamagotchi, phase int) (portraits, artwork map[string][]string) {
+	content := t.Happiness >= 40
+	switch t.Species {
+	case "rabbit":
+		if phase >= 4 && phase <= 6 {
+			return flickPortraits, flickArtwork
+		}
+	case "dog":
+		// The whole tail swings up and back down, four beats.
+		if content && phase >= 2 && phase <= 9 && phase%2 == 1 {
+			return wagPortraits, wagArtwork
+		}
+	case "cat":
+		// The tail sweeps up behind the back; the flicked tip (phases 13
+		// and 17) leads into and out of the swish.
+		if phase >= 14 && phase <= 16 {
+			return swishPortraits, swishArtwork
+		}
+	case "penguin":
+		// Down, out, up, out, up, out, down: the whole flipper beats.
+		if content && phase >= 3 && phase <= 7 {
+			if phase%2 == 0 {
+				return flapupPortraits, flapupArtwork
+			}
+			return flapPortraits, flapArtwork
+		}
+	}
+	return nil, nil
+}
+
+// halfShut is the in-between stage of a blink: the lid halfway down over
+// an open eye. Eyes that are already narrow go straight to closed.
+func halfShut(eye string) string {
+	switch eye {
+	case "●":
+		return "◒"
+	case "⋂":
+		return "◠"
+	}
+	return eye
 }
 
 func animalModelFrom(rows []string) petModel {
@@ -152,8 +205,12 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 	eyes, mouth := emotion.eyes, emotion.mouth
 	phase := frame % 24
 	if alive && kind == "idle" {
-		if phase == 11 || phase == 12 {
+		// Two blinks per cycle, each through a half-shut lid.
+		switch phase {
+		case 11, 22:
 			eyes = "-"
+		case 10, 12, 21, 23:
+			eyes = halfShut(eyes)
 		}
 		if t.Energy < 20 && phase >= 16 && phase <= 18 {
 			eyes = "-"
@@ -163,14 +220,26 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 			mouth = "o"
 		}
 	}
-	if alive && (kind == "sleep" || kind == "wash" || (kind == "idle" && frame%12 == 11)) {
+	if alive && (kind == "sleep" || kind == "wash") {
 		eyes = "-"
 	}
-	if alive && (kind == "food" || kind == "sleep") {
+	if alive && kind == "sleep" {
 		if frame%2 == 0 {
 			mouth = "o"
 		} else {
 			mouth = emotion.mouth
+		}
+	}
+	if alive && kind == "food" {
+		// The mouth opens for the food coming in, then the jaw chews.
+		switch {
+		case frame < eatBiteFrame && frame%2 == 0:
+		case frame < eatBiteFrame:
+			mouth = "o"
+		case frame%2 == 0:
+			mouth = "o"
+		default:
+			mouth = "ω"
 		}
 	}
 	paw, tail, ear := "_", ")", ")"
@@ -183,28 +252,17 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 	if alive && kind == "idle" {
 		switch t.Species {
 		case "cat":
-			if phase >= 3 && phase <= 6 && phase%2 == 1 {
+			// The tip flicks; phases 13 and 17 frame the swish.
+			if phase == 3 || phase == 5 || phase == 13 || phase == 17 {
 				tail = "/"
 			}
-		case "dog":
-			if t.Happiness >= 40 && phase >= 2 && phase <= 8 && phase%2 == 1 {
-				tail = "\\"
-			}
-		case "rabbit":
-			// The upright ear flicks: poseModel swaps in its bent drawing.
 		case "guinea_pig":
 			if phase == 4 {
 				paw = "/"
 			}
-		case "penguin":
-			if phase >= 4 && phase <= 7 {
-				if phase%2 == 0 {
-					paw = "/"
-				} else {
-					paw = "\\"
-				}
-			}
 		}
+		// The dog's wag, the rabbit's ear and Tux's flippers are drawings of
+		// their own: see idlePose.
 	}
 
 	if alive && (kind == "wash" || kind == "brush" || kind == "diaper" || kind == "food") {
@@ -214,7 +272,10 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 			paw = "\\"
 		}
 	}
-	if alive && kind == "refuse" && frame%2 == 1 && headFusedToBody(t.Species) {
+	turned := alive && kind == "refuse" && frame%2 == 1
+	turned = turned || (alive && kind == "food" && frame >= eatLeanFrame)
+	turned = turned || (alive && kind == "idle" && popcorning(t, phase) && phase == 15)
+	if turned && headFusedToBody(t.Species) {
 		lines := make([]string, len(model.lines))
 		for i, line := range model.lines {
 			if i >= model.faceRow-1 && i <= model.mouthRow {
@@ -252,25 +313,91 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 				rows[i] = " " + rows[i]
 			}
 		}
-		// A waddle moves the complete penguin, keeping its outline connected.
-		if t.Species == "penguin" && phase >= 5 && phase <= 7 {
+		// Tux waddles: his body sways right and left over feet that stay
+		// planted.
+		if t.Species == "penguin" && phase >= 8 && phase <= 11 {
+			rows = swayBody(rows, phase%2 == 0)
+		}
+		// The rabbit's whiskers twitch with its nose.
+		if t.Species == "rabbit" && (phase == 13 || phase == 15) {
 			for i := range rows {
-				rows[i] = " " + rows[i]
+				rows[i] = strings.NewReplacer("ミ", "三", "彡", "三").Replace(rows[i])
 			}
 		}
+		if popcorning(t, phase) && phase != 16 {
+			rows = popcornJump(rows)
+		}
 	}
-	if alive && kind == "refuse" && frame%2 == 1 && !headFusedToBody(t.Species) {
-		// The head shakes; the body stays. The rabbit's jaw line (with the
-		// tip of its lopped ear) sits one row below the mouth.
+	// Refusing, the head shakes; eating, it leans to the food. The body
+	// stays. The rabbit's jaw line (with the tip of its lopped ear) sits one
+	// row below the mouth.
+	shift := ""
+	switch {
+	case alive && kind == "refuse" && frame%2 == 1:
+		shift = "  "
+	case alive && kind == "food" && frame >= eatLeanFrame:
+		shift = " "
+	}
+	if shift != "" && !headFusedToBody(t.Species) {
 		last := model.mouthRow
 		if t.Species == "rabbit" {
 			last++
 		}
 		for i := 0; i <= last; i++ {
-			rows[i] = "  " + rows[i]
+			rows[i] = shift + rows[i]
 		}
 	}
 	return padPoseInFrame(rows, petArtSize(t))
+}
+
+// The food scene: the food drops in front of the face, the pet leans to it
+// and bites, then chews while crumbs fall. One frame is 250 ms and the meal
+// takes 3 s.
+const eatLeanFrame, eatBiteFrame, eatGoneFrame = 2, 6, 9
+
+// popcorning reports whether a guinea pig does its happy jumps in this idle
+// phase: only when it is happy and has the energy for it.
+func popcorning(t Tamagotchi, phase int) bool {
+	return t.Species == "guinea_pig" && growthIndex(t.Stage) >= 2 && t.Happiness >= 60 && t.Energy >= 20 && phase >= 14 && phase <= 17
+}
+
+// popcornJump lifts the whole drawing one row, with little lines below the
+// feet where it pushed off. It stays put when there is no free row above.
+func popcornJump(rows []string) []string {
+	top, bottom := poseRows(rows)
+	if top == 0 || len(rows) == 0 || strings.TrimSpace(rows[0]) != "" {
+		return rows
+	}
+	marks := strings.Map(func(r rune) rune {
+		switch r {
+		case '(', ')', ' ':
+			return ' '
+		}
+		return '\''
+	}, rows[bottom])
+	out := append(append([]string{}, rows[1:bottom+1]...), marks)
+	return append(out, rows[bottom+1:]...)
+}
+
+// swayBody moves every row but the feet (the last drawn row) one cell to
+// the right, or to the left when there is a free cell for it.
+func swayBody(rows []string, right bool) []string {
+	_, feet := poseRows(rows)
+	out := append([]string{}, rows...)
+	for i := 0; i < feet; i++ {
+		if !right && out[i] != "" && !strings.HasPrefix(out[i], " ") {
+			return rows
+		}
+	}
+	for i := 0; i < feet; i++ {
+		switch {
+		case right:
+			out[i] = " " + out[i]
+		case out[i] != "":
+			out[i] = out[i][1:]
+		}
+	}
+	return out
 }
 
 // headFusedToBody reports whether the head has no neck to turn on, so that

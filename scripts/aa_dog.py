@@ -6,7 +6,8 @@ r"""Generate the AA-style dog on an exact terminal-cell canvas.
 
 Blocks are separated by "=====". Preview them with scripts/aa_preview.py.
 Slots: {b} brow, {e} eye, {m} mouth, {c} care contact, {p} paw, {t} tail
-tip (/ at rest, \ while wagging).
+tip (asleep). Pose "wag" raises the whole tail; the idle wag alternates it
+with the resting drawing, where the thick tail lies out behind.
 """
 import os
 import sys
@@ -47,9 +48,10 @@ def head(k, H, W, r=0):
     return mid
 
 
-def dog(H, W, F, B, ls, grow_row=None):
+def dog(H, W, F, B, ls, grow_row=None, wag=False):
     """Sitting dog. H: head left col, W: head width, F: chest rows,
-    B: leg rows, ls: gap between the two front legs."""
+    B: leg rows, ls: gap between the two front legs. wag: the whole tail
+    is raised high behind the haunch (the other half of a wag)."""
     k = Canvas()
     head(k, H, W)
     collar(k, H, W, 5)  # just below the chin, with a tag in the middle
@@ -82,8 +84,13 @@ def dog(H, W, F, B, ls, grow_row=None):
         for x in legs:
             k.put(r, x, "|")
         r += 1
-    # The tail sticks out behind the haunch; its tip wags.
-    k.put(r, back - 5, "{t}＿＿")
+    # The tail sticks out behind the haunch; wagging swings all of it up.
+    if wag:
+        tail(k, r, back)
+    else:
+        # At rest the tail lies out behind, as thick as when it is raised.
+        k.put(r - 1, back - 6, "／￣￣")
+        k.put(r, back - 7, "(＿＿＿")
     k.put(r, back, "|")
     for x in legs:
         k.put(r, x, "|")
@@ -96,6 +103,10 @@ def dog(H, W, F, B, ls, grow_row=None):
     k.put(r, legs[2], "{p}_)")
     out = k.lines()
     if grow_at is not None:
+        # {grow} repeats the row above it. The raised tail fills every leg
+        # row, so the tail itself grows: its two parallel lines get longer.
+        if wag:
+            grow_at = r - 2  # the two parallel lines: a longer tail
         out.insert(grow_at + 1, "{grow}")
     return out
 
@@ -154,14 +165,32 @@ def hatchling(H=7, W=8):
     return k.lines()
 
 
-def baby(H=8, W=8):
+def tail(k, r, root):
+    """The raised tail, as thick as the cat's: an outer line from the floor
+    (row r + 1) and an inner one from the back (column root) rise to a
+    rounded tip three rows above r."""
+    k.put(r - 3, root - 4, "／")
+    k.put(r - 3, root - 2, "ヽ")
+    k.put(r - 2, root - 5, "(")
+    k.put(r - 2, root - 2, "\\")
+    k.put(r - 1, root - 4, "\\")
+    k.put(r - 1, root - 1, "\\")
+    k.put(r, root - 3, "\\")
+    k.put(r + 1, root - 2, "＼")
+
+
+def baby(H=8, W=8, wag=False):
     """Round puppy: big head, soft little body, tail behind it."""
     k = Canvas()
     mid = head(k, H, W)
     k.put(5, H - 1, "/")
     k.put(5, mid, "{c}")
     k.put(5, H + W + 1, "\\")
-    k.put(6, H - 5, "{t}＿")
+    if wag:
+        tail(k, 6, H - 2)
+    else:
+        k.put(5, H - 5, "／￣")
+        k.put(6, H - 7, "(＿＿")
     k.put(6, H - 2, "(")
     k.put(6, H + W + 2, ")")
     k.put(7, H - 1, "\\")
@@ -178,9 +207,10 @@ def baby(H=8, W=8):
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "portraits"
     pose = sys.argv[2] if len(sys.argv) > 2 else ""
-    if pose and pose not in ("sleep", "inhale"):
+    if pose and pose not in ("sleep", "inhale", "wag"):
         raise SystemExit(f"unknown pose {pose}")
-    if pose:
+    wag = pose == "wag"
+    if pose and not wag:
         breath = pose == "inhale"
         if mode == "portraits":
             blocks = [sleeping(8, 10, breath), sleeping(11, 12, breath), sleeping(14, 14, breath)]
@@ -194,11 +224,11 @@ def main():
         print("\n=====\n".join("\n".join(b) for b in blocks))
         return
     if mode == "portraits":
-        blocks = [dog(10, 10, 1, 3, 0, 1), dog(12, 12, 3, 3, 1, 1), dog(14, 14, 5, 4, 2, 2)]
+        blocks = [dog(10, 10, 1, 3, 0, 1, wag), dog(12, 12, 3, 3, 1, 1, wag), dog(14, 14, 5, 4, 2, 2, wag)]
     elif mode == "artwork":
-        blocks = [hatchling(), baby(), dog(9, 8, 0, 1, 0)]
+        blocks = [hatchling(), baby(wag=wag), dog(9, 8, 0, 1, 0, wag=wag)]
         # Compact frames for levels 4-9: 30x13, 32x14, 34x15 and 34x16.
-        blocks += [dog(F + 9, 8, F, B, 0) for F, B in ((0, 2), (1, 2), (1, 3), (2, 3), (2, 4), (3, 3))]
+        blocks += [dog(F + 9, 8, F, B, 0, wag=wag) for F, B in ((0, 2), (1, 2), (1, 3), (2, 3), (2, 4), (3, 3))]
     else:
         raise SystemExit(__doc__)
     print("\n=====\n".join("\n".join(b) for b in blocks))

@@ -4,6 +4,10 @@
     python3 scripts/aa_alt_go.py flick    # the rabbit's flicked ear
     python3 scripts/aa_alt_go.py sleep    # asleep, breathing out
     python3 scripts/aa_alt_go.py inhale   # asleep, breathing in
+    python3 scripts/aa_alt_go.py wag      # the dog's tail raised high
+    python3 scripts/aa_alt_go.py swish    # the cat's tail swept up
+    python3 scripts/aa_alt_go.py flap     # Tux's flippers held out
+    python3 scripts/aa_alt_go.py flapup   # Tux's flippers raised
 
 Each species script (scripts/aa_<species>.py) is asked for "portraits <pose>"
 and "artwork <pose>"; species that do not know the pose are left out, and

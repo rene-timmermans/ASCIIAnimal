@@ -6,6 +6,7 @@
     python3 scripts/aa_cat.py egg         # the shared mystery egg
     python3 scripts/aa_cat.py portraits sleep    # curled up asleep (exhaling)
     python3 scripts/aa_cat.py artwork inhale     # asleep, breathing in
+    python3 scripts/aa_cat.py portraits swish    # tail swept up behind
 
 Blocks are separated by "=====". Preview them with scripts/aa_preview.py.
 Slots: {b} brow, {e} eye, {m} mouth, {c} care contact, {p} paw. The tail tip
@@ -78,9 +79,11 @@ def head(k, H, W, r=0):
     return mid
 
 
-def cat(H, W, F, B, ls, grow_row=None):
+def cat(H, W, F, B, ls, grow_row=None, swish=False):
     """Sitting cat. H: head left col, W: head width, F: chest rows,
-    B: leg rows, ls: leg spacing, grow_row: leg row repeated by {grow}."""
+    B: leg rows, ls: leg spacing, grow_row: leg row repeated by {grow}.
+    swish: the tail is swept up behind the back instead of curled round
+    the front paws."""
     k = Canvas()
     head(k, H, W)
     front = H + W
@@ -113,13 +116,29 @@ def cat(H, W, F, B, ls, grow_row=None):
             k.put(r, x, "|")
         r += 1
     # The tail curls round the front; hind paw, then the two front paws.
-    k.put(r, back - 4, "／￣")
+    # Swept up, it keeps its thickness: an outer line from the floor and an
+    # inner one from the back rise to a rounded tip.
+    if swish:
+        k.put(r - 3, back - 4, "／")
+        k.put(r - 3, back - 2, "ヽ")
+        k.put(r - 2, back - 5, "(")
+        k.put(r - 2, back - 2, "\\")
+        k.put(r - 1, back - 4, "\\")
+        k.put(r - 1, back - 1, "\\")
+        k.put(r, back - 3, "\\")
+    else:
+        k.put(r, back - 4, "／￣")
     k.put(r, back, "|")
     for x in legs:
         k.put(r, x, "|")
     r += 1
-    k.put(r, back - 4, "|")
-    c = k.put(r, back - 2, "(￣ヽ")
+    if swish:
+        # The outer line meets the floor; the curl's inside is gone.
+        k.put(r, back - 2, "＼")
+        c = k.put(r, back, "|ヽ")
+    else:
+        k.put(r, back - 4, "|")
+        c = k.put(r, back - 2, "(￣ヽ")
     # Like the original: the first front leg curls into ヽ right below it,
     # and each paw closes with ")" right below the next leg.
     k.fill(r, c, legs[0])
@@ -130,11 +149,16 @@ def cat(H, W, F, B, ls, grow_row=None):
         k.fill(r, c, nxt, "_", "_")
         c = k.put(r, nxt, ")")
     r += 1
-    c = k.put(r, back - 4, "＼")
-    k.fill(r, c, c + 4, "二", "=")
-    k.put(r, c + 4, "つ")  # tail tip; the idle flick swaps it for ノ
+    if not swish:  # poseModel keeps the emptied row: the cat does not drop
+        c = k.put(r, back - 4, "＼")
+        k.fill(r, c, c + 4, "二", "=")
+        k.put(r, c + 4, "つ")  # tail tip; the idle flick swaps it for ノ
     out = k.lines()
     if grow_at is not None:
+        # {grow} repeats the row above it. The raised tail fills every leg
+        # row, so the tail itself grows: its two parallel lines get longer.
+        if swish:
+            grow_at = r - 3  # the two parallel lines: a longer tail
         out.insert(grow_at + 1, "{grow}")
     return out
 
@@ -161,8 +185,9 @@ def hatchling(H=7, W=8):
     return k.lines()
 
 
-def baby(H=7, W=8):
-    """Round kitten: big head on a soft little body, tail curled beside it."""
+def baby(H=7, W=8, swish=False):
+    """Round kitten: big head on a soft little body, tail curled beside it
+    (swish: raised up beside the head)."""
     k = Canvas()
     mid = head(k, H, W)
     k.put(5, H - 1, "/")
@@ -170,7 +195,12 @@ def baby(H=7, W=8):
     k.put(5, H + W + 1, "\\")
     k.put(6, H - 2, "(")
     k.put(6, H + W + 2, ")")
-    k.put(6, H + W + 3, "つ")
+    if swish:
+        k.put(6, H + W + 3, "/")
+        k.put(5, H + W + 4, "|")
+        k.put(4, H + W + 4, "ノ")
+    else:
+        k.put(6, H + W + 3, "つ")
     k.put(7, H - 1, "\\")
     k.put(7, mid - 3, "(")
     k.put(7, mid - 2, "{p}")
@@ -256,14 +286,16 @@ def main():
             blocks += [sleeping(L, 8, breath) for L in (7, 8, 8, 9, 10, 10)]
         else:
             raise SystemExit(__doc__)
-    elif pose:
+    elif pose not in ("", "swish"):
         raise SystemExit(f"unknown pose {pose}")
     elif mode == "portraits":
-        blocks = [cat(10, 8, 1, 3, 3, 1), cat(12, 10, 3, 3, 3, 1), cat(14, 12, 5, 4, 4, 2)]
+        sw = pose == "swish"
+        blocks = [cat(10, 8, 1, 3, 3, 1, sw), cat(12, 10, 3, 3, 3, 1, sw), cat(14, 12, 5, 4, 4, 2, sw)]
     elif mode == "artwork":
-        blocks = [hatchling(), baby(), cat(9, 8, 0, 1, 2)]
+        sw = pose == "swish"
+        blocks = [hatchling(), baby(swish=sw), cat(9, 8, 0, 1, 2, swish=sw)]
         # Compact frames for levels 4-9: 30x13, 32x14, 34x15 and 34x16.
-        blocks += [cat(F + 8, 8, F, B, 3) for F, B in ((0, 2), (1, 2), (1, 3), (2, 3), (2, 4), (3, 3))]
+        blocks += [cat(F + 8, 8, F, B, 3, swish=sw) for F, B in ((0, 2), (1, 2), (1, 3), (2, 3), (2, 4), (3, 3))]
     elif mode == "egg":
         blocks = [egg()]
     else:
