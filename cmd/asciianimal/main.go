@@ -4,19 +4,39 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"runtime/debug"
+	"strings"
 
 	"github.com/rene-timmermans/asciianimal/internal/app"
 	"github.com/rene-timmermans/asciianimal/internal/config"
 )
 
-var version = "0.3.2-dev"
+// version is set at build time by the Makefile and the release builds
+// (-ldflags "-X main.version=..."). go install does not set it; then the
+// module version Go records in the binary is used.
+var version = ""
+
+// resolveVersion picks the version to report: the one set at build time,
+// else the module version from go install (v0.5.0 becomes 0.5.0), else dev.
+func resolveVersion(set string, info *debug.BuildInfo, ok bool) string {
+	if set != "" {
+		return set
+	}
+	if ok && info != nil {
+		if v := info.Main.Version; v != "" && v != "(devel)" {
+			return strings.TrimPrefix(v, "v")
+		}
+	}
+	return "dev"
+}
 
 func main() {
 	showVersion := flag.Bool("version", false, "print version and exit")
 	preview := flag.Bool("preview", false, "preview every species, mood and care animation without loading your pet")
 	flag.Parse()
 	if *showVersion {
-		fmt.Println("asciianimal " + version)
+		info, ok := debug.ReadBuildInfo()
+		fmt.Println("asciianimal " + resolveVersion(version, info, ok))
 		return
 	}
 
