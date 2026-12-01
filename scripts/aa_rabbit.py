@@ -37,7 +37,8 @@ def head(k, H, W, E, laid=False):
     elif E == 3:
         rest, flick = [(-1, 1), (-1, 2)], [(-2, 0), (-1, 2)]
     elif E == 2:
-        rest, flick = [(-1, 1)], [(-2, 0)]
+        # Young ears: a rounded tip over one leaning row that meets the crown.
+        rest, flick = [(-1, 1), (-1, 2)], [(-2, 0), (-1, 2)]
     else:
         rest, flick = [], []
     upper = flick if FLICK else rest
@@ -53,7 +54,8 @@ def head(k, H, W, E, laid=False):
         k.put(0, base + shape[0][0] + 1, "_")
     for r in range(1, E + 1 if shape else 1):
         lo, ro = shape[r - 1]
-        nl, nr = shape[r] if r < E else (lo, ro)
+        # A two-row ear still leans into its root on the crown.
+        nl, nr = shape[r] if r < E else ((0, 3) if E == 2 else (lo, ro))
         if r == 1:
             k.put(r, base + lo, "/")
             k.put(r, base + ro, "\\")

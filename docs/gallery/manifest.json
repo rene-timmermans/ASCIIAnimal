@@ -1,13 +1,13 @@
 {
-  "renderer_source_sha256": "a82cc736397b073ab09f2e35ca0ce99ebd82bf61748c47b820a7ad6050a4602a",
-  "cards": 3974,
+  "renderer_source_sha256": "d1106f41f0c474ad0e5e240324a6834587f9a609656ae273f0972a5a0b07b042",
+  "cards": 4665,
   "frames_covered": 9950,
   "sections": {
     "Growth": 50,
     "Compact": 50,
     "Expressions": 350,
-    "Idle": 1435,
-    "Care": 1697,
+    "Idle": 1783,
+    "Care": 2040,
     "Food": 350,
     "Legacy": 20,
     "Games": 18,
@@ -17,77 +17,77 @@
     {
       "file": "all-art.png",
       "width": 30000,
-      "height": 24122,
-      "bytes": 3438854
+      "height": 27714,
+      "bytes": 3983356
     },
     {
       "file": "cat.png",
       "width": 9000,
-      "height": 22098,
-      "bytes": 963794
+      "height": 25718,
+      "bytes": 1143148
     },
     {
       "file": "dog.png",
       "width": 9000,
-      "height": 22098,
-      "bytes": 964730
+      "height": 24200,
+      "bytes": 1073276
     },
     {
       "file": "rabbit.png",
       "width": 9000,
-      "height": 22098,
-      "bytes": 1025857
+      "height": 25718,
+      "bytes": 1196258
     },
     {
       "file": "guinea_pig.png",
       "width": 9000,
-      "height": 22046,
-      "bytes": 969369
+      "height": 24654,
+      "bytes": 1086460
     },
     {
       "file": "penguin.png",
       "width": 9000,
-      "height": 24122,
-      "bytes": 1125010
+      "height": 28780,
+      "bytes": 1345554
     },
     {
       "file": "overview.png",
       "width": 4800,
       "height": 5512,
-      "bytes": 210527
+      "bytes": 214127
     },
     {
       "file": "adult-portraits.png",
       "width": 3200,
       "height": 882,
-      "bytes": 24148
+      "bytes": 24510
     },
     {
       "file": "compact-portraits.png",
       "width": 2400,
       "height": 556,
-      "bytes": 18859
+      "bytes": 19247
     },
     {
       "file": "character-review.png",
       "width": 4800,
       "height": 4140,
-      "bytes": 105208
+      "bytes": 105694
     },
     {
       "file": "growth-review.png",
       "width": 6200,
       "height": 3800,
-      "bytes": 173285
+      "bytes": 175793
     },
     {
       "file": "behaviours.gif",
       "width": 2812,
       "height": 2788,
-      "frames": 15,
+      "frames": 21,
       "frame_samples": 24,
       "duration_ms": 9600,
-      "bytes": 1659070
+      "bytes": 2353068
     }
   ]
 }
