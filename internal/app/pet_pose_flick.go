@@ -86,7 +86,7 @@ var flickArtwork = map[string][]string{
  \______________/`,
 		`       _
       / \
-        | |    ___
+       \  \    ___
        ／￣￣￣＼\ \
       ( {b}     {b}  )\ \
       ( {e}     {e}  )| |
@@ -97,7 +97,7 @@ var flickArtwork = map[string][]string{
       \ ({p}) ({p})  /`,
 		`          _
          / \
-           | |    ___
+          \  \    ___
           ／￣￣￣＼\ \
          ( {b}     {b}  )\ \
          ( {e}     {e}  )| |
@@ -109,7 +109,7 @@ var flickArtwork = map[string][]string{
           '___(______)`,
 		`          _
          / \
-           | |    ___
+          \  \    ___
           ／￣￣￣＼\ \
          ( {b}     {b}  )\ \
          ( {e}     {e}  )| |
@@ -121,7 +121,7 @@ var flickArtwork = map[string][]string{
           '___(______)`,
 		`            _
            / \
-             | |    ___
+            \  \    ___
             ／￣￣￣＼\ \
            ( {b}     {b}  )\ \
            ( {e}     {e}  )| |
@@ -134,7 +134,7 @@ var flickArtwork = map[string][]string{
           '_____(______)`,
 		`            _
            / \
-             | |    ___
+            \  \    ___
             ／￣￣￣＼\ \
            ( {b}     {b}  )\ \
            ( {e}     {e}  )| |
