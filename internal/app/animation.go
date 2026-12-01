@@ -160,21 +160,21 @@ func renderActionSprite(t Tamagotchi, kind string, index int, elapsed time.Durat
 	}
 	canvas := actionSceneSize(t)
 	x, y := (canvas.width-width)/2, 1
-	mouthRow, mouthCol := 6, 12
+	mouthRow := 6
 	if growthIndex(t.Stage) > 0 && knownSpecies(t.Species) {
-		model := animalModel(t)
-		mouthRow, mouthCol = model.mouthRow, model.mouthCol
+		mouthRow = animalModel(t).mouthRow
 	}
 	for row, line := range pose {
 		s.put(x, y+row, line)
 	}
 	switch kind {
 	case "food":
-		// Hold the selected food at the mouth instead of flying it across the scene.
-		if elapsed < 1500*time.Millisecond && frame%2 == 0 {
-			icon := strings.Fields(availableFoods[index].Name)[0]
-			s.put(x+mouthCol, y+mouthRow, icon)
+		if growthIndex(t.Stage) == 0 {
+			// The egg's face sits in the template's rows, below any padding
+			// of its age frame.
+			mouthRow = len(pose) - len(strings.Split(eggArt, "\n")) + 6
 		}
+		addFood(s, actionPose(t, "food", 0), x, y, frame, mouthRow, strings.Fields(availableFoods[index].Name)[0])
 	case "sleep":
 		// Keep the Zzz beside the top of the head, wherever the drawing sits in
 		// its age frame; breathing comes from the body.
@@ -240,6 +240,43 @@ func cellSpan(line string) (first, last int) {
 // blank reports whether a scene cell is empty, so effects never cover the pet.
 func (s *spriteScene) blank(x, y int) bool {
 	return y >= 0 && y < sceneHeight && x >= 0 && x < sceneWidth && s[y][x] == " "
+}
+
+// addFood drops the food in front of the face, a cell beyond the head, to
+// the height of the mouth (rest is the pose before the pet leans in). It
+// stays there while the pet leans in and bites; once it is eaten only
+// crumbs are left, and they fall.
+func addFood(s *spriteScene, rest []string, x, y, frame, mouthRow int, icon string) {
+	if mouthRow < 0 || mouthRow >= len(rest) {
+		return
+	}
+	// Clear of the head on every row the food passes on its way down.
+	right := -1
+	for r := max(0, mouthRow-eatLeanFrame); r <= mouthRow; r++ {
+		_, last := cellSpan(rest[r])
+		right = max(right, last)
+	}
+	if right < 0 {
+		return
+	}
+	col := min(x+right+2, sceneWidth-uniseg.StringWidth(icon))
+	row := y + mouthRow
+	switch {
+	case frame < eatLeanFrame:
+		s.put(col, row-eatLeanFrame+frame, icon)
+	case frame < eatGoneFrame:
+		s.put(col, row, icon)
+		if frame > eatBiteFrame && s.blank(col, row+1) {
+			s.put(col, row+1, ",")
+		}
+	default:
+		for i, dx := range []int{0, 2} {
+			r := row + 1 + (frame-eatGoneFrame+i)%3
+			if s.blank(col+dx, r) {
+				s.put(col+dx, r, ".")
+			}
+		}
+	}
 }
 
 // addBathTub seats the pet in a tub of suds: the water hides the lower body,

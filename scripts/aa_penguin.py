@@ -7,8 +7,9 @@ r"""Generate the AA-style Tux penguin on an exact terminal-cell canvas.
 Tux, the chubby Linux penguin: a pear-shaped body with a white belly, white
 patches around the eyes, a <beak> holding the mouth, flippers at the sides
 and big flat feet.
-Slots: {b} brow, {e} eye, {m} mouth, {c} care contact, {p} flipper tip
-(_ at rest, / and \ while flapping).
+Slots: {b} brow, {e} eye, {m} mouth, {c} care contact, {p} flipper tip.
+Poses "flap" (flippers held out) and "flapup" (raised) give the whole
+flipper beat; "sleep" and "inhale" sit hunched up asleep.
 """
 import os
 import sys
@@ -20,9 +21,11 @@ from aa_cat import Canvas  # noqa: E402
 MIRROR = {"/": "\\", "\\": "/", "(": ")", ")": "(", "／": "＼", "＼": "／", "ヽ": "ノ", "ノ": "ヽ", "<": ">", ">": "<"}
 
 
-def tux(X, W, rows, grow_row=None, shell=False, asleep=False):
+def tux(X, W, rows, grow_row=None, shell=False, asleep=False, flap=0):
     """X: left column of the head, W: head width (even), rows: belly rows.
-    Everything is mirrored exactly around the middle column."""
+    flap: 0 flippers hang down, 1 held straight out, 2 raised (a flap
+    runs through all three). Everything is mirrored exactly around the
+    middle column."""
     k = Canvas()
     mid = X + W // 2
 
@@ -73,6 +76,16 @@ def tux(X, W, rows, grow_row=None, shell=False, asleep=False):
         for row in (6, 7):
             if row < 5 + rows - 1:
                 pair(row, X, ")")
+    elif flap == 1:
+        # Held straight out from the shoulders.
+        pair(5, X - 4, "{p}")
+        pair(5, X - 3, "-")
+        pair(5, X - 2, "-")
+    elif flap == 2:
+        # Raised: the whole flipper points up from the shoulder.
+        pair(4, X - 4, "{p}")
+        pair(4, X - 3, "\\")
+        pair(5, X - 2, "\\")
     else:
         # Flippers hang from the shoulders, their tips {p} out to the sides.
         pair(5, X - 3, "/")
@@ -110,9 +123,10 @@ def tux(X, W, rows, grow_row=None, shell=False, asleep=False):
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "portraits"
     pose = sys.argv[2] if len(sys.argv) > 2 else ""
-    if pose and pose not in ("sleep", "inhale"):
+    if pose and pose not in ("sleep", "inhale", "flap", "flapup"):
         raise SystemExit(f"unknown pose {pose}")
-    if pose:
+    flap = {"flap": 1, "flapup": 2}.get(pose, 0)
+    if pose and not flap:
         # Asleep Tux sits hunched on his feet: a shorter belly, flippers
         # folded; breathing in swells the belly a row.
         up = 1 if pose == "inhale" else 0
@@ -126,11 +140,11 @@ def main():
         print("\n=====\n".join("\n".join(b) for b in blocks))
         return
     if mode == "portraits":
-        blocks = [tux(10, 14, 5, 2), tux(12, 16, 6, 3), tux(14, 18, 8)]
+        blocks = [tux(10, 14, 5, 2, flap=flap), tux(12, 16, 6, 3, flap=flap), tux(14, 18, 8, flap=flap)]
     elif mode == "artwork":
-        blocks = [tux(3, 12, 0, shell=True), tux(4, 12, 3), tux(4, 12, 4)]
+        blocks = [tux(3, 12, 0, shell=True), tux(4, 12, 3, flap=flap), tux(4, 12, 4, flap=flap)]
         # Compact frames for levels 4-9: 30x13, 32x14, 34x15 and 34x16.
-        blocks += [tux(4, W, rows) for W, rows in ((12, 4), (14, 4), (14, 5), (14, 6), (16, 6), (16, 7))]
+        blocks += [tux(4, W, rows, flap=flap) for W, rows in ((12, 4), (14, 4), (14, 5), (14, 6), (16, 6), (16, 7))]
     else:
         raise SystemExit(__doc__)
     print("\n=====\n".join("\n".join(b) for b in blocks))

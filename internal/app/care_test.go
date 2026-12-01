@@ -426,6 +426,9 @@ func TestBoredomSlowlyLowersHappiness(t *testing.T) {
 	p := a.currentTamagotchi
 	p.Stage, p.Hunger, p.Energy, p.Cleanliness, p.Grooming, p.Health, p.Happiness = "adult", 0, 100, 100, 100, 100, 90
 	p.SatedTicks, p.BoredTicks = 0, 0
+	// An adult by age too: a pet of age 0 is set back to the diaper stages
+	// on the first tick, where a random accident costs happiness.
+	p.AgeTicks = 14 * ageTicksPerDay
 	a.advanceTime(time.Duration(boredomTicks*4) * a.updateInterval)
 	if p.Happiness != 90-4 {
 		t.Fatalf("boredom over %d ticks: happiness %d, want %d", boredomTicks*4, p.Happiness, 86)
