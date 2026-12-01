@@ -3,6 +3,7 @@ package app
 import (
 	"fmt"
 	"log"
+	"math"
 	"sync"
 	"time"
 
@@ -122,7 +123,7 @@ func (a *App) initializeStateFromConfig() {
 			DiaperDayTicks: cfg.DiaperDayTicks, DiaperEventCount: cfg.DiaperEventCount, DiaperNextEvent: cfg.DiaperNextEvent, DiaperEvents: cfg.DiaperEvents,
 			Species:      cfg.Species,
 			HealthyTicks: cfg.HealthyTicks,
-			Cleanliness:  cfg.Cleanliness, Grooming: cfg.Grooming, GroomTicks: cfg.GroomTicks, CareTicks: cfg.CareTicks, LastWash: cfg.LastWash, LastBrush: cfg.LastBrush,
+			Cleanliness:  cfg.Cleanliness, Grooming: cfg.Grooming, GroomTicks: cfg.GroomTicks, CareTicks: cfg.CareTicks, SatedTicks: cfg.SatedTicks, BoredTicks: cfg.BoredTicks, LastWash: cfg.LastWash, LastBrush: cfg.LastBrush,
 			Name:       cfg.Name,
 			Age:        cfg.Age,
 			AgeTicks:   initialAgeTicks(cfg, a.Config.App.LastLogin),
@@ -289,7 +290,11 @@ func (a *App) applyTickLocked() {
 	}
 	t.Age = int(t.AgeTicks / ageTicksPerDay)
 	a.updateStageLocked(t.Stage)
-	t.Hunger = min(100, t.Hunger+1)
+	if t.SatedTicks > 0 {
+		t.SatedTicks = math.Max(0, t.SatedTicks-1) // still full from the last meal
+	} else {
+		t.Hunger = min(100, t.Hunger+1)
+	}
 	t.Energy = max(0, t.Energy-1)
 	t.CareTicks = (t.CareTicks + 1) % 6
 	if t.CareTicks%3 == 0 {
@@ -309,6 +314,13 @@ func (a *App) applyTickLocked() {
 		drain = 1
 	}
 	drain = max(drain, dirtyDiaperDrain(*t))
+	// Without games a pet slowly gets bored: a point every boredomTicks ticks
+	// (about 2.5 an hour at normal speed), unless something else already
+	// makes it unhappier.
+	t.BoredTicks = (t.BoredTicks + 1) % boredomTicks
+	if drain == 0 && t.BoredTicks == 0 {
+		drain = 1
+	}
 	t.Happiness = max(0, min(moodCap(*t), t.Happiness-drain))
 	a.warnAboutNeglectLocked(before)
 	// Starvation is punished hard, neglected hygiene lightly; the source that
@@ -462,6 +474,8 @@ func (a *App) updateConfigFromState() {
 	a.Config.Tamagotchi.Grooming = t.Grooming
 	a.Config.Tamagotchi.GroomTicks = t.GroomTicks
 	a.Config.Tamagotchi.CareTicks = t.CareTicks
+	a.Config.Tamagotchi.SatedTicks = t.SatedTicks
+	a.Config.Tamagotchi.BoredTicks = t.BoredTicks
 	a.Config.Tamagotchi.LastWash = t.LastWash
 	a.Config.Tamagotchi.LastBrush = t.LastBrush
 	a.Config.Tamagotchi.Name = t.Name

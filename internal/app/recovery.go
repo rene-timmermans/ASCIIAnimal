@@ -3,12 +3,16 @@ package app
 // Health itself is excluded: a sick pet can recover if its needs are met.
 // Hunger is inverted: 60 hunger means 40% of its need for food is still met.
 // A sick pet cannot feel happier than its health allows (healthMoodCap), so
-// it is happy enough once it reaches that ceiling; otherwise it could never
-// recover.
+// it is happy enough within sickMoodMargin of that ceiling; otherwise it could
+// never recover, or only by playing again every time boredom costs a point.
 func needsMet(t Tamagotchi) bool {
-	happyEnough := t.Happiness >= min(40, healthMoodCap(t))
+	happyEnough := t.Happiness >= min(40, healthMoodCap(t)-sickMoodMargin)
 	return t.IsAlive && t.Hunger <= 60 && happyEnough && t.Energy >= 40 && t.Cleanliness >= 40 && ageCareLevel(t) >= 40
 }
+
+// sickMoodMargin is how far below its health's mood ceiling a sick pet may
+// be and still recover: about four hours of boredom at normal speed.
+const sickMoodMargin = 10
 
 func (a *App) resetRecoveryIfNeededLocked() {
 	if t := a.currentTamagotchi; t != nil && !needsMet(*t) {

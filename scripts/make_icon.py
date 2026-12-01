@@ -61,11 +61,12 @@ def background(size):
     return img
 
 
-def render(variant, narrow_path, wide_path, size=256, scale=4):
+def render(variant, narrow_path, wide_path, size=256, scale=4, bold=1.0):
+    """bold thickens the strokes for small sizes, where thin lines vanish."""
     big = size * scale
     rows = mascot(variant)
     cols = max(sum(cells(c) for c in r) for r in rows)
-    cw = min(big * 0.78 / cols, big * 0.72 / (len(rows) * 2.1))
+    cw = min(big * 0.86 / cols, big * 0.80 / (len(rows) * 2.1))
     ch = cw * 2.1
     font_px = round(cw * 2)
     narrow = ImageFont.truetype(narrow_path, font_px)
@@ -83,8 +84,8 @@ def render(variant, narrow_path, wide_path, size=256, scale=4):
                 pos = (x0 + x * cw, y0 + y * ch)
                 # A dark outline first, then the glyph thickened with its own
                 # colour, so the strokes hold up next to the other mascots.
-                draw.text(pos, c, font=face, fill=OUTLINE + (255,), stroke_width=round(font_px * 0.16), stroke_fill=OUTLINE + (255,))
-                draw.text(pos, c, font=face, fill=GLYPH + (255,), stroke_width=round(font_px * 0.05), stroke_fill=GLYPH + (255,))
+                draw.text(pos, c, font=face, fill=OUTLINE + (255,), stroke_width=round(font_px * 0.22 * bold), stroke_fill=OUTLINE + (255,))
+                draw.text(pos, c, font=face, fill=GLYPH + (255,), stroke_width=round(font_px * 0.10 * bold), stroke_fill=GLYPH + (255,))
             x += cells(c)
     # Centre what is actually drawn (the tail sticks out to one side, so the
     # character grid is not the visual centre), leaving a little room below
@@ -117,7 +118,9 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     master = render(args.variant, args.font, args.cjk_font, 256)
     for size in SIZES:
-        img = master if size == 256 else render(args.variant, args.font, args.cjk_font, size) if size >= 64 else master.resize((size, size), Image.Resampling.LANCZOS)
+        # Small icons get progressively bolder strokes so the cat stays legible.
+        bold = {48: 1.4, 32: 1.8, 16: 2.2}.get(size, 1.0)
+        img = master if size == 256 else render(args.variant, args.font, args.cjk_font, size, bold=bold)
         img.save(args.out / f"ttymagotchi-{size}.png", optimize=True)
 
 
