@@ -9,7 +9,7 @@ TTYmagotchi is een fork van [Termagotchi](https://github.com/ezeoleaf/termagotch
 [Eze Olea Figueroa](https://github.com/ezeoleaf), gebaseerd op v0.2.0. De oorspronkelijke geschiedenis,
 naamsvermelding en MIT-licentie zijn behouden.
 
-De huidige versie is **0.4.2**.
+De huidige versie is **0.4.3**.
 
 ## Wat het kan
 
@@ -126,6 +126,10 @@ TTYmagotchi is er in het Engels, Nederlands, Frans, Spaans en Duits. Kies een an
 (Ctrl+O); de keuze geldt meteen en wordt met je huisdier bewaard.
 
 ## Wat er nieuw is
+
+**[0.4.3](https://github.com/rene-timmermans/TTYmagotchi/releases/tag/v0.4.3)** Na een volle maaltijd
+blijft je huisdier een tijdje verzadigd, zonder spelletjes gaat het zich langzaam vervelen, en een
+duidelijker programma-icoon.
 
 **[0.4.2](https://github.com/rene-timmermans/TTYmagotchi/releases/tag/v0.4.2)** Eerlijkere verzorging:
 je huisdier laat zien wat eraan scheelt en wordt steeds droeviger voordat het in gevaar komt; niet voeren
