@@ -20,9 +20,9 @@ jobs:
           go test -race ./...
           go vet ./...
           go build -tags artgallery -o bin/artgallery ./cmd/artgallery
-          go build -race -o bin/ttymagotchi ./cmd/ttymagotchi
+          go build -race -o bin/asciianimal ./cmd/asciianimal
       - name: Terminal interaction and persistence
         run: |
-          python3 scripts/smoke_test.py bin/ttymagotchi egg nl
-          python3 scripts/smoke_test.py bin/ttymagotchi adult en
-          python3 scripts/preview_smoke_test.py bin/ttymagotchi
+          python3 scripts/smoke_test.py bin/asciianimal egg nl
+          python3 scripts/smoke_test.py bin/asciianimal adult en
+          python3 scripts/preview_smoke_test.py bin/asciianimal

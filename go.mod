@@ -1,4 +1,4 @@
-module github.com/rene-timmermans/ttymagotchi
+module github.com/rene-timmermans/asciianimal
 
 go 1.24.0
 

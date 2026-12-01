@@ -14,7 +14,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-DEFAULT_FONTS = [os.environ.get("TTYMAGOTCHI_CJK_FONT", ""), str(Path.home() / ".cache/ttymagotchi-dev/NotoSansMonoCJKjp-Regular.otf"), "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc"]
+DEFAULT_FONTS = [os.environ.get("ASCIIANIMAL_CJK_FONT", ""), str(Path.home() / ".cache/asciianimal-dev/NotoSansMonoCJKjp-Regular.otf"), "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc"]
 SLOTS = {"{b}": " ", "{e}": "●", "{m}": "ω", "{c}": " ", "{p}": "_", "{t}": ")", "{a}": ")"}
 
 
@@ -30,7 +30,7 @@ def main():
     args = parser.parse_args()
     path = args.font or next((p for p in DEFAULT_FONTS if p and Path(p).exists()), None)
     if not path:
-        raise SystemExit("No CJK font found; pass --font or set TTYMAGOTCHI_CJK_FONT.")
+        raise SystemExit("No CJK font found; pass --font or set ASCIIANIMAL_CJK_FONT.")
     size = 18
     face = ImageFont.truetype(path, size)
     cw, ch = size // 2 + 1, size + 4

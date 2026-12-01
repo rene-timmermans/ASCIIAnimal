@@ -2,15 +2,15 @@
 
 # Build the application
 build:
-	go build -trimpath -ldflags "-X main.version=$$(cat VERSION)" -o bin/ttymagotchi ./cmd/ttymagotchi
+	go build -trimpath -ldflags "-X main.version=$$(cat VERSION)" -o bin/asciianimal ./cmd/asciianimal
 
 # Run the application
 run: build
-	./bin/ttymagotchi
+	./bin/asciianimal
 
 # Clean build artifacts
 clean:
-	rm -f bin/ttymagotchi
+	rm -f bin/asciianimal
 
 lint:
 	golangci-lint run
@@ -26,7 +26,7 @@ deps:
 # Show help
 help:
 	@echo "Available commands:"
-	@echo "  build  - Build the ttymagotchi application"
+	@echo "  build  - Build the asciianimal application"
 	@echo "  run    - Build and run the application"
 	@echo "  clean  - Remove build artifacts"
 	@echo "  test   - Run tests"

@@ -62,7 +62,7 @@ func LoadConfig() (*Config, error) {
 		return nil, err
 	}
 
-	appConfigDir := filepath.Join(configDir, "ttymagotchi")
+	appConfigDir := filepath.Join(configDir, "asciianimal")
 	if err := os.MkdirAll(appConfigDir, 0755); err != nil {
 		return nil, err
 	}
@@ -94,10 +94,15 @@ func LoadConfig() (*Config, error) {
 		},
 	}
 
-	// Import the old save only when no ttymagotchi save exists. Never modify it.
+	// Without an ASCIIAnimal save, import the save of the previous name
+	// (ttymagotchi) or of the original Termagotchi, newest first. The old
+	// save is only read, never modified or removed.
 	loadPath := configPath
-	if _, err := os.Stat(loadPath); os.IsNotExist(err) {
-		loadPath = filepath.Join(configDir, "termagotchi", "config.yml")
+	for _, legacy := range []string{"ttymagotchi", "termagotchi"} {
+		if _, err := os.Stat(loadPath); !os.IsNotExist(err) {
+			break
+		}
+		loadPath = filepath.Join(configDir, legacy, "config.yml")
 	}
 	if _, err := os.Stat(loadPath); err == nil {
 		data, err := os.ReadFile(loadPath)
@@ -142,7 +147,7 @@ func SaveConfig(cfg *Config) error {
 		return err
 	}
 
-	appConfigDir := filepath.Join(configDir, "ttymagotchi")
+	appConfigDir := filepath.Join(configDir, "asciianimal")
 	configPath := filepath.Join(appConfigDir, "config.yml")
 	if err := os.MkdirAll(appConfigDir, 0755); err != nil {
 		return err

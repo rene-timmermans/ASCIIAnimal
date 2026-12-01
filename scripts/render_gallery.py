@@ -27,7 +27,7 @@ ACCENT = (114, 211, 178)
 SPECIES = {"cat": "Cat", "dog": "Dog", "rabbit": "Rabbit", "guinea_pig": "Guinea pig", "penguin": "Penguin / Tux", "interface": "Interface", "upstream": "Upstream legacy"}
 FONT_PATHS = ["/usr/share/fonts/TTF/DejaVuSansMono.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", "/usr/share/fonts/noto/NotoSansMono-Regular.ttf"]
 # Katakana and full-width strokes in the AA-style art are missing from DejaVu.
-CJK_PATHS = [os.environ.get("TTYMAGOTCHI_CJK_FONT", ""), "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc", "/usr/share/fonts/noto-cjk/NotoSansMonoCJKjp-Regular.otf"]
+CJK_PATHS = [os.environ.get("ASCIIANIMAL_CJK_FONT", ""), "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc", "/usr/share/fonts/noto-cjk/NotoSansMonoCJKjp-Regular.otf"]
 EMOJI_PATHS = ["/usr/share/fonts/twemoji/twemoji.ttf", "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"]
 
 
@@ -44,7 +44,7 @@ def cjk_font(size):
     for path in CJK_PATHS:
         if path and Path(path).exists():
             return ImageFont.truetype(path, size)
-    warnings.warn("No CJK font found (install noto-fonts-cjk or set TTYMAGOTCHI_CJK_FONT); katakana render as boxes.")
+    warnings.warn("No CJK font found (install noto-fonts-cjk or set ASCIIANIMAL_CJK_FONT); katakana render as boxes.")
     return font(size)
 
 
@@ -168,7 +168,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "docs/gallery")
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="ttymagotchi-gallery-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="asciianimal-gallery-") as temporary:
         source = Path(temporary) / "gallery.json"
         subprocess.run(["go", "run", "-tags", "artgallery", "./cmd/artgallery", "-out", str(source)], cwd=ROOT, check=True)
         data = json.loads(source.read_text())
@@ -176,10 +176,10 @@ def main():
     groups = [(section, [c for c in cards if c["section"] == section]) for section in ["Growth", "Compact", "Expressions", "Idle", "Care", "Food", "Legacy", "Games", "Dialogs"]]
     output = args.output.resolve()
     # Indexed PNGs keep the full atlas memory bounded despite its many frames.
-    artifacts = [sheet(output / "all-art.png", "TTYMAGOTCHI — COMPLETE ASCII & ANIMATION ATLAS", "5 pets × 10 growth forms • every expression • every distinct frame • all food icons • minigames • refusals • legacy artwork", groups, 30000, 9)]
+    artifacts = [sheet(output / "all-art.png", "ASCIIANIMAL — COMPLETE ASCII & ANIMATION ATLAS", "5 pets × 10 growth forms • every expression • every distinct frame • all food icons • minigames • refusals • legacy artwork", groups, 30000, 9)]
     for species in data["species"]:
         subset = [(section, [c for c in selected if c["species"] == species]) for section, selected in groups]
-        artifacts.append(sheet(output / f"{species}.png", f"TTYMAGOTCHI — {SPECIES[species].upper()}", "Complete species sheet • ten growth stages • all distinct frames and expressions", subset, 9000, 11))
+        artifacts.append(sheet(output / f"{species}.png", f"ASCIIANIMAL — {SPECIES[species].upper()}", "Complete species sheet • ten growth stages • all distinct frames and expressions", subset, 9000, 11))
     samples = []
     for label, stage in [("Eating", "adult"), ("Sleeping", "adult"), ("Washing", "adult"), ("Diaper", "baby"), ("Brushing", "adult"), ("Refusal (sleep / full stomach)", "adult")]:
         selected = [c for c in cards if c["section"] == "Care" and c["species"] == "cat" and c["stage"] == stage and c["label"] == label]
@@ -191,18 +191,18 @@ def main():
         ("Eight different minigames", [c for c in cards if c["section"] == "Games" and c["stage"] == "playing"]),
         ("No! — sleep refusal and stop / feed-anyway decisions", [c for c in cards if c["section"] == "Dialogs"]),
     ]
-    artifacts.append(sheet(output / "overview.png", "TTYMAGOTCHI — ART REVIEW OVERVIEW", "Quick review of all 50 growth forms, six moods + death, care animations, eight games and refusal dialogs", overview, 4800, 12))
+    artifacts.append(sheet(output / "overview.png", "ASCIIANIMAL — ART REVIEW OVERVIEW", "Quick review of all 50 growth forms, six moods + death, care animations, eight games and refusal dialogs", overview, 4800, 12))
     adults = [c for c in cards if c["section"] == "Growth" and c["stage"] == "adult"]
-    artifacts.append(sheet(output / "adult-portraits.png", "TTYMAGOTCHI — DETAILED ADULT PORTRAITS", "Five species in the same 58 × 34 terminal-cell frame • shared ground line • full-size terminal artwork", [("Cat, dog, rabbit, guinea pig and penguin", adults)], 3200, 17))
+    artifacts.append(sheet(output / "adult-portraits.png", "ASCIIANIMAL — DETAILED ADULT PORTRAITS", "Five species in the same 58 × 34 terminal-cell frame • shared ground line • full-size terminal artwork", [("Cat, dog, rabbit, guinea pig and penguin", adults)], 3200, 17))
     compact = [c for c in cards if c["section"] == "Compact" and c["stage"] == "adult"]
-    artifacts.append(sheet(output / "compact-portraits.png", "TTYMAGOTCHI — COMPACT ADULT PORTRAITS", "Small-terminal versions • C toggles compact/detail in the live preview", [("All five compact adult forms", compact)], 2400, 18))
+    artifacts.append(sheet(output / "compact-portraits.png", "ASCIIANIMAL — COMPACT ADULT PORTRAITS", "Small-terminal versions • C toggles compact/detail in the live preview", [("All five compact adult forms", compact)], 2400, 18))
     review = []
     for species in data["species"]:
         expressions = [c for c in cards if c["section"] == "Expressions" and c["species"] == species and c["stage"] == "adult"]
         review.append((f"{SPECIES[species]} — Happiness 100 / 70 / 50 / 30 / 10 / 0, then death", expressions))
-    artifacts.append(sheet(output / "character-review.png", "TTYMAGOTCHI — FIVE PETS & EVERY EXPRESSION", "Animal portraits with individual anatomy • six Happiness levels and death • expressions also apply during care", review, 4800, 18))
+    artifacts.append(sheet(output / "character-review.png", "ASCIIANIMAL — FIVE PETS & EVERY EXPRESSION", "Animal portraits with individual anatomy • six Happiness levels and death • expressions also apply during care", review, 4800, 18))
     growth = [(f"{SPECIES[s]} — ten individually drawn growth forms", [c for c in cards if c["section"] == "Growth" and c["species"] == s]) for s in data["species"]]
-    artifacts.append(sheet(output / "growth-review.png", "TTYMAGOTCHI — GROWTH, POSTURE & ANATOMY", "Lying newborns, short young legs and mature animal silhouettes • the egg stays a mystery", growth, 6200, 16))
+    artifacts.append(sheet(output / "growth-review.png", "ASCIIANIMAL — GROWTH, POSTURE & ANATOMY", "Lying newborns, short young legs and mature animal silhouettes • the egg stays a mystery", growth, 6200, 16))
     # A real animation sample, assembled from the same exported game frames.
     motion_rows = [("Young & happy", "baby", "Happy idle"), ("Adult & happy", "adult", "Happy idle"), ("Crying", "adult", "Crying idle"), ("Tired / yawning", "adult", "Sleepy idle")]
     idle = [c for c in cards if c["section"] == "Idle"]
@@ -214,7 +214,7 @@ def main():
         canvas = Image.new("P", (width, height), 0)
         canvas.putpalette(PALETTE.getpalette())
         draw = ImageDraw.Draw(canvas)
-        draw.text((20, 16), "TTYMAGOTCHI — LIVE ANIMAL BEHAVIOURS", font=font(21), fill=4)
+        draw.text((20, 16), "ASCIIANIMAL — LIVE ANIMAL BEHAVIOURS", font=font(21), fill=4)
         draw.text((20, 48), "Actual game frames • calm pauses, blinking, tails, ears, waddles, tears and yawns", font=font(12), fill=3)
         for row_index, (heading, stage, label) in enumerate(motion_rows):
             y = 85 + row_index * (ch + 40)

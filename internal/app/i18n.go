@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/rene-timmermans/ttymagotchi/internal/config"
+	"github.com/rene-timmermans/asciianimal/internal/config"
 	"github.com/rivo/tview"
 )
 

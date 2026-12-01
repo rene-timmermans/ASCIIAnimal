@@ -39,7 +39,7 @@ func (a *App) openActivity(kind string, index int) {
 			v.SetRect(0, 0, w, h)
 		}
 	}
-	v.SetBorder(true).SetTitle(a.tr(" ttymagotchi • Activity ")).SetBorderColor(tcell.ColorLightCyan)
+	v.SetBorder(true).SetTitle(a.tr(" ASCIIAnimal • Activity ")).SetBorderColor(tcell.ColorLightCyan)
 	a.uiMu.Lock()
 	a.activityActive = true
 	a.uiMu.Unlock()

@@ -1,15 +1,15 @@
-# TTYmagotchi
+# ASCIIAnimal
 
-<img src="packaging/icons/ttymagotchi-256.png" width="64" alt="TTYmagotchi-icoon">
+<img src="packaging/icons/asciianimal-256.png" width="64" alt="ASCIIAnimal-icoon">
 
 Een geanimeerd virtueel huisdier in je terminal. Broed een mysterieus ei uit en zorg voor een nieuw huisdier,
 van ei tot volwassen, getekend in de ronde stijl van Japanse ASCII-art.
 
-TTYmagotchi is een fork van [Termagotchi](https://github.com/ezeoleaf/termagotchi) van
+ASCIIAnimal is een fork van [Termagotchi](https://github.com/ezeoleaf/termagotchi) van
 [Eze Olea Figueroa](https://github.com/ezeoleaf), gebaseerd op v0.2.0. De oorspronkelijke geschiedenis,
-naamsvermelding en MIT-licentie zijn behouden.
+naamsvermelding en MIT-licentie zijn behouden. Tot en met versie 0.4.3 heette het project TTYmagotchi.
 
-De huidige versie is **0.4.3**.
+De huidige versie is **0.5.0**.
 
 ## Wat het kan
 
@@ -43,41 +43,44 @@ De huidige versie is **0.4.3**.
 ## Installeren
 
 Download het pakket voor jouw distributie bij de nieuwste
-[release](https://github.com/rene-timmermans/TTYmagotchi/releases/latest). Je pakketbeheerder installeert
-alles wat TTYmagotchi nodig heeft automatisch mee, ook de lettertypen waarin de dieren getekend zijn
-(DejaVu Sans Mono, Noto Sans CJK en Noto Color Emoji). Daarna staat TTYmagotchi in het menu (Spellen),
-of start je het in een terminal met `ttymagotchi`.
+[release](https://github.com/rene-timmermans/ASCIIAnimal/releases/latest). Je pakketbeheerder installeert
+alles wat ASCIIAnimal nodig heeft automatisch mee, ook de lettertypen waarin de dieren getekend zijn
+(DejaVu Sans Mono, Noto Sans CJK en Noto Color Emoji). Daarna staat ASCIIAnimal in het menu (Spellen),
+of start je het in een terminal met `asciianimal`.
 
 Voer het installatiecommando uit in de downloadmap en vervang `<versie>` door het versienummer op het pakket.
 
 | Distributie | Installeren | Verwijderen |
 |---|---|---|
-| Arch Linux, SteamOS, Manjaro, EndeavourOS | `sudo pacman -U ./ttymagotchi-<versie>-1-x86_64.pkg.tar.zst` | `sudo pacman -R ttymagotchi` |
-| Debian 13, recente Ubuntu | `sudo apt install ./ttymagotchi_<versie>-1_amd64.deb` | `sudo apt remove ttymagotchi` |
-| Fedora | `sudo dnf install ./ttymagotchi-<versie>-1.x86_64.rpm` | `sudo dnf remove ttymagotchi` |
+| Arch Linux, SteamOS, Manjaro, EndeavourOS | `sudo pacman -U ./asciianimal-<versie>-1-x86_64.pkg.tar.zst` | `sudo pacman -R asciianimal` |
+| Debian 13, recente Ubuntu | `sudo apt install ./asciianimal_<versie>-1_amd64.deb` | `sudo apt remove asciianimal` |
+| Fedora | `sudo dnf install ./asciianimal-<versie>-1.x86_64.rpm` | `sudo dnf remove asciianimal` |
+
+Had je TTYmagotchi geïnstalleerd? Het pakket van ASCIIAnimal vervangt het vanzelf (pacman vraagt of het oude
+pakket weg mag; antwoord met ja), en je huisdier verhuist automatisch mee.
 
 De pakketten zijn voor **x86-64 / amd64** en worden bij iedere release gebouwd, geïnstalleerd en getest.
 Gebruik `apt`, `dnf` of `pacman` zoals hierboven: een kale `dpkg -i` installeert de lettertypen niet mee.
 Controleer downloads met `sha256sum -c SHA256SUMS`.
 
 **Zonder installatie**, bijvoorbeeld op een Steam Deck, werkt het losse programma uit het archief
-`ttymagotchi-<versie>-linux-amd64.tar.gz`:
+`asciianimal-<versie>-linux-amd64.tar.gz`:
 
 ```sh
-tar xzf ttymagotchi-<versie>-linux-amd64.tar.gz
-install -Dm755 ttymagotchi-<versie>/bin/ttymagotchi ~/.local/bin/ttymagotchi
+tar xzf asciianimal-<versie>-linux-amd64.tar.gz
+install -Dm755 asciianimal-<versie>/bin/asciianimal ~/.local/bin/asciianimal
 ```
 
 Installeer dan zelf de lettertypen, bijvoorbeeld `sudo pacman -S ttf-dejavu noto-fonts-cjk noto-fonts-emoji`.
 Terminals gebruiken ze vanzelf voor tekens die hun eigen lettertype mist.
 
-**Vanuit de broncode** (Go 1.24 of nieuwer): `make build` en daarna `./bin/ttymagotchi`, of
-`go install github.com/rene-timmermans/ttymagotchi/cmd/ttymagotchi@latest`.
+**Vanuit de broncode** (Go 1.24 of nieuwer): `make build` en daarna `./bin/asciianimal`, of
+`go install github.com/rene-timmermans/asciianimal/cmd/asciianimal@latest`.
 
 ## Gebruik
 
-Start `ttymagotchi` in een terminal; `ttymagotchi --version` toont de versie. Maak het venster groot voor
-de gedetailleerde tekeningen; in een klein venster tekent TTYmagotchi compacte versies.
+Start `asciianimal` in een terminal; `asciianimal --version` toont de versie. Maak het venster groot voor
+de gedetailleerde tekeningen; in een klein venster tekent ASCIIAnimal compacte versies.
 
 | Toets | Actie |
 |---|---|
@@ -117,32 +120,35 @@ kind (5), voortiener (7), tiener (9), adolescent (12) en volwassen (14). Het tem
 snel dat gaat: op 50% (standaard) duurt een speldag 24 uur en gaat Honger in acht uur van vol naar
 uitgehongerd. Tijd waarin je weg bent telt mee, met het opgeslagen tempo.
 
-Je huisdier en instellingen staan in `~/.config/ttymagotchi/config.yml`. Een bestaande Termagotchi-save wordt
-bij de eerste start overgenomen; het origineel blijft ongewijzigd.
+Je huisdier en instellingen staan in `~/.config/asciianimal/config.yml`. Een bestaande save van TTYmagotchi
+(of van het oorspronkelijke Termagotchi) wordt bij de eerste start overgenomen; het origineel blijft ongewijzigd.
 
 ## Taal
 
-TTYmagotchi is er in het Engels, Nederlands, Frans, Spaans en Duits. Kies een andere taal via **Opties**
+ASCIIAnimal is er in het Engels, Nederlands, Frans, Spaans en Duits. Kies een andere taal via **Opties**
 (Ctrl+O); de keuze geldt meteen en wordt met je huisdier bewaard.
 
 ## Wat er nieuw is
 
-**[0.4.3](https://github.com/rene-timmermans/TTYmagotchi/releases/tag/v0.4.3)** Na een volle maaltijd
+**[0.5.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.5.0)** TTYmagotchi heet voortaan
+ASCIIAnimal. Het nieuwe pakket vervangt het oude en je huisdier verhuist automatisch mee.
+
+**[0.4.3](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.3)** Na een volle maaltijd
 blijft je huisdier een tijdje verzadigd, zonder spelletjes gaat het zich langzaam vervelen, en een
 duidelijker programma-icoon.
 
-**[0.4.2](https://github.com/rene-timmermans/TTYmagotchi/releases/tag/v0.4.2)** Eerlijkere verzorging:
+**[0.4.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.2)** Eerlijkere verzorging:
 je huisdier laat zien wat eraan scheelt en wordt steeds droeviger voordat het in gevaar komt; niet voeren
 wordt hard afgestraft, een vies huisdier wordt langzaam ziek, en bij overlijden zie je waaraan.
 
-**[0.4.1](https://github.com/rene-timmermans/TTYmagotchi/releases/tag/v0.4.1)** Het speltempo is
+**[0.4.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.1)** Het speltempo is
 instelbaar tussen 40% en 60%, zodat een huisdier opgroeien echt dagen geduldige zorg vraagt.
 
-**[0.4.0](https://github.com/rene-timmermans/TTYmagotchi/releases/tag/v0.4.0)** Alles opnieuw getekend in
+**[0.4.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.0)** Alles opnieuw getekend in
 de stijl van Japanse ASCII-art, met veel meer en vloeiendere animaties bij rust, slapen en verzorging, en een
 eigen programma-icoon. De pakketten installeren de benodigde lettertypen mee.
 
-**[0.3.2](https://github.com/rene-timmermans/TTYmagotchi/releases/tag/v0.3.2)** Eerste uitgave van de fork
+**[0.3.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.3.2)** Eerste uitgave van de fork
 met native pakketten voor Arch, Debian/Ubuntu en Fedora: tien levensfasen, acht minispelletjes,
 verzorging en vijf talen.
 
@@ -152,14 +158,14 @@ verzorging en vijf talen.
 make build
 go test -race ./...
 go vet ./...
-python3 scripts/smoke_test.py bin/ttymagotchi egg nl
+python3 scripts/smoke_test.py bin/asciianimal egg nl
 ```
 
 Releases bouwt GitHub bij een tag `v<versie>`.
 
 ## Licentie
 
-TTYmagotchi is vrije software onder de [MIT-licentie](LICENSE), overgenomen van Termagotchi, inclusief de
+ASCIIAnimal is vrije software onder de [MIT-licentie](LICENSE), overgenomen van Termagotchi, inclusief de
 oorspronkelijke copyrightvermelding: Copyright (c) 2025 Eze Olea Figueroa. Voor het oorspronkelijke project
 kun je terecht in [de upstream-repository](https://github.com/ezeoleaf/termagotchi); de AUR- en
 Homebrew-pakketten van Termagotchi installeren dat project, niet deze fork.
@@ -174,6 +180,6 @@ Homebrew-pakketten van Termagotchi installeren dat project, niet deze fork.
   voor de voornamen van 2022.
 - De tekenstijl is geïnspireerd op de Japanse ASCII-art-traditie en de
   [ASCII-art-stickers van noriko](https://store.line.me/stickershop/product/15658844/en); alle tekeningen
-  in TTYmagotchi zijn eigen werk.
+  in ASCIIAnimal zijn eigen werk.
 - De makers van [tview](https://github.com/rivo/tview), [tcell](https://github.com/gdamore/tcell),
   [uniseg](https://github.com/rivo/uniseg) en [yaml.v3](https://github.com/go-yaml/yaml).

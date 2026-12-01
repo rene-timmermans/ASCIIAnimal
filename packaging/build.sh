@@ -7,23 +7,23 @@ output=$(realpath "$3")
 version=$(cat VERSION)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-archive="ttymagotchi-$version-linux-amd64.tar.gz"
+archive="asciianimal-$version-linux-amd64.tar.gz"
 cp "$input/$archive" "$work/"
 cd "$work"
 case "$family" in
  debian)
   tar xzf "$archive"
-  cd "ttymagotchi-$version"
+  cd "asciianimal-$version"
   sh packaging/stage.sh "$work/root"
   mkdir -p "$work/root/DEBIAN"
   sed "s/@VERSION@/$version/g" packaging/debian/control.in > "$work/root/DEBIAN/control"
-  dpkg-deb --root-owner-group --build "$work/root" "$output/ttymagotchi_${version}-1_amd64.deb"
+  dpkg-deb --root-owner-group --build "$work/root" "$output/asciianimal_${version}-1_amd64.deb"
   ;;
  fedora)
   tar xzf "$archive"
   mkdir -p "$work/rpm/SOURCES"
   cp "$archive" "$work/rpm/SOURCES/"
-  rpmbuild -bb --define "_topdir $work/rpm" --define 'dist %{nil}' --define "tty_version $version" "ttymagotchi-$version/packaging/fedora/ttymagotchi.spec"
+  rpmbuild -bb --define "_topdir $work/rpm" --define 'dist %{nil}' --define "tty_version $version" "asciianimal-$version/packaging/fedora/asciianimal.spec"
   cp "$work"/rpm/RPMS/x86_64/*.rpm "$output/"
   ;;
  arch)

@@ -5,7 +5,7 @@ package main
 
 import (
 	"flag"
-	"github.com/rene-timmermans/ttymagotchi/internal/app"
+	"github.com/rene-timmermans/asciianimal/internal/app"
 	"log"
 )
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the ttymagotchi application icon.
+"""Render the asciianimal application icon.
 
 The icon follows the family look of PixelPickle and SoundSausage: a 256x256
 rounded square with transparent corners, a radial purple gradient that is
@@ -9,9 +9,9 @@ a strict terminal-cell grid.
 
     python3 scripts/make_icon.py [--variant baby|sitting] [--out DIR]
 
-Writes ttymagotchi-<size>.png for 16, 32, 48, 64, 128 and 256 pixels.
+Writes asciianimal-<size>.png for 16, 32, 48, 64, 128 and 256 pixels.
 Needs Pillow, DejaVu Sans Mono Bold and Noto Sans Mono CJK Bold (pass
---cjk-font or set TTYMAGOTCHI_CJK_BOLD_FONT).
+--cjk-font or set ASCIIANIMAL_CJK_BOLD_FONT).
 """
 import argparse
 import math
@@ -113,7 +113,7 @@ def main():
     parser.add_argument("--variant", choices=["baby", "sitting"], default="sitting")
     parser.add_argument("--out", type=Path, default=ROOT / "packaging/icons")
     parser.add_argument("--font", default="/usr/share/fonts/TTF/DejaVuSansMono-Bold.ttf")
-    parser.add_argument("--cjk-font", default=os.environ.get("TTYMAGOTCHI_CJK_BOLD_FONT", str(Path.home() / ".cache/ttymagotchi-dev/NotoSansMonoCJKjp-Bold.otf")))
+    parser.add_argument("--cjk-font", default=os.environ.get("ASCIIANIMAL_CJK_BOLD_FONT", str(Path.home() / ".cache/asciianimal-dev/NotoSansMonoCJKjp-Bold.otf")))
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     master = render(args.variant, args.font, args.cjk_font, 256)
@@ -121,7 +121,7 @@ def main():
         # Small icons get progressively bolder strokes so the cat stays legible.
         bold = {48: 1.4, 32: 1.8, 16: 2.2}.get(size, 1.0)
         img = master if size == 256 else render(args.variant, args.font, args.cjk_font, size, bold=bold)
-        img.save(args.out / f"ttymagotchi-{size}.png", optimize=True)
+        img.save(args.out / f"asciianimal-{size}.png", optimize=True)
 
 
 if __name__ == "__main__":

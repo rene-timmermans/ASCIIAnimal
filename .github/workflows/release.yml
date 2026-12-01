@@ -19,10 +19,10 @@ jobs:
           go test -race ./...
           go vet ./...
           python3 scripts/prepare_release.py
-          python3 scripts/smoke_test.py bin/ttymagotchi egg nl
-          python3 scripts/smoke_test.py bin/ttymagotchi adult en
-          python3 scripts/preview_smoke_test.py bin/ttymagotchi
-          git archive --format=tar.gz --prefix="ttymagotchi-$(cat VERSION)/" --output="dist/ttymagotchi-$(cat VERSION)-source.tar.gz" HEAD
+          python3 scripts/smoke_test.py bin/asciianimal egg nl
+          python3 scripts/smoke_test.py bin/asciianimal adult en
+          python3 scripts/preview_smoke_test.py bin/asciianimal
+          git archive --format=tar.gz --prefix="asciianimal-$(cat VERSION)/" --output="dist/asciianimal-$(cat VERSION)-source.tar.gz" HEAD
       - uses: actions/upload-artifact@v4
         with:
           name: bundle
@@ -64,9 +64,9 @@ jobs:
             fedora) dnf install -y ./dist/*.rpm ;;
             arch) pacman -U --noconfirm dist/*.pkg.tar.zst ;;
           esac
-          test "$(ttymagotchi --version)" = "ttymagotchi $(cat VERSION)"
-          test -s /usr/share/licenses/ttymagotchi/LICENSE
-          python3 scripts/smoke_test.py /usr/bin/ttymagotchi egg nl
+          test "$(asciianimal --version)" = "asciianimal $(cat VERSION)"
+          test -s /usr/share/licenses/asciianimal/LICENSE
+          python3 scripts/smoke_test.py /usr/bin/asciianimal egg nl
       - uses: actions/upload-artifact@v4
         with:
           name: package-${{ matrix.family }}
@@ -87,7 +87,7 @@ jobs:
       - run: |
           apt-get update
           apt-get install -y ./packages/*.deb
-          ttymagotchi --version
+          asciianimal --version
   publish:
     needs: [prepare, package, ubuntu]
     runs-on: ubuntu-latest
@@ -106,4 +106,4 @@ jobs:
           cd downloads
           sha256sum * > SHA256SUMS
           cd ..
-          gh release create "$GITHUB_REF_NAME" downloads/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "TTYmagotchi $(cat VERSION)" --notes-file "docs/releases/$(cat VERSION).md"
+          gh release create "$GITHUB_REF_NAME" downloads/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "ASCIIAnimal $(cat VERSION)" --notes-file "docs/releases/$(cat VERSION).md"
