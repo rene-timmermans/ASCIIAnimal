@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rene-timmermans/ttymagotchi/internal/config"
+	"github.com/rene-timmermans/asciianimal/internal/config"
 )
 
 func fixedDiaperSchedule(p *Tamagotchi) {

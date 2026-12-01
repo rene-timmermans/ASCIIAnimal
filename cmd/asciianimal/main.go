@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/rene-timmermans/ttymagotchi/internal/app"
-	"github.com/rene-timmermans/ttymagotchi/internal/config"
+	"github.com/rene-timmermans/asciianimal/internal/app"
+	"github.com/rene-timmermans/asciianimal/internal/config"
 )
 
 var version = "0.3.2-dev"
@@ -16,7 +16,7 @@ func main() {
 	preview := flag.Bool("preview", false, "preview every species, mood and care animation without loading your pet")
 	flag.Parse()
 	if *showVersion {
-		fmt.Println("ttymagotchi " + version)
+		fmt.Println("asciianimal " + version)
 		return
 	}
 

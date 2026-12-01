@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=TTYmagotchi
+Name=ASCIIAnimal
 Comment=An animated virtual pet for your terminal
-Exec=ttymagotchi
-Icon=ttymagotchi
+Exec=asciianimal
+Icon=asciianimal
 Terminal=true
 Categories=Game;Simulation;
-Keywords=pet;tamagotchi;terminal;
+Keywords=pet;tamagotchi;terminal;ascii;

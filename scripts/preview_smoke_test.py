@@ -3,10 +3,10 @@
 import fcntl, os, pty, select, struct, sys, tempfile, termios, time
 from pathlib import Path
 columns, rows = (map(int, sys.argv[2:4]) if len(sys.argv) >= 4 else (80, 24))
-binary = str(Path(sys.argv[1] if len(sys.argv) > 1 else 'bin/ttymagotchi').resolve())
-with tempfile.TemporaryDirectory(prefix='ttymagotchi-preview-check-') as td:
+binary = str(Path(sys.argv[1] if len(sys.argv) > 1 else 'bin/asciianimal').resolve())
+with tempfile.TemporaryDirectory(prefix='asciianimal-preview-check-') as td:
     root = Path(td)
-    for name in ('termagotchi', 'ttymagotchi'):
+    for name in ('termagotchi', 'ttymagotchi', 'asciianimal'):
         (root / name).mkdir()
         (root / name / 'config.yml').write_text('invalid: [yaml -- must never be read\n')
     before = {str(p.relative_to(root)): p.read_bytes() for p in root.rglob('*') if p.is_file()}

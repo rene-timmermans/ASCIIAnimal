@@ -61,7 +61,7 @@ func TestRenameImportsLegacySaveWithoutOverwritingIt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Tamagotchi.Name != "Kept" || cfg.Tamagotchi.Health != 72 || cfg.Tamagotchi.Diaper != 30 || cfg.App.SpeedPercent != 0 || cfg.App.SaveDirectory != filepath.Join(root, "ttymagotchi") {
+	if cfg.Tamagotchi.Name != "Kept" || cfg.Tamagotchi.Health != 72 || cfg.Tamagotchi.Diaper != 30 || cfg.App.SpeedPercent != 0 || cfg.App.SaveDirectory != filepath.Join(root, "asciianimal") {
 		t.Fatal("legacy save not preserved", cfg)
 	}
 	cfg.Tamagotchi.Name = "New save"
@@ -75,5 +75,37 @@ func TestRenameImportsLegacySaveWithoutOverwritingIt(t *testing.T) {
 	cfg, err = LoadConfig()
 	if err != nil || cfg.Tamagotchi.Name != "New save" {
 		t.Fatal("new save must take precedence")
+	}
+}
+
+// After the rename to ASCIIAnimal a ttymagotchi save is imported, and it wins
+// over an even older Termagotchi save; neither is changed.
+func TestRenameImportsTtymagotchiSaveFirst(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", root)
+	write := func(dir, name string) []byte {
+		if err := os.MkdirAll(filepath.Join(root, dir), 0755); err != nil {
+			t.Fatal(err)
+		}
+		data := []byte("tamagotchi:\n  name: " + name + "\n  species: cat\n  is_alive: true\n")
+		if err := os.WriteFile(filepath.Join(root, dir, "config.yml"), data, 0600); err != nil {
+			t.Fatal(err)
+		}
+		return data
+	}
+	write("termagotchi", "Oldest")
+	previous := write("ttymagotchi", "Previous")
+	cfg, err := LoadConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Tamagotchi.Name != "Previous" || cfg.App.SaveDirectory != filepath.Join(root, "asciianimal") {
+		t.Fatalf("imported %q into %q", cfg.Tamagotchi.Name, cfg.App.SaveDirectory)
+	}
+	if err := SaveConfig(cfg); err != nil {
+		t.Fatal(err)
+	}
+	if data, _ := os.ReadFile(filepath.Join(root, "ttymagotchi", "config.yml")); string(data) != string(previous) {
+		t.Fatal("the ttymagotchi save was modified")
 	}
 }

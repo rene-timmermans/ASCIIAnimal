@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/rene-timmermans/ttymagotchi/internal/config"
+	"github.com/rene-timmermans/asciianimal/internal/config"
 	"testing"
 	"time"
 )

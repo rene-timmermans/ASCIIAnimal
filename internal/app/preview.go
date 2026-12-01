@@ -20,7 +20,7 @@ func RunArtPreview() error {
 		AddItem(header, 1, 0, false).
 		AddItem(view, 0, 1, true).
 		AddItem(footer, 3, 0, false)
-	layout.SetBorder(true).SetTitle(" ttymagotchi • Voorbeeldmodus ")
+	layout.SetBorder(true).SetTitle(" ASCIIAnimal • Voorbeeldmodus ")
 	species, stage, mood, action, food := 0, len(growthStages)-1, 1, 0, 0
 	speciesNames := []string{"Kat", "Hond", "Konijn", "Cavia", "Pinguïn / Tux"}
 	moodNames := []string{"Vrolijk", "Tevreden", "Neutraal", "Bezorgd", "Verdrietig", "Huilend", "Gestorven"}

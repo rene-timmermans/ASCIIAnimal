@@ -14,12 +14,12 @@ version = (root / "VERSION").read_text().strip()
 out = root / "dist"
 out.mkdir(exist_ok=True)
 env = dict(os.environ, CGO_ENABLED="0", GOOS="linux", GOARCH="amd64")
-subprocess.run(["go", "build", "-trimpath", "-ldflags", f"-s -w -X main.version={version}", "-o", "bin/ttymagotchi", "./cmd/ttymagotchi"], env=env, check=True)
-archive = out / f"ttymagotchi-{version}-linux-amd64.tar.gz"
+subprocess.run(["go", "build", "-trimpath", "-ldflags", f"-s -w -X main.version={version}", "-o", "bin/asciianimal", "./cmd/asciianimal"], env=env, check=True)
+archive = out / f"asciianimal-{version}-linux-amd64.tar.gz"
 with tempfile.TemporaryDirectory() as td:
-    stage = Path(td) / f"ttymagotchi-{version}"
+    stage = Path(td) / f"asciianimal-{version}"
     (stage / "bin").mkdir(parents=True)
-    shutil.copy2(root / "bin/ttymagotchi", stage / "bin/ttymagotchi")
+    shutil.copy2(root / "bin/asciianimal", stage / "bin/asciianimal")
     for name in ["LICENSE", "README.md", "VERSION"]:
         shutil.copy2(root / name, stage / name)
     shutil.copytree(root / "packaging", stage / "packaging")
