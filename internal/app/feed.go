@@ -2,6 +2,7 @@ package app
 
 import (
 	"fmt"
+	"math"
 	"time"
 
 	"github.com/rivo/tview"
@@ -77,6 +78,9 @@ func (a *App) feedTamagotchi(foodIndex int) {
 		a.currentTamagotchi.Health = max(0, a.currentTamagotchi.Health-damage)
 	}
 	a.currentTamagotchi.Hunger = max(0, a.currentTamagotchi.Hunger-food.Nutrition)
+	if a.currentTamagotchi.Hunger == 0 {
+		a.currentTamagotchi.SatedTicks = a.satedTicksFromNowLocked()
+	}
 	a.currentTamagotchi.Happiness = min(moodCap(*a.currentTamagotchi), a.currentTamagotchi.Happiness+food.Happiness)
 	a.currentTamagotchi.Energy = min(100, a.currentTamagotchi.Energy+food.Energy)
 	a.currentTamagotchi.Weight += food.WeightGain
@@ -111,4 +115,23 @@ func overfeedingDamage(food Food, hunger int) int {
 		return 0
 	}
 	return max(5, excess/2)
+}
+
+// fullAfterMeal is how long a pet fed to Hunger 0 stays full, in normal-speed
+// time (50%); the game clock scales it with the pace like everything else.
+const fullAfterMeal = 10 * time.Minute
+
+// boredomTicks is how many ticks pass per point of Happiness lost to boredom.
+const boredomTicks = 5
+
+// satedTicksFromNowLocked converts fullAfterMeal into the number of coming
+// hunger ticks to skip, counted from now within the current tick, so the
+// counter stays at 0 for at least fullAfterMeal whenever the meal happens.
+func (a *App) satedTicksFromNowLocked() float64 {
+	window := float64(fullAfterMeal) / float64(hungerDuration(50)/100)
+	elapsed := 0.0
+	if a.updateInterval > 0 {
+		elapsed = float64(a.timeAccumulator) / float64(a.updateInterval)
+	}
+	return math.Max(0, window-(1-elapsed))
 }

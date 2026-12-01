@@ -36,6 +36,8 @@ type TamagotchiConfig struct {
 	LastChange       time.Time `yaml:"last_change"`
 	Grooming         int       `yaml:"grooming"`
 	CareTicks        int       `yaml:"care_ticks"`
+	SatedTicks       float64   `yaml:"sated_ticks,omitempty"`
+	BoredTicks       int       `yaml:"bored_ticks,omitempty"`
 	LastWash         time.Time `yaml:"last_wash"`
 	LastBrush        time.Time `yaml:"last_brush"`
 	Name             string    `yaml:"name"`
@@ -114,6 +116,8 @@ func LoadConfig() (*Config, error) {
 		cfg.App.Language = "en"
 	}
 	cfg.Tamagotchi.GroomTicks = max(0, min(20, cfg.Tamagotchi.GroomTicks))
+	cfg.Tamagotchi.SatedTicks = max(0, min(4, cfg.Tamagotchi.SatedTicks))
+	cfg.Tamagotchi.BoredTicks = max(0, min(4, cfg.Tamagotchi.BoredTicks))
 	cfg.Tamagotchi.HealthyTicks = max(0, min(4, cfg.Tamagotchi.HealthyTicks))
 	cfg.App.SpeedPercent = max(0, min(100, cfg.App.SpeedPercent))
 	cfg.Tamagotchi.Cleanliness = max(0, min(100, cfg.Tamagotchi.Cleanliness))

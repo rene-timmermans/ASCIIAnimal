@@ -28,12 +28,16 @@ func TestRecoveryNeedsAndBoundaries(t *testing.T) {
 			t.Fatal("unmet need allowed recovery")
 		}
 	}
-	// A sick pet cannot be happier than its health allows; at that ceiling it
-	// is happy enough to recover, or it never could.
+	// A sick pet cannot be happier than its health allows; near that ceiling
+	// it is happy enough to recover, or it never could.
 	sick := base
 	sick.Health, sick.Happiness = 30, healthMoodCap(Tamagotchi{Health: 30})
 	if !needsMet(sick) {
 		t.Fatal("a sick pet at its happiest possible mood cannot recover")
+	}
+	sick.Happiness -= sickMoodMargin
+	if !needsMet(sick) {
+		t.Fatal("a sick pet a little bored below its ceiling cannot recover")
 	}
 	sick.Happiness--
 	if needsMet(sick) {

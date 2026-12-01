@@ -18,6 +18,8 @@ type Tamagotchi struct {
 	LastChange       time.Time
 	Grooming         int
 	CareTicks        int
+	SatedTicks       float64 // ticks a freshly fed pet stays full (Hunger 0)
+	BoredTicks       int     // ticks towards the next point of boredom
 	LastWash         time.Time
 	LastBrush        time.Time
 	Name             string

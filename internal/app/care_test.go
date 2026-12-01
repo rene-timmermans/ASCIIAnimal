@@ -56,6 +56,7 @@ func TestOverfeedingStarvationAndDeath(t *testing.T) {
 		t.Fatal("excess nutrition did not cause damage")
 	}
 	pet.Hunger = 89
+	pet.SatedTicks = 0 // the meal above left it full
 	pet.Health = 4
 	a.advanceTime(a.updateInterval)
 	if pet.Health != 4-starvationDamage(90) || !pet.IsAlive {
@@ -390,5 +391,43 @@ func TestNeglectedHygieneCapsHappiness(t *testing.T) {
 	a.advanceTime(a.updateInterval)
 	if pet.Happiness > before {
 		t.Fatal("washing gave happiness back for free")
+	}
+}
+
+// Fed to Hunger 0, a pet stays full for at least ten minutes at normal speed,
+// wherever in the current tick the meal happens, and starts getting hungry
+// again soon after.
+func TestFullForTenMinutesAfterMeal(t *testing.T) {
+	for _, into := range []float64{0, 0.5, 0.95} {
+		a := testApp(t)
+		a.applySpeed(50)
+		p := a.currentTamagotchi
+		p.Stage, p.Hunger = "adult", 20
+		a.timeAccumulator = time.Duration(into * float64(a.updateInterval))
+		a.feedTamagotchi(0) // an apple: exactly enough
+		if p.Hunger != 0 {
+			t.Fatalf("meal left hunger at %d", p.Hunger)
+		}
+		a.advanceTime(fullAfterMeal - time.Second)
+		if p.Hunger != 0 {
+			t.Fatalf("fed %.0f%% into a tick: hungry again before ten minutes", into*100)
+		}
+		a.advanceTime(a.updateInterval + time.Second)
+		if p.Hunger != 1 {
+			t.Fatalf("fed %.0f%% into a tick: still full a tick after ten minutes (hunger %d)", into*100, p.Hunger)
+		}
+	}
+}
+
+// Without games a content pet slowly gets bored: one point of Happiness every
+// boredomTicks ticks, and no faster.
+func TestBoredomSlowlyLowersHappiness(t *testing.T) {
+	a := testApp(t)
+	p := a.currentTamagotchi
+	p.Stage, p.Hunger, p.Energy, p.Cleanliness, p.Grooming, p.Health, p.Happiness = "adult", 0, 100, 100, 100, 100, 90
+	p.SatedTicks, p.BoredTicks = 0, 0
+	a.advanceTime(time.Duration(boredomTicks*4) * a.updateInterval)
+	if p.Happiness != 90-4 {
+		t.Fatalf("boredom over %d ticks: happiness %d, want %d", boredomTicks*4, p.Happiness, 86)
 	}
 }
