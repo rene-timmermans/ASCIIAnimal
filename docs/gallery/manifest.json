@@ -1,13 +1,13 @@
 {
-  "renderer_source_sha256": "d1106f41f0c474ad0e5e240324a6834587f9a609656ae273f0972a5a0b07b042",
-  "cards": 4665,
+  "renderer_source_sha256": "219e34afa8abd9314cdecab76e4e2eedd5c837992d6d7aa51bd047c48b7567ef",
+  "cards": 4571,
   "frames_covered": 9950,
   "sections": {
     "Growth": 50,
     "Compact": 50,
     "Expressions": 350,
     "Idle": 1783,
-    "Care": 2040,
+    "Care": 1946,
     "Food": 350,
     "Legacy": 20,
     "Games": 18,
@@ -17,44 +17,44 @@
     {
       "file": "all-art.png",
       "width": 30000,
-      "height": 27714,
-      "bytes": 3983356
+      "height": 27254,
+      "bytes": 3915952
     },
     {
       "file": "cat.png",
       "width": 9000,
-      "height": 25718,
-      "bytes": 1143148
+      "height": 25186,
+      "bytes": 1125839
     },
     {
       "file": "dog.png",
       "width": 9000,
-      "height": 24200,
-      "bytes": 1073276
+      "height": 23668,
+      "bytes": 1055172
     },
     {
       "file": "rabbit.png",
       "width": 9000,
-      "height": 25718,
-      "bytes": 1196258
+      "height": 25186,
+      "bytes": 1171322
     },
     {
       "file": "guinea_pig.png",
       "width": 9000,
-      "height": 24654,
-      "bytes": 1086460
+      "height": 24122,
+      "bytes": 1067488
     },
     {
       "file": "penguin.png",
       "width": 9000,
-      "height": 28780,
-      "bytes": 1345554
+      "height": 28248,
+      "bytes": 1328964
     },
     {
       "file": "overview.png",
       "width": 4800,
       "height": 5512,
-      "bytes": 214127
+      "bytes": 214131
     },
     {
       "file": "adult-portraits.png",

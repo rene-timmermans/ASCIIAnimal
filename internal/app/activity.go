@@ -390,5 +390,5 @@ func (a *App) renderActivity(now time.Time) {
 	if g.kind != "food" && !isCare(g.kind) {
 		body = strings.ReplaceAll(body, "\n\n", "\n")
 	}
-	g.view.SetText("[::b]" + title + "[::-]\n" + sprite + "\n" + body + "\n[gray]" + hint + "[-]")
+	g.view.SetText("[::b]" + title + "[::-]\n" + tview.Escape(sprite) + "\n" + body + "\n[gray]" + hint + "[-]")
 }

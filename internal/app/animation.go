@@ -174,7 +174,7 @@ func renderActionSprite(t Tamagotchi, kind string, index int, elapsed time.Durat
 			// of its age frame.
 			mouthRow = len(pose) - len(strings.Split(eggArt, "\n")) + 6
 		}
-		addFood(s, actionPose(t, "food", 0), x, y, frame, mouthRow, strings.Fields(availableFoods[index].Name)[0])
+		addFood(s, actionPose(t, "food", 0), x, y, frame, mouthRow, eatingMouth(t, mouthRow), strings.Fields(availableFoods[index].Name)[0])
 	case "sleep":
 		// Keep the Zzz beside the top of the head, wherever the drawing sits in
 		// its age frame; breathing comes from the body.
@@ -242,11 +242,13 @@ func (s *spriteScene) blank(x, y int) bool {
 	return y >= 0 && y < sceneHeight && x >= 0 && x < sceneWidth && s[y][x] == " "
 }
 
-// addFood drops the food in front of the face, a cell beyond the head, to
-// the height of the mouth (rest is the pose before the pet leans in). It
-// stays there while the pet leans in and bites; once it is eaten only
-// crumbs are left, and they fall.
-func addFood(s *spriteScene, rest []string, x, y, frame, mouthRow int, icon string) {
+// addFood drops the food beside the face, clear of the head, where it
+// waits while the pet leans in. Then the pet takes it: the food sits in its
+// mouth on every other frame, the chewing jaw shows in between, and when it
+// is gone crumbs fall below the mouth. mouthCol is the mouth's column in the
+// leaning pose, or -1 when it cannot be found; the food then stays beside
+// the face.
+func addFood(s *spriteScene, rest []string, x, y, frame, mouthRow, mouthCol int, icon string) {
 	if mouthRow < 0 || mouthRow >= len(rest) {
 		return
 	}
@@ -261,13 +263,17 @@ func addFood(s *spriteScene, rest []string, x, y, frame, mouthRow int, icon stri
 	}
 	col := min(x+right+2, sceneWidth-uniseg.StringWidth(icon))
 	row := y + mouthRow
+	if frame >= eatBiteFrame && mouthCol >= 0 {
+		col = x + mouthCol
+	}
 	switch {
 	case frame < eatLeanFrame:
 		s.put(col, row-eatLeanFrame+frame, icon)
-	case frame < eatGoneFrame:
+	case frame < eatBiteFrame:
 		s.put(col, row, icon)
-		if frame > eatBiteFrame && s.blank(col, row+1) {
-			s.put(col, row+1, ",")
+	case frame < eatGoneFrame:
+		if frame%2 == 0 || mouthCol < 0 {
+			s.put(col, row, icon)
 		}
 	default:
 		for i, dx := range []int{0, 2} {
@@ -277,6 +283,52 @@ func addFood(s *spriteScene, rest []string, x, y, frame, mouthRow int, icon stri
 			}
 		}
 	}
+}
+
+// eatingMouth finds the mouth in the leaning, chewing pose: the one cell of
+// the mouth row that differs between the open jaw and the chewing one. It
+// returns -1 when there is no such single cell.
+func eatingMouth(t Tamagotchi, mouthRow int) int {
+	open, chew := actionPose(t, "food", eatBiteFrame), actionPose(t, "food", eatBiteFrame+1)
+	if mouthRow < 0 || mouthRow >= len(open) || mouthRow >= len(chew) {
+		return -1
+	}
+	a, b := lineCells(open[mouthRow]), lineCells(chew[mouthRow])
+	found := -1
+	for col := 0; col < max(len(a), len(b)); col++ {
+		var ca, cb string
+		if col < len(a) {
+			ca = a[col]
+		}
+		if col < len(b) {
+			cb = b[col]
+		}
+		if ca != cb {
+			if found >= 0 {
+				return -1
+			}
+			found = col
+		}
+	}
+	return found
+}
+
+// lineCells splits a line into terminal cells; a wide glyph takes its cell
+// and an empty continuation cell.
+func lineCells(line string) []string {
+	var cells []string
+	g := uniseg.NewGraphemes(line)
+	for g.Next() {
+		width := uniseg.StringWidth(g.Str())
+		if width < 1 {
+			continue
+		}
+		cells = append(cells, g.Str())
+		for i := 1; i < width; i++ {
+			cells = append(cells, "")
+		}
+	}
+	return cells
 }
 
 // addBathTub seats the pet in a tub of suds: the water hides the lower body,
