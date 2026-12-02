@@ -616,8 +616,9 @@ func TestIdleMoves(t *testing.T) {
 	}
 }
 
-// Eating: the food drops in front of the face, the pet leans in and its jaw
-// chews, and when the food is gone crumbs fall.
+// Eating: the food drops in front of the face and the pet leans in; then the
+// food is in its mouth between bites of the chewing jaw, and when it is gone
+// crumbs fall.
 func TestEatingLeansInAndChews(t *testing.T) {
 	for _, species := range petSpecies {
 		p := *newDefaultTamagotchi("Eat")
@@ -627,9 +628,23 @@ func TestEatingLeansInAndChews(t *testing.T) {
 			return renderActionSprite(p, "food", 0, time.Duration(frame)*250*time.Millisecond)
 		}
 		for frame := 0; frame < eatGoneFrame; frame++ {
-			if !strings.Contains(at(frame), icon) {
+			if (frame < eatBiteFrame || frame%2 == 0) && !strings.Contains(at(frame), icon) {
 				t.Fatalf("%s frame %d: no food in the scene", species, frame)
 			}
+		}
+		column := func(frame int) int {
+			for _, row := range strings.Split(at(frame), "\n") {
+				if i := strings.Index(row, icon); i >= 0 {
+					return uniseg.StringWidth(row[:i])
+				}
+			}
+			return -1
+		}
+		if mouth := eatingMouth(p, animalModel(p).mouthRow); mouth < 0 || column(eatBiteFrame) >= column(eatBiteFrame-1) {
+			t.Fatalf("%s: the food does not go into the mouth (mouth column %d)", species, mouth)
+		}
+		if strings.Contains(at(eatBiteFrame+1), icon) {
+			t.Fatalf("%s: the food hides the chewing jaw", species)
 		}
 		if strings.Contains(at(eatGoneFrame), icon) || !strings.Contains(at(eatGoneFrame), ".") {
 			t.Fatalf("%s: the food is not eaten down to crumbs", species)

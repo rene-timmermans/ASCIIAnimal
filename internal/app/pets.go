@@ -350,10 +350,10 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 	return padPoseInFrame(rows, petArtSize(t))
 }
 
-// The food scene: the food drops in front of the face, the pet leans to it
-// and bites, then chews while crumbs fall. One frame is 250 ms and the meal
-// takes 3 s.
-const eatLeanFrame, eatBiteFrame, eatGoneFrame = 2, 6, 9
+// The food scene: the food drops in front of the face and the pet leans to
+// it; then the food is in its mouth, showing between bites while the jaw
+// chews, and at last crumbs fall. One frame is 250 ms and the meal takes 3 s.
+const eatLeanFrame, eatBiteFrame, eatGoneFrame = 2, 6, 10
 
 // popcorning reports whether a guinea pig does its happy jumps in this idle
 // phase: only when it is happy and has the energy for it.

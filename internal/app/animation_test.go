@@ -109,3 +109,17 @@ func TestDeadPetDoesNotAnimate(t *testing.T) {
 		}
 	}
 }
+
+// The game screen reads colour tags, so the brush ("[IIII]=") must reach it
+// escaped or it vanishes and the rest of its row shifts.
+func TestBrushSurvivesColourTags(t *testing.T) {
+	a := testApp(t)
+	a.currentTamagotchi.Species, a.currentTamagotchi.Stage = "rabbit", "toddler"
+	a.startCare("brush", 0)
+	for frame := 0; frame < 6; frame++ {
+		a.renderActivity(a.activity.started.Add(time.Duration(frame) * 250 * time.Millisecond))
+		if text := a.activity.view.GetText(true); !strings.Contains(text, "[IIII]=") {
+			t.Fatalf("frame %d: the brush is missing from the screen:\n%s", frame, text)
+		}
+	}
+}
