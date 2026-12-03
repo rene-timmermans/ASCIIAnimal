@@ -129,7 +129,12 @@ func TestLanguageAppliesImmediatelyAndPersists(t *testing.T) {
 			t.Fatal("language not persisted")
 		}
 	}
-	// Unknown saved codes use English; legacy files default to English too.
+	// Unknown codes in an imported legacy save default to English too.
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	cfg, err = config.LoadConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(filepath.Join(cfg.App.SaveDirectory, "config.yml"), []byte("app:\n  language: invalid\n"), 0600); err != nil {
 		t.Fatal(err)
 	}

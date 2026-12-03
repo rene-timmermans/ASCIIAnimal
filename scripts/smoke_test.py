@@ -99,11 +99,13 @@ tamagotchi:
         send(b"\x0f")  # Ctrl+O: Options
         saw_key("Speed: %d%%   ← slower / faster →   (+ / -)")
         send(b"\x1b[B" * (["en", "fr", "es", "de", "nl"].index(language) + 1) + b"\r")
-        assert f"language: {language}" in save.read_text(), "Language choice not saved"
+        assert "format: asciianimal-encrypted-save" in save.read_text(), "Protected save not written"
+        before_speed = save.read_bytes()
         send(b"+")
-        assert "speed_percent: 51" in save.read_text(), "Speed was not saved immediately"
+        assert save.read_bytes() != before_speed, "Speed was not saved immediately"
+        before_speed = save.read_bytes()
         send(b"-")
-        assert "speed_percent: 50" in save.read_text(), "Speed decrease was not saved"
+        assert save.read_bytes() != before_speed, "Speed decrease was not saved"
         send(b"\x10")  # Ctrl+P: Play
         send(b"\x1b[B" * 3 + b"\r")  # Run Around
         saw_key("Dodge six obstacles. Move left/right with arrows or A/D.")
@@ -147,6 +149,9 @@ tamagotchi:
         send(b"\x1b")
         pump(0.6)
         send(b"\x03")
+        saw_key("Pause")
+        saw_key("Keep living")
+        send(b"\r")  # The safe default pauses the pet.
         for _ in range(50):
             child, status = os.waitpid(pid, os.WNOHANG)
             if child:
@@ -157,8 +162,34 @@ tamagotchi:
         assert os.waitstatus_to_exitcode(status) == 0, f"Exit status: {status}"
         assert b"DATA RACE" not in output, "Go race detector reported a race"
         saved = save.read_text()
-        for expected in ("speed_percent: 50", "cleanliness: 100", f"{care_field}: 100", "hunger: 0", "health: 60", "energy: 80", f"language: {language}"):
-            assert expected in saved, f"Missing saved state: {expected}\n{saved}"
+        assert "format: asciianimal-encrypted-save" in saved
+        assert "health:" not in saved and "name:" not in saved, "Pet is stored as editable plaintext"
+        assert (save_dir / ".save-key").is_file(), "Missing save key"
+        # Reopen through the actual loader: the authenticated state must survive.
+        os.close(master)
+        pid, master = pty.fork()
+        if pid == 0:
+            os.environ.update(TERM="xterm-256color", XDG_CONFIG_HOME=config_dir)
+            os.execv(binary, [binary])
+        exited = False
+        fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+        output.clear()
+        pump(0.8)
+        for expected in ("Smoke", "[60%]", "[80%]", "[0%]"):
+            saw(expected)
+        send(b"\x03")
+        saw_key("Pause")
+        send(b"\x1b")  # Cancel must keep the game open.
+        saw_key("Status: %s")
+        send(b"\x03")
+        send(b"\x1b[C\r")  # Explicitly keep living this time.
+        for _ in range(50):
+            child, status = os.waitpid(pid, os.WNOHANG)
+            if child:
+                exited = True
+                break
+            pump(0.1)
+        assert exited and os.waitstatus_to_exitcode(status) == 0, "Second exit failed"
         print(f"PTY smoke test passed ({pet_stage}, {language}): wash, {care_field}, sleep, speed, feeding, refusal, stop/continue, overfeeding, quit and save.")
     finally:
         if not exited:

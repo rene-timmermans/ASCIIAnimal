@@ -9,7 +9,7 @@ ASCIIAnimal is een fork van [Termagotchi](https://github.com/ezeoleaf/termagotch
 [Eze Olea Figueroa](https://github.com/ezeoleaf), gebaseerd op v0.2.0. De oorspronkelijke geschiedenis,
 naamsvermelding en MIT-licentie zijn behouden. Tot en met versie 0.4.3 heette het project TTYmagotchi.
 
-De huidige versie is **0.6.2**.
+De huidige versie is **0.7.0**.
 
 ## Wat het kan
 
@@ -38,7 +38,7 @@ De huidige versie is **0.6.2**.
 **Bediening**
 
 - Volledig met het toetsenbord: menu's met pijltjes en Enter, statusbalken per procent, een
-  gebeurtenissenlog en voortgang die doorloopt terwijl je weg bent.
+  gebeurtenissenlog en de keuze om je diertje te laten doorleven of te pauzeren.
 
 ## Installeren
 
@@ -93,7 +93,7 @@ de gedetailleerde tekeningen; in een klein venster tekent ASCIIAnimal compacte v
 | Ctrl+E | Gebeurtenissen |
 | Ctrl+H | Hulp en verzorgingstips |
 | Ctrl+R | Opnieuw beginnen met een nieuw ei (met bevestiging) |
-| Ctrl+C | Opslaan en afsluiten |
+| Ctrl+C | Afsluiten: pauzeren of verder leven kiezen |
 
 Op het statusscherm kies je een balk en druk je op Enter: Honger opent Voeren, Geluk opent Spelen,
 Energie opent Slapen en Hygiëne de verzorging. Elk spelletje toont zijn eigen toetsen; Esc breekt een
@@ -118,10 +118,22 @@ en dan kies je zelf tussen **Stoppen met voeren** en **Toch voeren**.
 De levensfasen volgen gesimuleerde speldagen: ei (dag 0), kuiken (1), baby (2), peuter (3), jong (4),
 kind (5), voortiener (7), tiener (9), adolescent (12) en volwassen (14). Het tempo in Opties bepaalt hoe
 snel dat gaat: op 50% (standaard) duurt een speldag 24 uur en gaat Honger in acht uur van vol naar
-uitgehongerd. Tijd waarin je weg bent telt mee, met het opgeslagen tempo.
+uitgehongerd. Bij afsluiten met Ctrl+C kies je of je diertje **verder leeft** of **pauzeert**.
+Bij verder leven telt de tijd dat het spel gesloten is mee, met het opgeslagen tempo.
+Er hoeft geen achtergrondproces te blijven draaien: die tijd wordt bij terugkomst verwerkt.
+Bij pauzeren blijven leeftijd en behoeften gelijk tot de volgende sessie. Esc of Annuleren
+in de afsluitvraag brengt je terug naar het spel.
 
-Je huisdier en instellingen staan in `~/.config/asciianimal/config.yml`. Een bestaande save van TTYmagotchi
-(of van het oorspronkelijke Termagotchi) wordt bij de eerste start overgenomen; het origineel blijft ongewijzigd.
+Je huisdier en instellingen staan versleuteld en met integriteitscontrole in
+`~/.config/asciianimal/config.yml`. Handmatig gewijzigde saves worden geweigerd;
+het spel begint dan niet stilzwijgend opnieuw. Maak voor herstel altijd een back-up van
+**config.yml én .save-key samen**. Verwijder of wijzig de sleutel niet. Oudere versies kunnen deze beveiligde save niet lezen.
+
+Een bestaande leesbare save wordt bij de eerste keer opslaan eenmalig overgenomen,
+met een kopie in `config.yml.legacy-backup`. Ook een save van TTYmagotchi of het
+originele Termagotchi wordt overgenomen; het origineel blijft ongewijzigd.
+De beveiliging blokkeert eenvoudig waarden aanpassen in YAML. Iemand die het programma
+of de sleutel op zijn eigen computer bewust aanpast, kan een lokaal spel nog omzeilen.
 
 ## Taal
 
@@ -129,6 +141,9 @@ ASCIIAnimal is er in het Engels, Nederlands, Frans, Spaans en Duits. Kies een an
 (Ctrl+O); de keuze geldt meteen en wordt met je huisdier bewaard.
 
 ## Wat er nieuw is
+
+**[0.7.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.7.0)** Beveiligde opslag, afscherming van testdiertjes en bij
+afsluiten kiezen of je diertje pauzeert of verder leeft.
 
 **[0.6.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.6.2)** De borstel is weer
 te zien en het voer gaat nu echt de mond in.

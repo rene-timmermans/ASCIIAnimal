@@ -2,7 +2,6 @@ package app
 
 import (
 	"fmt"
-	"log"
 	"math"
 	"sync"
 	"time"
@@ -41,6 +40,9 @@ type App struct {
 	// fullSpeedRange lets Options set any pace from 0 to 100% for the rest
 	// of this session (developer use); it is never saved.
 	fullSpeedRange bool
+	exiting        bool
+	exitConfirmed  bool
+	cancelExit     func()
 }
 
 // NewApp returns an instance of the application, initialized with the provided config
@@ -68,9 +70,20 @@ func NewApp(cfg *config.Config) *App {
 		AddItem(info, 3, 1, false)
 
 	app.TApp.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
-		if event.Key() == tcell.KeyEscape || event.Key() == tcell.KeyCtrlS {
-			app.returnToStatus()
+		if event.Key() == tcell.KeyCtrlC {
+			app.showExitModal()
 			return nil
+		}
+		if event.Key() == tcell.KeyEscape || event.Key() == tcell.KeyCtrlS {
+			if app.cancelExit != nil {
+				app.cancelExit()
+			} else {
+				app.returnToStatus()
+			}
+			return nil
+		}
+		if app.modal != nil {
+			return event
 		}
 		if app.activity != nil {
 			return app.activityInput(event)
@@ -153,38 +166,36 @@ func (a *App) initializeStateFromConfig() {
 	a.applyOfflineProgress()
 }
 
-func (a *App) Run() {
+func (a *App) Run() error {
 	a.uiMu.Lock()
 	a.tuiRunning = true
 	a.uiMu.Unlock()
-
+	defer func() {
+		a.uiMu.Lock()
+		a.tuiRunning = false
+		a.uiMu.Unlock()
+		close(a.done)
+	}()
 	a.TApp.SetAfterDrawFunc(func(screen tcell.Screen) {
 		a.markUIReady()
 		a.TApp.SetAfterDrawFunc(nil)
 	})
-
-	app := a.TApp.SetRoot(a.TLayout, true).EnableMouse(true)
-
-	defer func() {
-		close(a.done)
-		a.uiMu.Lock()
-		a.tuiRunning = false
-		a.uiMu.Unlock()
-
-		now := time.Now()
-		a.Config.App.LastLogin = now
-		a.Config.App.CurrentLogin = now
-
-		a.updateConfigFromState()
-
-		if err := config.SaveConfig(a.Config); err != nil {
-			log.Printf("failed to save config: %v", err)
-		}
-	}()
-
-	if err := app.Run(); err != nil {
-		panic(err)
+	// Persist the initialized/migrated pet before accepting input. If storage is
+	// invalid, keep the old bytes and do not enter a game that cannot be saved.
+	a.updateConfigFromState()
+	now := time.Now()
+	a.Config.App.LastLogin, a.Config.App.CurrentLogin = now, now
+	if err := config.SaveConfig(a.Config); err != nil {
+		return fmt.Errorf("could not save your pet: %w", err)
 	}
+	runErr := a.TApp.SetRoot(a.TLayout, true).EnableMouse(true).Run()
+	if !a.exitConfirmed {
+		// Terminal loss has no interactive choice: preserve the pet paused.
+		if err := a.persistExit(true); err != nil {
+			return fmt.Errorf("could not save your pet: %w", err)
+		}
+	}
+	return runErr
 }
 
 func (a *App) showRestartModal() {
@@ -254,7 +265,7 @@ func (a *App) advanceTime(elapsed time.Duration) bool {
 	var ticks int
 
 	a.stateMu.Lock()
-	if a.currentTamagotchi != nil {
+	if a.currentTamagotchi != nil && !a.exiting {
 		a.timeAccumulator += elapsed
 		ticks = int(a.timeAccumulator / a.updateInterval)
 		if ticks > 0 {
@@ -374,6 +385,12 @@ func (a *App) updateStageLocked(previousStage string) {
 }
 
 func (a *App) applyOfflineProgress() {
+	if a.Config.App.Paused {
+		a.Config.App.Paused = false
+		a.Config.App.LastLogin = a.Config.App.CurrentLogin
+		a.updateConfigFromState()
+		return
+	}
 	if a.Config.App.LastLogin.IsZero() {
 		return
 	}
@@ -414,7 +431,9 @@ func (a *App) refreshUI() {
 	a.uiMu.Unlock()
 
 	a.TApp.QueueUpdateDraw(func() {
-		a.tickActivity(time.Now())
+		if a.modal == nil {
+			a.tickActivity(time.Now())
+		}
 		if a.activity == nil && a.modal == nil && a.spriteView != nil {
 			name, _ := a.TLayout.GetItem(0).(*tview.Pages).GetFrontPage()
 			if name == statusSection {

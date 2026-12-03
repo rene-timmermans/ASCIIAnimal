@@ -53,5 +53,7 @@ func main() {
 	}
 
 	a := app.NewApp(cfg)
-	a.Run()
+	if err := a.Run(); err != nil {
+		log.Fatal(err)
+	}
 }
