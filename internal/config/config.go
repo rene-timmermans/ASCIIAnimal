@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"time"
@@ -11,9 +12,15 @@ import (
 type Config struct {
 	App        AppConfig        `yaml:"app"`
 	Tamagotchi TamagotchiConfig `yaml:"tamagotchi"`
+
+	storageDir     string
+	fingerprint    []byte
+	keyFingerprint []byte
+	legacy         []byte
 }
 
 type AppConfig struct {
+	Paused        bool          `yaml:"paused,omitempty"`
 	Language      string        `yaml:"language"`
 	SpeedPercent  int           `yaml:"speed_percent"`
 	TickRemainder time.Duration `yaml:"tick_remainder_ns"`
@@ -63,7 +70,7 @@ func LoadConfig() (*Config, error) {
 	}
 
 	appConfigDir := filepath.Join(configDir, "asciianimal")
-	if err := os.MkdirAll(appConfigDir, 0755); err != nil {
+	if err := os.MkdirAll(appConfigDir, 0700); err != nil {
 		return nil, err
 	}
 
@@ -94,24 +101,36 @@ func LoadConfig() (*Config, error) {
 		},
 	}
 
-	// Without an ASCIIAnimal save, import the save of the previous name
-	// (ttymagotchi) or of the original Termagotchi, newest first. The old
-	// save is only read, never modified or removed.
-	loadPath := configPath
-	for _, legacy := range []string{"ttymagotchi", "termagotchi"} {
-		if _, err := os.Stat(loadPath); !os.IsNotExist(err) {
+	// The active save takes precedence. An invalid/missing protected save must
+	// never fall back to an old pet or silently start a new one.
+	cfg.storageDir = appConfigDir
+	data, err := readSaveFile(configPath)
+	if err == nil {
+		cfg.fingerprint = saveFingerprint(data)
+		if err := decodeSave(data, appConfigDir, cfg); err != nil {
+			return nil, err
+		}
+	} else if !os.IsNotExist(err) {
+		return nil, err
+	} else {
+		if _, keyErr := os.Lstat(filepath.Join(appConfigDir, keyFile)); keyErr == nil {
+			return nil, fmt.Errorf("%w: protected save is missing; restore config.yml and its .save-key together", ErrSaveIntegrity)
+		} else if !os.IsNotExist(keyErr) {
+			return nil, keyErr
+		}
+		for _, name := range []string{"ttymagotchi", "termagotchi"} {
+			original, readErr := readSaveFile(filepath.Join(configDir, name, "config.yml"))
+			if os.IsNotExist(readErr) {
+				continue
+			}
+			if readErr != nil {
+				return nil, readErr
+			}
+			if err := yaml.Unmarshal(original, cfg); err != nil {
+				return nil, err
+			}
+			cfg.legacy = original
 			break
-		}
-		loadPath = filepath.Join(configDir, legacy, "config.yml")
-	}
-	if _, err := os.Stat(loadPath); err == nil {
-		data, err := os.ReadFile(loadPath)
-		if err != nil {
-			return nil, err
-		}
-
-		if err := yaml.Unmarshal(data, cfg); err != nil {
-			return nil, err
 		}
 	}
 
@@ -141,23 +160,6 @@ func LoadConfig() (*Config, error) {
 	return cfg, nil
 }
 
-func SaveConfig(cfg *Config) error {
-	configDir, err := os.UserConfigDir()
-	if err != nil {
-		return err
-	}
-
-	appConfigDir := filepath.Join(configDir, "asciianimal")
-	configPath := filepath.Join(appConfigDir, "config.yml")
-	if err := os.MkdirAll(appConfigDir, 0755); err != nil {
-		return err
-	}
-	cfg.App.SaveDirectory = appConfigDir
-
-	data, err := yaml.Marshal(cfg)
-	if err != nil {
-		return err
-	}
-
-	return os.WriteFile(configPath, data, 0644)
-}
+// SaveConfig atomically writes an authenticated, encrypted snapshot. Configs must
+// first be loaded so test helpers or stale app instances cannot overwrite a pet.
+func SaveConfig(cfg *Config) error { return saveConfig(cfg) }

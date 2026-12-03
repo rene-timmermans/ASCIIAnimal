@@ -158,7 +158,7 @@
   "Speed: %d%%   ← slower / faster →   (+ / -)": "Vitesse : %d%%   ← plus lent / plus rapide →   (+ / -)",
   "Hunger 0 → 100: %s": "Faim 0 → 100 : %s",
   "Changes also affect energy, hygiene and neglect damage.": "La vitesse modifie aussi l'énergie, l'hygiène et les dégâts.",
-  "Offline time counts. Animations keep their normal speed.": "Le temps hors ligne compte. La vitesse des animations reste fixe.",
+  "Offline time counts. Animations keep their normal speed.": "Le temps hors ligne suit votre choix de sortie. Vitesse des animations inchangée.",
   "%d%% — %s from full to starving": "%d%% — %s de rassasié à affamé",
   " (normal: about 3 full meals/day)": " (normal : environ 3 repas complets/jour)",
   "Left/right or +/-: 1% | Page Up/Down: 10%": "Gauche/droite ou +/- : 1% | Page haut/bas : 10%",
@@ -221,7 +221,7 @@
   "SPEED & LANGUAGE": "VITESSE ET LANGUE",
   "Ctrl+O: choose language and speed. Settings save immediately.": "Ctrl+O : langue et vitesse. Sauvegarde immédiate.",
   "Speed: 40% to 60%; at 50% hunger goes from 0 to 100 in 8 hours.": "Vitesse : de 40% à 60% ; à 50%, la faim passe de 0 à 100 en 8 heures.",
-  "This is the time for hunger 0 → 100; offline time counts.": "Durée pour faim 0 → 100 ; le temps hors ligne compte.",
+  "This is the time for hunger 0 → 100; offline time counts.": "Le temps hors ligne compte uniquement si vous choisissez Continuer.",
   "KEYBOARD CONTROLS": "RACCOURCIS CLAVIER",
   "Esc / Ctrl+S: Status - Return to your tamagotchi": "Échap / Ctrl+S : État - Revenir à votre tamagotchi",
   "Ctrl+F: Feed - Give food to tamagotchi": "Ctrl+F : Nourrir - Donner à manger",
@@ -277,5 +277,12 @@
   "dirty diaper": "couche sale",
   "needs brushing": "doit être brossé",
   "tired": "fatigué",
-  " ASCIIAnimal • Activity ": " ASCIIAnimal • Activité "
+  " ASCIIAnimal • Activity ": " ASCIIAnimal • Activité ",
+  "When you close the game, should your pet keep living or pause?\n\nKeep living: age and needs continue while the game is closed.\nPause: no time passes until you return.": "Après la fermeture, votre animal doit-il continuer à vivre ou être mis en pause ?\n\nContinuer : son âge et ses besoins évoluent pendant votre absence.\nPause : le temps s’arrête jusqu’à votre retour.",
+  "Pause": "Pause",
+  "Keep living": "Continuer",
+  "Could not save your pet: %v\n\nThe game is still open. Cancel to continue playing.": "Impossible de sauvegarder votre animal : %v\n\nLe jeu reste ouvert. Choisissez Annuler pour continuer à jouer.",
+  "Ctrl+C: Quit - Choose pause or keep living": "Ctrl+C : Quitter - Choisir pause ou continuer",
+  "Your save is protected; do not edit config.yml or .save-key.": "Sauvegarde protégée : ne modifiez pas config.yml ou .save-key.",
+  "Back up config.yml and .save-key together.": "Sauvegardez config.yml et .save-key ensemble."
 }

@@ -158,7 +158,7 @@
   "Speed: %d%%   ← slower / faster →   (+ / -)": "Snelheid: %d%%   ← langzamer / sneller →   (+ / -)",
   "Hunger 0 → 100: %s": "Honger 0 → 100: %s",
   "Changes also affect energy, hygiene and neglect damage.": "De snelheid beïnvloedt ook energie, hygiëne en verwaarlozingsschade.",
-  "Offline time counts. Animations keep their normal speed.": "Tijd tijdens afwezigheid telt mee. Animaties houden hetzelfde tempo.",
+  "Offline time counts. Animations keep their normal speed.": "Offline tijd volgt je afsluitkeuze. Animaties blijven even snel.",
   "%d%% — %s from full to starving": "%d%% — %s van verzadigd tot uitgehongerd",
   " (normal: about 3 full meals/day)": " (normaal: ongeveer 3 volledige maaltijden per dag)",
   "Left/right or +/-: 1% | Page Up/Down: 10%": "Links/rechts of +/-: 1% | Page Up/Down: 10%",
@@ -221,7 +221,7 @@
   "SPEED & LANGUAGE": "SNELHEID EN TAAL",
   "Ctrl+O: choose language and speed. Settings save immediately.": "Ctrl+O: kies taal en snelheid. Instellingen worden direct opgeslagen.",
   "Speed: 40% to 60%; at 50% hunger goes from 0 to 100 in 8 hours.": "Snelheid: 40% tot 60%; bij 50% gaat honger in 8 uur van 0 naar 100.",
-  "This is the time for hunger 0 → 100; offline time counts.": "Dit is de tijd voor honger 0 → 100; tijd tijdens afwezigheid telt mee.",
+  "This is the time for hunger 0 → 100; offline time counts.": "Offline tijd telt alleen mee als je Verder leven kiest.",
   "KEYBOARD CONTROLS": "TOETSENBORD",
   "Esc / Ctrl+S: Status - Return to your tamagotchi": "Esc / Ctrl+S: Status - Terug naar je tamagotchi",
   "Ctrl+F: Feed - Give food to tamagotchi": "Ctrl+F: Voeren - Geef je tamagotchi te eten",
@@ -277,5 +277,12 @@
   "dirty diaper": "vieze luier",
   "needs brushing": "moet geborsteld worden",
   "tired": "moe",
-  " ASCIIAnimal • Activity ": " ASCIIAnimal • Activiteit "
+  " ASCIIAnimal • Activity ": " ASCIIAnimal • Activiteit ",
+  "When you close the game, should your pet keep living or pause?\n\nKeep living: age and needs continue while the game is closed.\nPause: no time passes until you return.": "Moet je diertje na het afsluiten verder leven of pauzeren?\n\nVerder leven: leeftijd en behoeften lopen door terwijl het spel gesloten is.\nPauzeren: er verstrijkt geen tijd tot je terugkomt.",
+  "Pause": "Pauzeren",
+  "Keep living": "Verder leven",
+  "Could not save your pet: %v\n\nThe game is still open. Cancel to continue playing.": "Je diertje kon niet worden opgeslagen: %v\n\nHet spel blijft open. Kies Annuleren om verder te spelen.",
+  "Ctrl+C: Quit - Choose pause or keep living": "Ctrl+C: Afsluiten - Kies pauzeren of verder leven",
+  "Your save is protected; do not edit config.yml or .save-key.": "Je save is beveiligd; wijzig config.yml en .save-key niet.",
+  "Back up config.yml and .save-key together.": "Maak van config.yml en .save-key samen een back-up."
 }

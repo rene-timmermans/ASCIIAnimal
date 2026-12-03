@@ -1,6 +1,7 @@
 package app
 
 import (
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -12,7 +13,14 @@ import (
 
 func testApp(t *testing.T) *App {
 	t.Helper()
-	a := &App{TApp: tview.NewApplication(), Config: &config.Config{}, viewsList: make(map[string]*tview.List), currentTamagotchi: newDefaultTamagotchi("Test"), updateInterval: defaultUpdateInterval}
+	if os.Getenv("XDG_CONFIG_HOME") == testConfigRoot {
+		t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	}
+	cfg, err := config.LoadConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := &App{TApp: tview.NewApplication(), Config: cfg, viewsList: make(map[string]*tview.List), currentTamagotchi: newDefaultTamagotchi("Test"), updateInterval: defaultUpdateInterval}
 	pages, info := a.getPagesInfo()
 	a.TLayout = tview.NewFlex().AddItem(pages, 0, 1, true).AddItem(info, 1, 0, false)
 	return a

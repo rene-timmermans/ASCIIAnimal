@@ -158,7 +158,7 @@
   "Speed: %d%%   ← slower / faster →   (+ / -)": "Speed: %d%%   ← slower / faster →   (+ / -)",
   "Hunger 0 → 100: %s": "Hunger 0 → 100: %s",
   "Changes also affect energy, hygiene and neglect damage.": "Changes also affect energy, hygiene and neglect damage.",
-  "Offline time counts. Animations keep their normal speed.": "Offline time counts. Animations keep their normal speed.",
+  "Offline time counts. Animations keep their normal speed.": "Offline time follows your exit choice. Animations keep their normal speed.",
   "%d%% — %s from full to starving": "%d%% — %s from full to starving",
   " (normal: about 3 full meals/day)": " (normal: about 3 full meals/day)",
   "Left/right or +/-: 1% | Page Up/Down: 10%": "Left/right or +/-: 1% | Page Up/Down: 10%",
@@ -221,7 +221,7 @@
   "SPEED & LANGUAGE": "SPEED & LANGUAGE",
   "Ctrl+O: choose language and speed. Settings save immediately.": "Ctrl+O: choose language and speed. Settings save immediately.",
   "Speed: 40% to 60%; at 50% hunger goes from 0 to 100 in 8 hours.": "Speed: 40% to 60%; at 50% hunger goes from 0 to 100 in 8 hours.",
-  "This is the time for hunger 0 → 100; offline time counts.": "This is the time for hunger 0 → 100; offline time counts.",
+  "This is the time for hunger 0 → 100; offline time counts.": "Offline time counts only if you choose Keep living.",
   "KEYBOARD CONTROLS": "KEYBOARD CONTROLS",
   "Esc / Ctrl+S: Status - Return to your tamagotchi": "Esc / Ctrl+S: Status - Return to your tamagotchi",
   "Ctrl+F: Feed - Give food to tamagotchi": "Ctrl+F: Feed - Give food to tamagotchi",
@@ -277,5 +277,12 @@
   "dirty diaper": "dirty diaper",
   "needs brushing": "needs brushing",
   "tired": "tired",
-  " ASCIIAnimal • Activity ": " ASCIIAnimal • Activity "
+  " ASCIIAnimal • Activity ": " ASCIIAnimal • Activity ",
+  "When you close the game, should your pet keep living or pause?\n\nKeep living: age and needs continue while the game is closed.\nPause: no time passes until you return.": "When you close the game, should your pet keep living or pause?\n\nKeep living: age and needs continue while the game is closed.\nPause: no time passes until you return.",
+  "Pause": "Pause",
+  "Keep living": "Keep living",
+  "Could not save your pet: %v\n\nThe game is still open. Cancel to continue playing.": "Could not save your pet: %v\n\nThe game is still open. Cancel to continue playing.",
+  "Ctrl+C: Quit - Choose pause or keep living": "Ctrl+C: Quit - Choose pause or keep living",
+  "Your save is protected; do not edit config.yml or .save-key.": "Your save is protected; do not edit config.yml or .save-key.",
+  "Back up config.yml and .save-key together.": "Back up config.yml and .save-key together."
 }

@@ -133,9 +133,10 @@ func timingPosition(elapsed time.Duration) int {
 
 func (a *App) activityInput(event *tcell.EventKey) *tcell.EventKey {
 	g := a.activity
-	// Let tview handle Ctrl+C, including its normal save-on-exit path.
+	// Route direct activity input through the same safe exit choice.
 	if event.Key() == tcell.KeyCtrlC {
-		return event
+		a.showExitModal()
+		return nil
 	}
 	if event.Key() == tcell.KeyEscape || event.Key() == tcell.KeyCtrlS {
 		a.returnToStatus()
