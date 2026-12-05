@@ -22,6 +22,7 @@ type App struct {
 	infoView          *tview.TextView
 	spriteView        *tview.TextView
 	currentTamagotchi *Tamagotchi
+	memorials         []config.Memorial
 	gameEvents        []GameEvent
 	modal             *tview.Modal
 	activity          *activity
@@ -35,6 +36,7 @@ type App struct {
 	uiReady         bool
 	uiReadyOnce     sync.Once
 	needsRefresh    bool
+	progressAt      time.Time // simulated wall-clock instant during catch-up only
 	timeAccumulator time.Duration
 	updateInterval  time.Duration
 	// fullSpeedRange lets Options set any pace from 0 to 100% for the rest
@@ -67,7 +69,7 @@ func NewApp(cfg *config.Config) *App {
 	layout := tview.NewFlex().
 		SetDirection(tview.FlexRow).
 		AddItem(pages, 0, 1, true).
-		AddItem(info, 3, 1, false)
+		AddItem(info, 2, 1, false)
 
 	app.TApp.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
 		if event.Key() == tcell.KeyCtrlC {
@@ -96,6 +98,21 @@ func NewApp(cfg *config.Config) *App {
 			app.goToSection(optionsSection, info)
 			return nil
 		}
+		if event.Key() == tcell.KeyRune && event.Modifiers() == tcell.ModNone {
+			sections := map[rune]string{'s': statusSection, 'f': feedSection, 'p': playSection, 'z': sleepSection, 'y': hygieneSection, 'o': optionsSection, 'e': eventsSection, 'g': graveyardSection, 'h': helpSection}
+			if section, ok := sections[event.Rune()]; ok {
+				app.goToSection(section, info)
+				return nil
+			}
+			switch event.Rune() {
+			case 'r':
+				app.showRestartModal()
+				return nil
+			case 'q':
+				app.showExitModal()
+				return nil
+			}
+		}
 		switch event.Key() {
 		case tcell.KeyCtrlH:
 			app.goToSection(helpSection, info)
@@ -109,6 +126,8 @@ func NewApp(cfg *config.Config) *App {
 			app.goToSection(hygieneSection, info)
 		case tcell.KeyCtrlO:
 			app.goToSection(optionsSection, info)
+		case tcell.KeyCtrlG:
+			app.goToSection(graveyardSection, info)
 		case tcell.KeyCtrlE:
 			app.goToSection(eventsSection, info)
 		case tcell.KeyCtrlR:
@@ -126,6 +145,7 @@ func NewApp(cfg *config.Config) *App {
 }
 
 func (a *App) initializeStateFromConfig() {
+	a.memorials = append([]config.Memorial(nil), a.Config.Memorials...)
 	if a.Config.App.LastLogin.IsZero() {
 		a.currentTamagotchi = newDefaultTamagotchi(randomName())
 		a.updateConfigFromState()
@@ -152,17 +172,25 @@ func (a *App) initializeStateFromConfig() {
 			LastSleep:  cfg.LastSleep,
 			IsAlive:    cfg.IsAlive,
 			DeathCause: cfg.DeathCause,
+			Died:       cfg.Died,
 		}
 	}
 
+	if s := a.Config.Tamagotchi.Sleep; s != nil && a.currentTamagotchi.IsAlive && s.Option >= 0 && s.Option < len(sleepOptions) && s.Elapsed >= 0 && s.Elapsed < sleepOptions[s.Option].Duration {
+		a.currentTamagotchi.Sleep = *s
+		a.currentTamagotchi.Sleeping = true
+	}
 	if !knownSpecies(a.currentTamagotchi.Species) {
 		a.currentTamagotchi.Species = randomSpecies()
 	}
 	a.currentTamagotchi.Age = int(a.currentTamagotchi.AgeTicks / ageTicksPerDay)
-	a.updateStageLocked(a.currentTamagotchi.Stage)
-	ensureDiaperSchedule(a.currentTamagotchi)
 	a.timeAccumulator = maxDuration(0, minDuration(a.updateInterval-1, a.Config.App.TickRemainder))
+	if a.currentTamagotchi.IsAlive {
+		a.updateStageLocked(a.currentTamagotchi.Stage)
+	}
+	ensureDiaperSchedule(a.currentTamagotchi)
 	a.checkDeathLocked("")
+	a.archivePetLocked()
 	a.applyOfflineProgress()
 }
 
@@ -204,7 +232,7 @@ func (a *App) showRestartModal() {
 	}
 
 	modal := tview.NewModal().
-		SetText(a.tr("Are you sure you want to restart?\n\nThis will reset your tamagotchi to a new egg.\nAll progress will be lost!")).
+		SetText(a.tr("Start a new egg?\n\nYour current pet’s progress will be reset.\nGraveyard entries are kept.")).
 		AddButtons([]string{a.tr("Cancel"), a.tr("Restart")}).
 		SetDoneFunc(func(buttonIndex int, buttonLabel string) {
 			if buttonLabel == a.tr("Restart") {
@@ -223,6 +251,7 @@ func (a *App) restartTamagotchi() {
 	newTamagotchi := newDefaultTamagotchi(newName)
 
 	a.stateMu.Lock()
+	a.archivePetLocked()
 	a.currentTamagotchi = newTamagotchi
 	a.timeAccumulator = 0
 	a.stateMu.Unlock()
@@ -262,33 +291,37 @@ func (a *App) advanceTime(elapsed time.Duration) bool {
 		return false
 	}
 
-	var ticks int
-
+	changed := false
 	a.stateMu.Lock()
-	if a.currentTamagotchi != nil && !a.exiting {
-		a.timeAccumulator += elapsed
-		ticks = int(a.timeAccumulator / a.updateInterval)
-		if ticks > 0 {
-			a.timeAccumulator -= time.Duration(ticks) * a.updateInterval
-			for i := 0; i < ticks; i++ {
-				a.applyTickLocked()
-				if a.currentTamagotchi == nil || !a.currentTamagotchi.IsAlive {
-					break
-				}
-			}
+	a.progressAt = time.Now().Add(-elapsed)
+	for elapsed > 0 && a.currentTamagotchi != nil && a.currentTamagotchi.IsAlive && !a.exiting {
+		step := minDuration(elapsed, a.updateInterval-a.timeAccumulator)
+		a.progressAt = a.progressAt.Add(step)
+		// Sleep earns its benefits as time passes, also between need ticks.
+		wasSleeping := a.currentTamagotchi.Sleeping
+		a.advanceSleepLocked(step)
+		changed = changed || wasSleeping != a.currentTamagotchi.Sleeping
+		a.timeAccumulator += step
+		elapsed -= step
+		if a.timeAccumulator >= a.updateInterval {
+			a.timeAccumulator -= a.updateInterval
+			a.applyTickLocked(wasSleeping)
+			changed = true
+		}
+		if previous := a.currentTamagotchi.Stage; a.currentTamagotchi.IsAlive {
+			a.updateStageLocked(previous)
+			changed = changed || previous != a.currentTamagotchi.Stage
 		}
 	}
+	a.progressAt = time.Time{}
 	a.stateMu.Unlock()
-
-	if ticks > 0 {
+	if changed {
 		a.requestRefresh()
-		return true
 	}
-
-	return false
+	return changed
 }
 
-func (a *App) applyTickLocked() {
+func (a *App) applyTickLocked(wasSleeping bool) {
 	if a.currentTamagotchi == nil || !a.currentTamagotchi.IsAlive {
 		return
 	}
@@ -306,7 +339,9 @@ func (a *App) applyTickLocked() {
 	} else {
 		t.Hunger = min(100, t.Hunger+1)
 	}
-	t.Energy = max(0, t.Energy-1)
+	if !wasSleeping {
+		t.Energy = max(0, t.Energy-1)
+	}
 	t.CareTicks = (t.CareTicks + 1) % 6
 	if t.CareTicks%3 == 0 {
 		t.Cleanliness = max(0, t.Cleanliness-1)
@@ -367,8 +402,8 @@ func (a *App) updateStageLocked(previousStage string) {
 
 	t := a.currentTamagotchi
 	level := 0
-	for i, day := range growthDays {
-		if t.Age >= day {
+	for i, age := range growthAges {
+		if a.ageDurationLocked() >= age {
 			level = i
 		}
 	}
@@ -440,6 +475,14 @@ func (a *App) refreshUI() {
 				a.updateSpriteView(a.spriteView)
 			}
 		}
+		if t, ok := a.tamagotchiSnapshot(); ok && t.Sleeping {
+			if list := a.viewsList["status"]; list != nil {
+				a.generateStatusList(list)
+			}
+			if list := a.viewsList["sleep"]; list != nil {
+				a.generateSleepList(list)
+			}
+		}
 		if !refresh {
 			return
 		}
@@ -464,6 +507,9 @@ func (a *App) refreshUI() {
 		if list := a.viewsList["options"]; list != nil {
 			a.generateOptionsList(list)
 		}
+		if list := a.viewsList["graveyard"]; list != nil {
+			a.generateGraveyardList(list)
+		}
 		if list := a.viewsList["events"]; list != nil {
 			a.generateEventsList(list)
 		}
@@ -477,10 +523,18 @@ func (a *App) updateConfigFromState() {
 		return
 	}
 	t := *a.currentTamagotchi
+	memorials := append([]config.Memorial(nil), a.memorials...)
 	remainder := a.timeAccumulator
 	a.stateMu.RUnlock()
 
+	a.Config.Memorials = memorials
 	a.Config.App.TickRemainder = remainder
+	a.Config.Tamagotchi.Died = t.Died
+	a.Config.Tamagotchi.Sleep = nil
+	if t.Sleeping {
+		s := t.Sleep
+		a.Config.Tamagotchi.Sleep = &s
+	}
 	a.Config.Tamagotchi.Species = t.Species
 	a.Config.Tamagotchi.HealthyTicks = t.HealthyTicks
 	a.Config.Tamagotchi.Cleanliness = t.Cleanliness
@@ -637,6 +691,11 @@ func (a *App) checkDeathLocked(cause string) {
 		t.HealthyTicks = 0
 		if t.IsAlive {
 			t.IsAlive = false
+			t.Sleeping = false
+			t.Died = a.progressAt
+			if t.Died.IsZero() {
+				t.Died = time.Now()
+			}
 			t.DeathCause = cause
 			if label, ok := deathCauseLabels[cause]; ok {
 				a.addLocalizedEvent("DEATH", "Your tamagotchi has passed away: %s 💔", translatedArgument(label))
@@ -644,6 +703,7 @@ func (a *App) checkDeathLocked(cause string) {
 				a.addLocalizedEvent("DEATH", "Your tamagotchi has passed away... 💔")
 			}
 		}
+		a.archivePetLocked()
 	}
 }
 
@@ -651,6 +711,7 @@ func (a *App) checkDeathLocked(cause string) {
 var deathCauseLabels = map[string]string{
 	"starvation":  "starvation",
 	"overfeeding": "overfeeding",
+	"treats":      "too many treats while overweight",
 	"dirt":        "illness from dirt",
 	"diaper":      "illness from a dirty diaper",
 	"brushing":    "illness from a neglected coat",

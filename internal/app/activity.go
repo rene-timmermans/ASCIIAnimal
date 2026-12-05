@@ -70,11 +70,11 @@ func (a *App) startFeeding(index int) {
 		return
 	}
 	t, ok := a.tamagotchiSnapshot()
-	if !ok || !t.IsAlive {
+	if !ok || !t.IsAlive || t.Sleeping {
 		return
 	}
 	kind := "food"
-	if t.Hunger == 0 {
+	if t.Hunger <= fullHungerLimit {
 		kind = "refuse_food"
 	}
 	a.openActivity(kind, index)
@@ -211,13 +211,13 @@ func (a *App) finishFeeding() {
 	a.feedTamagotchi(g.index)
 	after, _ := a.tamagotchiSnapshot()
 	g.phase = "result"
-	if !before.IsAlive {
+	if !before.IsAlive || before.Sleeping || before.Hunger <= fullHungerLimit {
 		g.message = a.tr("Your pet cannot eat right now.")
 		return
 	}
 	g.message = fmt.Sprintf(a.tr("Hunger %d → %d | Happiness %d → %d\nEnergy %d → %d | Health %d → %d"), before.Hunger, after.Hunger, before.Happiness, after.Happiness, before.Energy, after.Energy, before.Health, after.Health)
 	if after.Health < before.Health {
-		g.message = a.tr("Overfed! Your pet feels sick.\n") + g.message
+		g.message = a.tr("This meal harmed your pet.\n") + g.message
 	} else {
 		g.message = a.tr("Yum! ") + g.message
 	}
@@ -231,11 +231,7 @@ func (a *App) tickActivity(now time.Time) {
 	if g == nil {
 		return
 	}
-	if g.kind == "refuse_food" {
-		if g.phase == "playing" && now.Sub(g.started) >= 3*time.Second {
-			g.phase = "choice"
-		}
-	} else if g.kind == "refuse" {
+	if g.kind == "refuse_food" || g.kind == "refuse" {
 		if now.Sub(g.started) >= 3*time.Second {
 			g.phase = "result"
 		}
@@ -380,13 +376,19 @@ func (a *App) renderActivity(now time.Time) {
 		}
 		title += fmt.Sprintf(a.tr(" • Round %d/3 • Score %d"), min(3, g.round+1), g.score)
 	}
-	if g.phase == "result" {
+	if g.phase == "result" && g.kind != "refuse_food" {
 		sprite = renderTamagotchiSprite(t)
+		if t.Sleeping {
+			sprite = renderActionSprite(t, "sleep", t.Sleep.Option, now.Sub(g.started))
+		}
 		body = a.tr("[green]All done![-]\n\n") + tview.Escape(g.message)
 		if g.kind == "refuse" {
 			body = a.tr("Not sleepy! Energy must be 60% or lower.")
 		}
 		hint = a.tr("Enter: menu • Esc: Status • Ctrl+C: quit")
+	}
+	if g.kind == "sleep" && t.Sleeping {
+		body += "\n" + a.sleepRemainingText(t)
 	}
 	if g.kind != "food" && !isCare(g.kind) {
 		body = strings.ReplaceAll(body, "\n\n", "\n")

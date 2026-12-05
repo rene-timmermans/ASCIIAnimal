@@ -112,7 +112,9 @@ func TestAgeAppropriateCareAtEveryStage(t *testing.T) {
 	for i, stage := range growthStages {
 		a := testApp(t)
 		p := a.currentTamagotchi
-		p.Age = growthDays[i]
+		p.AgeTicks = int64(growthAges[i] / defaultUpdateInterval)
+		a.timeAccumulator = growthAges[i] % defaultUpdateInterval
+		p.Age = int(p.AgeTicks / ageTicksPerDay)
 		a.updateStageLocked(p.Stage)
 		if p.Stage != stage || needsDiaper(*p) != (i < 3) {
 			t.Fatalf("wrong care/stage on day %d", p.Age)
@@ -158,7 +160,7 @@ func TestDiaperToBrushingTransition(t *testing.T) {
 	p := a.currentTamagotchi
 	p.Stage = "baby"
 	p.Created = time.Now().Add(-3 * 24 * time.Hour)
-	p.AgeTicks = 3 * ageTicksPerDay
+	p.AgeTicks = int64(growthAges[3] / defaultUpdateInterval)
 	p.Diaper = 0
 	p.Grooming = 0
 	p.GroomTicks = 20
@@ -264,7 +266,7 @@ func TestAgeSpecificCarePersistsWithoutResettingPet(t *testing.T) {
 	p.Name = "Saved name"
 	p.Stage = "baby"
 	p.Created = time.Now().Add(-2 * 24 * time.Hour)
-	p.AgeTicks = 2 * ageTicksPerDay
+	p.AgeTicks = int64(growthAges[2] / defaultUpdateInterval)
 	p.Species = "rabbit"
 	p.Diaper = 37
 	p.Grooming = 0
@@ -287,7 +289,7 @@ func TestAgeSpecificCarePersistsWithoutResettingPet(t *testing.T) {
 		t.Fatal("reload changed saved pet or active care")
 	}
 	pet.Created = time.Now().Add(-3 * 24 * time.Hour)
-	pet.AgeTicks = 3 * ageTicksPerDay
+	pet.AgeTicks = int64(growthAges[3] / defaultUpdateInterval)
 	b.advanceTime(b.updateInterval)
 	if ageCareLabel(*pet) != "Brushing" || pet.Grooming != 100 || pet.Diaper != 37 || pet.Name != "Saved name" || pet.Health != 70 {
 		t.Fatal("growth reset the pet or retained obsolete care")

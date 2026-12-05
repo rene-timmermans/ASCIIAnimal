@@ -12,6 +12,7 @@ import (
 type Config struct {
 	App        AppConfig        `yaml:"app"`
 	Tamagotchi TamagotchiConfig `yaml:"tamagotchi"`
+	Memorials  []Memorial       `yaml:"memorials,omitempty"`
 
 	storageDir     string
 	fingerprint    []byte
@@ -29,38 +30,57 @@ type AppConfig struct {
 	SaveDirectory string        `yaml:"save_directory"`
 }
 
+// SleepState measures time at the normal (50%) pace, independently of wall
+// clocks, so pausing and changes of speed preserve the remaining rest.
+type SleepState struct {
+	Option  int           `yaml:"option"`
+	Elapsed time.Duration `yaml:"elapsed_ns"`
+}
+
+type Memorial struct {
+	Name     string    `yaml:"name"`
+	Species  string    `yaml:"species"`
+	Stage    string    `yaml:"stage"`
+	AgeTicks int64     `yaml:"age_ticks"`
+	Born     time.Time `yaml:"born"`
+	Died     time.Time `yaml:"died"`
+	Cause    string    `yaml:"cause"`
+}
+
 type TamagotchiConfig struct {
-	AgeTicks         *int64    `yaml:"age_ticks,omitempty"`
-	Species          string    `yaml:"species"`
-	HealthyTicks     int       `yaml:"healthy_ticks"`
-	Cleanliness      int       `yaml:"cleanliness"`
-	GroomTicks       int       `yaml:"groom_ticks"`
-	DiaperDayTicks   int       `yaml:"diaper_day_ticks"`
-	DiaperEventCount int       `yaml:"diaper_event_count"`
-	DiaperNextEvent  int       `yaml:"diaper_next_event"`
-	DiaperEvents     [5]int    `yaml:"diaper_events"`
-	Diaper           int       `yaml:"diaper"`
-	LastChange       time.Time `yaml:"last_change"`
-	Grooming         int       `yaml:"grooming"`
-	CareTicks        int       `yaml:"care_ticks"`
-	SatedTicks       float64   `yaml:"sated_ticks,omitempty"`
-	BoredTicks       int       `yaml:"bored_ticks,omitempty"`
-	LastWash         time.Time `yaml:"last_wash"`
-	LastBrush        time.Time `yaml:"last_brush"`
-	Name             string    `yaml:"name"`
-	Age              int       `yaml:"age"`
-	Hunger           int       `yaml:"hunger"`    // 0-100, 0 = full, 100 = starving
-	Happiness        int       `yaml:"happiness"` // 0-100, 0 = very sad, 100 = very happy
-	Health           int       `yaml:"health"`    // 0-100, 0 = dead, 100 = healthy
-	Energy           int       `yaml:"energy"`    // 0-100, 0 = tired, 100 = energetic
-	Weight           float64   `yaml:"weight"`    // in grams
-	Stage            string    `yaml:"stage"`     // ten stages from egg through adult
-	Created          time.Time `yaml:"created"`
-	LastFed          time.Time `yaml:"last_fed"`
-	LastPlay         time.Time `yaml:"last_play"`
-	LastSleep        time.Time `yaml:"last_sleep"`
-	IsAlive          bool      `yaml:"is_alive"`
-	DeathCause       string    `yaml:"death_cause,omitempty"`
+	Sleep            *SleepState `yaml:"sleep,omitempty"`
+	Died             time.Time   `yaml:"died,omitempty"`
+	AgeTicks         *int64      `yaml:"age_ticks,omitempty"`
+	Species          string      `yaml:"species"`
+	HealthyTicks     int         `yaml:"healthy_ticks"`
+	Cleanliness      int         `yaml:"cleanliness"`
+	GroomTicks       int         `yaml:"groom_ticks"`
+	DiaperDayTicks   int         `yaml:"diaper_day_ticks"`
+	DiaperEventCount int         `yaml:"diaper_event_count"`
+	DiaperNextEvent  int         `yaml:"diaper_next_event"`
+	DiaperEvents     [5]int      `yaml:"diaper_events"`
+	Diaper           int         `yaml:"diaper"`
+	LastChange       time.Time   `yaml:"last_change"`
+	Grooming         int         `yaml:"grooming"`
+	CareTicks        int         `yaml:"care_ticks"`
+	SatedTicks       float64     `yaml:"sated_ticks,omitempty"`
+	BoredTicks       int         `yaml:"bored_ticks,omitempty"`
+	LastWash         time.Time   `yaml:"last_wash"`
+	LastBrush        time.Time   `yaml:"last_brush"`
+	Name             string      `yaml:"name"`
+	Age              int         `yaml:"age"`
+	Hunger           int         `yaml:"hunger"`    // 0-100, 0 = full, 100 = starving
+	Happiness        int         `yaml:"happiness"` // 0-100, 0 = very sad, 100 = very happy
+	Health           int         `yaml:"health"`    // 0-100, 0 = dead, 100 = healthy
+	Energy           int         `yaml:"energy"`    // 0-100, 0 = tired, 100 = energetic
+	Weight           float64     `yaml:"weight"`    // in grams
+	Stage            string      `yaml:"stage"`     // ten stages from egg through adult
+	Created          time.Time   `yaml:"created"`
+	LastFed          time.Time   `yaml:"last_fed"`
+	LastPlay         time.Time   `yaml:"last_play"`
+	LastSleep        time.Time   `yaml:"last_sleep"`
+	IsAlive          bool        `yaml:"is_alive"`
+	DeathCause       string      `yaml:"death_cause,omitempty"`
 }
 
 func LoadConfig() (*Config, error) {

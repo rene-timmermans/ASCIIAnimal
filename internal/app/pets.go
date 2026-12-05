@@ -4,12 +4,17 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"strings"
+	"time"
 
 	"github.com/rivo/uniseg"
 )
 
 var petSpecies = []string{"cat", "dog", "rabbit", "guinea_pig", "penguin"}
+var growthAges = []time.Duration{0, 10 * time.Minute, time.Hour, 4 * time.Hour, 8 * time.Hour, 24 * time.Hour, 48 * time.Hour, 96 * time.Hour, 168 * time.Hour, 240 * time.Hour}
+
 var growthStages = []string{"egg", "hatchling", "baby", "toddler", "youngster", "child", "preteen", "teen", "adolescent", "adult"}
+
+// Legacy day thresholds are retained only for importing pre-clock saves.
 var growthDays = []int{0, 1, 2, 3, 4, 5, 7, 9, 12, 14}
 
 func randomSpecies() string { return petSpecies[rand.IntN(len(petSpecies))] }

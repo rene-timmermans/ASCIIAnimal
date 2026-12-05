@@ -146,6 +146,9 @@ func (a *App) generateHygieneList(list *tview.List) {
 		list.AddItem(a.tr("Your tamagotchi has passed away... 💔"), "", 0, nil)
 		return
 	}
+	if a.sleepingCareMenu(list, t) {
+		return
+	}
 	list.AddItem(a.tr("=== HYGIENE ==="), "", 0, nil)
 	list.AddItem(a.tr("Wash — a bubbly bath"), "", 0, func() { a.startCare("wash", 0) })
 	if needsDiaper(t) {
@@ -203,7 +206,7 @@ func (a *App) startCare(kind string, index int) {
 		return
 	}
 	t, ok := a.tamagotchiSnapshot()
-	if !ok || !t.IsAlive || ((kind == "brush" || kind == "diaper") && kind != ageCareKind(t)) {
+	if !ok || !t.IsAlive || t.Sleeping || ((kind == "brush" || kind == "diaper") && kind != ageCareKind(t)) {
 		return
 	}
 	if kind == "sleep" && t.Energy > 60 {
@@ -234,11 +237,14 @@ func (a *App) finishCare() {
 	if g.kind == "sleep" {
 		a.putTamagotchiToSleep(g.index)
 		after, _ := a.tamagotchiSnapshot()
-		g.message = fmt.Sprintf(a.tr("Well rested! Energy %d → %d\nHealth %d → %d | Happiness %d → %d"), before.Energy, after.Energy, before.Health, after.Health, before.Happiness, after.Happiness)
+		g.message = a.tr("Sleep has started. Rest restores stats gradually; Esc returns to Status.")
+		if !after.Sleeping {
+			g.message = a.tr("Your pet cannot be cared for right now.")
+		}
 	} else {
 		a.stateMu.Lock()
 		t := a.currentTamagotchi
-		if t == nil || !t.IsAlive {
+		if t == nil || !t.IsAlive || t.Sleeping {
 			a.stateMu.Unlock()
 			g.message = a.tr("Your pet cannot be cared for right now.")
 			return

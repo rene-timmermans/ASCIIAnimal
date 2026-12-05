@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/rene-timmermans/asciianimal/internal/config"
 	"github.com/rivo/tview"
 )
 
@@ -38,6 +39,13 @@ func (a *App) generateSleepList(listSleep *tview.List) {
 		return
 	}
 
+	if t.Sleeping {
+		listSleep.AddItem(a.sleepRemainingText(t), "", 0, nil)
+		listSleep.AddItem(a.tr("Wake up — keep only the rest already earned"), "", 0, a.wakePet)
+		listSleep.AddItem(a.tr("Other care waits until your pet wakes up."), "", 0, nil)
+		return
+	}
+	listSleep.AddItem(a.tr("Sleep takes time; gains arrive gradually. Durations use the 50% pace."), "", 0, nil)
 	listSleep.AddItem(a.tr("=== SLEEP OPTIONS ==="), "", 0, nil)
 	listSleep.AddItem("", "", 0, nil) // Empty line
 
@@ -76,20 +84,66 @@ func (a *App) putTamagotchiToSleep(sleepIndex int) {
 	now := time.Now()
 
 	a.stateMu.Lock()
-	if a.currentTamagotchi == nil || !a.currentTamagotchi.IsAlive || a.currentTamagotchi.Energy > 60 {
+	if a.currentTamagotchi == nil || !a.currentTamagotchi.IsAlive || a.currentTamagotchi.Energy > 60 || a.currentTamagotchi.Sleeping {
 		a.stateMu.Unlock()
 		return
 	}
 
-	a.currentTamagotchi.Energy = min(100, a.currentTamagotchi.Energy+sleep.EnergyGain)
-	a.currentTamagotchi.Health = min(100, a.currentTamagotchi.Health+sleep.HealthGain)
-	a.currentTamagotchi.Happiness = min(moodCap(*a.currentTamagotchi), a.currentTamagotchi.Happiness+sleep.Happiness)
+	a.currentTamagotchi.Sleeping = true
+	a.currentTamagotchi.Sleep = config.SleepState{Option: sleepIndex}
 	a.currentTamagotchi.LastSleep = now
-	a.resetRecoveryIfNeededLocked()
 	a.stateMu.Unlock()
-
 	a.updateConfigFromState()
-	a.addLocalizedEvent("SLEEP", "Slept for %s! Energy +%d, Health +%d", translatedArgument(sleep.Name), sleep.EnergyGain, sleep.HealthGain)
+	a.requestRefresh()
+	a.addLocalizedEvent("SLEEP", "Started sleeping: %s.", translatedArgument(sleep.Name))
+}
+
+// Called under stateMu; proportional integer differences prevent duplicate
+// rewards across saves, speed changes, short updates and early waking.
+func (a *App) advanceSleepLocked(elapsed time.Duration) {
+	t := a.currentTamagotchi
+	if !t.Sleeping {
+		return
+	}
+	s := sleepOptions[t.Sleep.Option]
+	before := t.Sleep.Elapsed
+	scaled := time.Duration(float64(elapsed) * float64(defaultUpdateInterval) / float64(a.updateInterval))
+	t.Sleep.Elapsed = minDuration(s.Duration, before+scaled)
+	gain := func(total int) int {
+		return int(int64(total)*int64(t.Sleep.Elapsed)/int64(s.Duration)) - int(int64(total)*int64(before)/int64(s.Duration))
+	}
+	t.Energy = min(100, t.Energy+gain(s.EnergyGain))
+	// Sleep does not heal through neglect or resurrect a pet.
+	if needsMet(*t) {
+		t.Health = min(100, t.Health+gain(s.HealthGain))
+	}
+	t.Happiness = min(moodCap(*t), t.Happiness+gain(s.Happiness))
+	if t.Sleep.Elapsed >= s.Duration {
+		t.Sleeping = false
+		a.addLocalizedEvent("SLEEP", "Your pet woke up after %s.", translatedArgument(s.Name))
+	}
+}
+
+func (a *App) sleepRemainingText(t Tamagotchi) string {
+	a.stateMu.RLock()
+	interval := a.updateInterval
+	a.stateMu.RUnlock()
+	remaining := sleepOptions[t.Sleep.Option].Duration - t.Sleep.Elapsed
+	realRemaining := time.Duration(float64(remaining) * float64(interval) / float64(defaultUpdateInterval))
+	return fmt.Sprintf(a.tr("Sleeping — remaining: %s (z: sleep menu)"), a.duration(realRemaining.Round(time.Second)))
+}
+
+func (a *App) wakePet() {
+	a.stateMu.Lock()
+	if a.currentTamagotchi == nil || !a.currentTamagotchi.Sleeping {
+		a.stateMu.Unlock()
+		return
+	}
+	a.currentTamagotchi.Sleeping = false
+	a.stateMu.Unlock()
+	a.addLocalizedEvent("SLEEP", "Woke up early; only elapsed rest counts.")
+	a.updateConfigFromState()
+	a.requestRefresh()
 }
 
 func (a *App) sleepPage() (title string, content tview.Primitive) {
@@ -106,4 +160,14 @@ func (a *App) sleepPage() (title string, content tview.Primitive) {
 		AddItem(tview.NewFlex().
 			SetDirection(tview.FlexRow).
 			AddItem(listSleep, 0, 1, true), 0, 1, true)
+}
+
+func (a *App) sleepingCareMenu(list *tview.List, t Tamagotchi) bool {
+	if !t.Sleeping {
+		return false
+	}
+	list.AddItem(a.sleepRemainingText(t), "", 0, nil)
+	list.AddItem(a.tr("Other care waits until your pet wakes up."), "", 0, nil)
+	list.AddItem(a.tr("Wake up — keep only the rest already earned"), "", 0, func() { a.wakePet(); a.returnToStatus() })
+	return true
 }

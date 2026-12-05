@@ -42,6 +42,10 @@ func gameDayDuration(speed int) time.Duration { return 3 * hungerDuration(speed)
 func (a *App) ageDuration() time.Duration {
 	a.stateMu.RLock()
 	defer a.stateMu.RUnlock()
+	return a.ageDurationLocked()
+}
+
+func (a *App) ageDurationLocked() time.Duration {
 	if a.currentTamagotchi == nil {
 		return 0
 	}

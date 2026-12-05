@@ -194,7 +194,7 @@ func ExportArtGallery(path string) error {
 	for _, scenario := range []struct {
 		name, kind             string
 		hunger, health, energy int
-	}{{"Sleep refusal", "sleep", 50, 100, 80}, {"Full stomach: stop selected", "food", 0, 100, 80}, {"Full stomach: continue selected", "food", 0, 100, 80}, {"Full stomach: fatal warning", "food", 0, 5, 80}} {
+	}{{"Sleep refusal", "sleep", 50, 100, 80}, {"Full stomach: feeding blocked", "food", 0, 100, 80}, {"Nearly full: feeding blocked", "food", 10, 100, 80}} {
 		p := newDefaultTamagotchi("Gallery")
 		p.Stage = "adult"
 		p.Species = "cat"
@@ -206,14 +206,11 @@ func ExportArtGallery(path string) error {
 			a.startCare("sleep", 0)
 		} else {
 			a.startFeeding(0)
-			a.activity.phase = "choice"
-			if strings.Contains(scenario.name, "continue") {
-				a.activity.input = 1
-			}
+			a.activity.phase = "playing"
 		}
 		a.activity.started = at
 		a.renderActivity(at.Add(time.Second))
-		add("Dialogs", "interface", "choice", scenario.name, a.activity.view.GetText(true), nil)
+		add("Dialogs", "interface", "refusal", scenario.name, a.activity.view.GetText(true), nil)
 	}
 	output, err := json.Marshal(data)
 	if err != nil {
