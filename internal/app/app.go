@@ -33,6 +33,12 @@ type App struct {
 	uiMu            sync.Mutex
 	tuiRunning      bool
 	activityActive  bool
+	uiSection       string
+	uiModal         bool
+	uiRefreshQueued bool
+	animationFrame  int64
+	animationPeriod time.Duration
+	lastSleepSecond int64
 	uiReady         bool
 	uiReadyOnce     sync.Once
 	needsRefresh    bool
@@ -240,9 +246,11 @@ func (a *App) showRestartModal() {
 			}
 			a.TApp.SetRoot(a.TLayout, true).SetFocus(a.TLayout)
 			a.modal = nil
+			a.trackModal(false)
 		})
 
 	a.modal = modal
+	a.trackModal(true)
 	a.TApp.SetRoot(modal, true).SetFocus(modal)
 }
 
@@ -461,21 +469,48 @@ func (a *App) refreshUI() {
 		a.uiMu.Unlock()
 		return
 	}
+	if a.uiRefreshQueued {
+		a.uiMu.Unlock()
+		return
+	}
+	a.uiMu.Unlock()
+	t, _ := a.tamagotchiSnapshot()
+	now := time.Now()
+	a.uiMu.Lock()
+	if !a.tuiRunning || !a.uiReady || a.uiRefreshQueued {
+		a.uiMu.Unlock()
+		return
+	}
 	refresh := a.needsRefresh
+	due := a.animationDueLocked(now, t)
+	if !refresh && !due {
+		a.uiMu.Unlock()
+		return
+	}
 	a.needsRefresh = false
+	a.uiRefreshQueued = true
 	a.uiMu.Unlock()
 
-	a.TApp.QueueUpdateDraw(func() {
+	a.TApp.QueueUpdate(func() {
+		defer func() { a.uiMu.Lock(); a.uiRefreshQueued = false; a.uiMu.Unlock() }()
+		draw := refresh || a.activity != nil || a.modal != nil
+		defer func() {
+			if draw {
+				a.TApp.ForceDraw()
+			}
+		}()
 		if a.modal == nil {
 			a.tickActivity(time.Now())
 		}
 		if a.activity == nil && a.modal == nil && a.spriteView != nil {
 			name, _ := a.TLayout.GetItem(0).(*tview.Pages).GetFrontPage()
 			if name == statusSection {
-				a.updateSpriteView(a.spriteView)
+				draw = a.updateSpriteView(a.spriteView) || draw
 			}
 		}
-		if t, ok := a.tamagotchiSnapshot(); ok && t.Sleeping {
+		if t, ok := a.tamagotchiSnapshot(); ok && t.Sleeping && (refresh || now.Unix() != a.lastSleepSecond) {
+			a.lastSleepSecond = now.Unix()
+			draw = true
 			if list := a.viewsList["status"]; list != nil {
 				a.generateStatusList(list)
 			}

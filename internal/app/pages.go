@@ -59,6 +59,9 @@ func (a *App) getPagesInfo() (tview.Primitive, tview.Primitive) {
 }
 
 func (a *App) goToSection(section string, info tview.Primitive) {
+	a.uiMu.Lock()
+	a.uiSection = section
+	a.uiMu.Unlock()
 	pages := a.TLayout.GetItem(0).(*tview.Pages)
 	pages.SwitchToPage(section)
 	pages.SendToFront(section)
@@ -89,6 +92,7 @@ func (a *App) returnToStatus() {
 	}
 	// Returning from the restart dialog cancels the pending restart.
 	a.modal = nil
+	a.trackModal(false)
 	a.TApp.SetRoot(a.TLayout, true)
 	a.goToSection(statusSection, nil)
 	a.TApp.SetFocus(a.TLayout)

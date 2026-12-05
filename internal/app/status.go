@@ -121,20 +121,19 @@ func (a *App) generateStatusList(listStatus *tview.List) {
 	}
 }
 
-func (a *App) updateSpriteView(view *tview.TextView) {
+func (a *App) updateSpriteView(view *tview.TextView) bool {
 	t, ok := a.tamagotchiSnapshot()
 	if !ok {
-		view.SetText("\n  ??\n")
-		return
+		return setSpriteText(view, "\n  ??\n")
 	}
 
 	_, _, width, height := view.GetInnerRect()
 	t = petForViewport(t, width, height, 0)
 
 	if t.Sleeping && t.IsAlive {
-		view.SetText(renderActionSprite(t, "sleep", t.Sleep.Option, time.Duration(time.Now().UnixNano())))
+		return setSpriteText(view, renderActionSprite(t, "sleep", t.Sleep.Option, time.Duration(time.Now().UnixNano())))
 	} else if knownSpecies(t.Species) && growthIndex(t.Stage) > 0 {
-		view.SetText(strings.Join(animalPose(t, "idle", int(time.Now().UnixMilli()/400)), "\n"))
+		return setSpriteText(view, strings.Join(animalPose(t, "idle", int(time.Now().UnixMilli()/400)), "\n"))
 	} else if growthIndex(t.Stage) == 0 && t.IsAlive {
 		frame := int(time.Now().UnixMilli() / 400)
 		pose := eggPose(t, "idle", frame)
@@ -143,10 +142,19 @@ func (a *App) updateSpriteView(view *tview.TextView) {
 				pose[i] = " " + pose[i]
 			}
 		}
-		view.SetText(strings.Join(pose, "\n"))
+		return setSpriteText(view, strings.Join(pose, "\n"))
 	} else {
-		view.SetText(renderTamagotchiSprite(t))
+		return setSpriteText(view, renderTamagotchiSprite(t))
 	}
+}
+
+// Unchanged pictures should not invalidate the text view or redraw the terminal.
+func setSpriteText(view *tview.TextView, text string) bool {
+	if view.GetText(false) == text {
+		return false
+	}
+	view.SetText(text)
+	return true
 }
 
 func (a *App) createProgressBar(current, max int) string {
