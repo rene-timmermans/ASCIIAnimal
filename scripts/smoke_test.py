@@ -36,7 +36,7 @@ tamagotchi:
   hunger: 50
   happiness: 50
   health: 80
-  energy: 10
+  energy: 30
   cleanliness: 10
   diaper: 10
   grooming: 10
@@ -90,12 +90,16 @@ tamagotchi:
         saw_key("Fresh diaper! Diaper %d → 100" if young else "Freshly brushed! Brushing %d → 100")
         send(b"\r")
         send(b"\x0c")  # Ctrl+L: Sleep
-        send(b"\x1b[B\x1b[B\r")
+        send(b"\x1b[H" + b"\x1b[B" * 3 + b"\r")
         saw_key("Sleeping peacefully...")
         saw("Zzz")
         send(b"\x1b")
         pump(0.6)
         saw_key("Status: %s")
+        saw_key("Sleeping — remaining: %s (z: sleep menu)")
+        send(b"z")  # Letter navigation: inspect real sleep and wake early.
+        send(b"\x1b[H\x1b[B\r")
+        send(b"s")
         send(b"\x0f")  # Ctrl+O: Options
         saw_key("Speed: %d%%   ← slower / faster →   (+ / -)")
         send(b"\x1b[B" * (["en", "fr", "es", "de", "nl"].index(language) + 1) + b"\r")
@@ -113,36 +117,30 @@ tamagotchi:
         saw_key("Dodge! ← / → or A / D")
         send(b"\x1b")
         pump(0.6)
-        send(b"\x06")  # Ctrl+F: Feed
-        send(b"\x1b[B\x1b[B\x1b[B\r")
+        send(b"f")  # Letter shortcut: Feed
+        send(b"\x1b[H" + b"\x1b[B" * 4 + b"\r")
         saw_key("Dinner is coming!")
         pump(3.2)
         saw_key("Yum! ")
         send(b"\r")
-        send(b"\x1b[B" * 7 + b"\r")  # Steak exceeds remaining hunger
+        send(b"\x1b[H" + b"\x1b[B" * 11 + b"\r")  # Steak exceeds remaining hunger
         pump(3.2)
-        saw_key("Overfed! Your pet feels sick.\n")
+        saw_key("This meal harmed your pet.\n")
         send(b"\x1b")
         pump(0.6)
         saw_key("Status: %s")
-        send(b"\x06")
-        send(b"\x1b[A" * 7 + b"\r")  # Apple while full: first stop.
-        saw_key("I'm full! Feeding anyway costs %d health.")
+        send(b"f")
+        send(b"\x1b[H" + b"\x1b[B" * 4 + b"\r")  # Full pet: cannot force-feed.
+        saw_key("I'm full! Feeding is blocked until Hunger is above 10%.")
         pump(3.2)
-        saw_key("Stop feeding")
-        send(b"\r")  # Default is stop; no penalty.
-        pump(0.6)
-        send(b"\x06")
-        send(b"\r")  # Same apple, now explicitly continue.
-        pump(3.2)
-        saw_key("Feed anyway")
-        send(b"\x1b[C\r")
-        pump(3.2)
-        saw_key("Overfed! Your pet feels sick.\n")
-        send(b"\x1b")
-        pump(0.6)
+        send(b"2")  # The old force-feed key must do nothing.
+        send(b"\r")
+        send(b"g")
+        saw_key("=== GRAVEYARD ===")
+        saw_key("No departed pets. Take good care of your companion.")
+        send(b"s")
         send(b"\x0c")
-        send(b"\r")  # Energy is now 80: refuse further sleep.
+        send(b"\x1b[H" + b"\x1b[B" * 3 + b"\r")  # Energy is now 70: refuse sleep.
         saw_key("No!")
         saw_key("Not sleepy! Energy must be 60% or lower.")
         pump(0.4)
@@ -175,7 +173,7 @@ tamagotchi:
         fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
         output.clear()
         pump(0.8)
-        for expected in ("Smoke", "[60%]", "[80%]", "[0%]"):
+        for expected in ("Smoke", "[65%]", "[70%]", "[0%]"):
             saw(expected)
         send(b"\x03")
         saw_key("Pause")
@@ -190,7 +188,7 @@ tamagotchi:
                 break
             pump(0.1)
         assert exited and os.waitstatus_to_exitcode(status) == 0, "Second exit failed"
-        print(f"PTY smoke test passed ({pet_stage}, {language}): wash, {care_field}, sleep, speed, feeding, refusal, stop/continue, overfeeding, quit and save.")
+        print(f"PTY smoke test passed ({pet_stage}, {language}): wash, {care_field}, timed sleep, early wake, speed, feeding, hard refusal, letters, graveyard, quit and save.")
     finally:
         if not exited:
             try:

@@ -112,7 +112,8 @@ func TestNeglectedAgeCareHurtsHealthAtEveryAge(t *testing.T) {
 		p := a.currentTamagotchi
 		p.Stage = stage
 		p.Created = time.Now().Add(-time.Duration(growthDays[i]) * 24 * time.Hour)
-		p.AgeTicks = int64(growthDays[i]) * ageTicksPerDay
+		p.AgeTicks = int64(growthAges[i] / defaultUpdateInterval)
+		a.timeAccumulator = growthAges[i] % defaultUpdateInterval
 		p.Grooming = 0
 		p.Diaper = 0
 		p.Hunger = 0

@@ -13,9 +13,9 @@ var availableFoods = []Food{
 	{Name: "🍕 Pizza", Nutrition: 40, Happiness: 15, Energy: 20, WeightGain: 2.0},
 	{Name: "🥗 Salad", Nutrition: 15, Happiness: 3, Energy: 5, WeightGain: 0.2},
 	{Name: "🍔 Burger", Nutrition: 50, Happiness: 20, Energy: 25, WeightGain: 3.0},
-	{Name: "🍦 Ice Cream", Nutrition: 10, Happiness: 25, Energy: 15, WeightGain: 1.5},
+	{Name: "🍦 Ice Cream", Nutrition: 10, Happiness: 25, Energy: 15, WeightGain: 1.5, Treat: true},
 	{Name: "🥕 Carrot", Nutrition: 25, Happiness: 8, Energy: 12, WeightGain: 0.3},
-	{Name: "🍫 Chocolate", Nutrition: 15, Happiness: 30, Energy: 20, WeightGain: 1.0},
+	{Name: "🍫 Chocolate", Nutrition: 15, Happiness: 30, Energy: 20, WeightGain: 1.0, Treat: true},
 	{Name: "🥩 Steak", Nutrition: 60, Happiness: 10, Energy: 30, WeightGain: 4.0},
 }
 
@@ -35,7 +35,11 @@ func (a *App) generateFeedList(listFeed *tview.List) {
 		return
 	}
 
-	listFeed.AddItem(a.tr("Overfeeding damages health. At hunger 0, do not feed!"), "", 0, nil)
+	if a.sleepingCareMenu(listFeed, t) {
+		return
+	}
+	listFeed.AddItem(a.tr("At Hunger 0–10%, your pet refuses food. Excess portions still hurt."), "", 0, nil)
+	listFeed.AddItem(a.tr("Above 70g, ice cream and chocolate cost 3 extra health per serving."), "", 0, nil)
 	listFeed.AddItem(a.tr("=== AVAILABLE FOOD ==="), "", 0, nil)
 	listFeed.AddItem("", "", 0, nil) // Empty line
 
@@ -67,12 +71,14 @@ func (a *App) feedTamagotchi(foodIndex int) {
 	now := time.Now()
 
 	a.stateMu.Lock()
-	if a.currentTamagotchi == nil || !a.currentTamagotchi.IsAlive {
+	if a.currentTamagotchi == nil || !a.currentTamagotchi.IsAlive || a.currentTamagotchi.Sleeping || a.currentTamagotchi.Hunger <= fullHungerLimit {
 		a.stateMu.Unlock()
 		return
 	}
 
 	damage := overfeedingDamage(food, a.currentTamagotchi.Hunger)
+	treatDamage := treatDamage(food, a.currentTamagotchi.Weight+food.WeightGain)
+	damage += treatDamage
 	if damage > 0 {
 		a.currentTamagotchi.HealthyTicks = 0
 		a.currentTamagotchi.Health = max(0, a.currentTamagotchi.Health-damage)
@@ -86,7 +92,11 @@ func (a *App) feedTamagotchi(foodIndex int) {
 	a.currentTamagotchi.Weight += food.WeightGain
 	a.currentTamagotchi.LastFed = now
 	a.resetRecoveryIfNeededLocked()
-	a.checkDeathLocked("overfeeding")
+	cause := "overfeeding"
+	if treatDamage > damage-treatDamage {
+		cause = "treats"
+	}
+	a.checkDeathLocked(cause)
 	a.stateMu.Unlock()
 
 	a.updateConfigFromState()
@@ -107,6 +117,16 @@ func (a *App) feedPage() (title string, content tview.Primitive) {
 		AddItem(tview.NewFlex().
 			SetDirection(tview.FlexRow).
 			AddItem(listFeed, 0, 1, true), 0, 1, true)
+}
+
+const fullHungerLimit = 10
+const overweightGrams = 70.0
+
+func treatDamage(food Food, resultingWeight float64) int {
+	if food.Treat && resultingWeight > overweightGrams {
+		return 3
+	}
+	return 0
 }
 
 func overfeedingDamage(food Food, hunger int) int {

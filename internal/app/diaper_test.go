@@ -19,11 +19,11 @@ func TestDiaperChangesOnlyAtBowelEvents(t *testing.T) {
 	p := a.currentTamagotchi
 	fixedDiaperSchedule(p)
 	a.advanceTime(19 * a.updateInterval)
-	if p.Diaper != 100 || len(a.gameEvents) != 0 {
+	if p.Diaper != 100 || countEvents(a, "DIAPER") != 0 {
 		t.Fatal("diaper decayed between bowel events")
 	}
 	a.advanceTime(a.updateInterval)
-	if p.Diaper != 65 || len(a.gameEvents) != 1 || a.gameEvents[0].Type != "DIAPER" {
+	if p.Diaper != 65 || countEvents(a, "DIAPER") != 1 {
 		t.Fatal("first bowel event did not immediately subtract 35")
 	}
 	for _, point := range []struct{ at, want int }{{79, 65}, {80, 30}, {139, 30}, {140, 0}, {200, 0}, {260, 0}} {
@@ -34,7 +34,7 @@ func TestDiaperChangesOnlyAtBowelEvents(t *testing.T) {
 			t.Fatalf("day position %d: diaper %d, want %d", point.at, p.Diaper, point.want)
 		}
 	}
-	if len(a.gameEvents) != 5 {
+	if countEvents(a, "DIAPER") != 5 {
 		t.Fatal("day did not contain exactly five events")
 	}
 }
@@ -156,11 +156,11 @@ func TestBowelEventsStopWhenDiapersAreOutgrown(t *testing.T) {
 	fixedDiaperSchedule(p)
 	p.Stage = "toddler"
 	p.Created = time.Now().Add(-3 * 24 * time.Hour)
-	p.AgeTicks = 3 * ageTicksPerDay
+	p.AgeTicks = int64(growthAges[3] / defaultUpdateInterval)
 	p.DiaperDayTicks = 19
 	p.Diaper = 37
 	a.advanceTime(a.updateInterval)
-	if p.Diaper != 37 || p.DiaperDayTicks != 19 || len(a.gameEvents) != 0 {
+	if p.Diaper != 37 || p.DiaperDayTicks != 19 || countEvents(a, "DIAPER") != 0 {
 		t.Fatal("bowel schedule still affects a pet that outgrew diapers")
 	}
 }
@@ -230,4 +230,14 @@ func TestDirtyDiaperDrainsHappiness(t *testing.T) {
 	if dirtyDiaperDrain(*p) != 0 {
 		t.Fatal("pets out of diapers are not affected")
 	}
+}
+
+func countEvents(a *App, kind string) int {
+	n := 0
+	for _, e := range a.eventsSnapshot() {
+		if e.Type == kind {
+			n++
+		}
+	}
+	return n
 }

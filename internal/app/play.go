@@ -42,6 +42,9 @@ func (a *App) generatePlayList(listPlay *tview.List) {
 		return
 	}
 
+	if a.sleepingCareMenu(listPlay, t) {
+		return
+	}
 	// Check if tamagotchi has enough energy to play
 	if t.Energy < 10 {
 		listPlay.AddItem(a.tr("😴 Your tamagotchi is too tired to play!"), "", 0, nil)
@@ -87,7 +90,7 @@ func (a *App) playWithTamagotchi(gameIndex int) {
 		return
 	}
 	t, ok := a.tamagotchiSnapshot()
-	if !ok || !t.IsAlive || t.Energy < 10 {
+	if !ok || !t.IsAlive || t.Sleeping || t.Energy < 10 {
 		return
 	}
 	a.startGame(gameIndex)
@@ -100,7 +103,7 @@ func (a *App) rewardGame(gameIndex, score, total int) string {
 	health := game.Health * score / total
 	a.stateMu.Lock()
 	t := a.currentTamagotchi
-	if t == nil || !t.IsAlive || t.Energy < 10 {
+	if t == nil || !t.IsAlive || t.Sleeping || t.Energy < 10 {
 		a.stateMu.Unlock()
 		return a.tr("Your pet cannot play right now. No stats changed.")
 	}

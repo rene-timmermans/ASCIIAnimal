@@ -174,7 +174,7 @@ func TestRefusalAndCareLocalizedWithoutChangingStats(t *testing.T) {
 			t.Fatal("sleep rejected at exactly 60")
 		}
 		a.finishCare()
-		if a.currentTamagotchi.Energy != 80 {
+		if a.currentTamagotchi.Energy != 60 || !a.currentTamagotchi.Sleeping {
 			t.Fatal("permitted sleep not applied")
 		}
 	}

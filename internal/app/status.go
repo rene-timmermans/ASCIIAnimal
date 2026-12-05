@@ -45,6 +45,9 @@ func (a *App) generateStatusList(listStatus *tview.List) {
 			trouble = fmt.Sprintf(a.tr("What is wrong: %s"), strings.Join(labels, ", "))
 		}
 	}
+	if t.Sleeping {
+		trouble = a.sleepRemainingText(t)
+	}
 	listStatus.AddItem(trouble, "", 0, nil)
 
 	// Basic info
@@ -128,7 +131,9 @@ func (a *App) updateSpriteView(view *tview.TextView) {
 	_, _, width, height := view.GetInnerRect()
 	t = petForViewport(t, width, height, 0)
 
-	if knownSpecies(t.Species) && growthIndex(t.Stage) > 0 {
+	if t.Sleeping && t.IsAlive {
+		view.SetText(renderActionSprite(t, "sleep", t.Sleep.Option, time.Duration(time.Now().UnixNano())))
+	} else if knownSpecies(t.Species) && growthIndex(t.Stage) > 0 {
 		view.SetText(strings.Join(animalPose(t, "idle", int(time.Now().UnixMilli()/400)), "\n"))
 	} else if growthIndex(t.Stage) == 0 && t.IsAlive {
 		frame := int(time.Now().UnixMilli() / 400)

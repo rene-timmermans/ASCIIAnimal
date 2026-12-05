@@ -5,17 +5,18 @@ import (
 	"github.com/rivo/tview"
 )
 
-const footerText = "Esc / Ctrl+S Status | Ctrl+F Feed | Ctrl+P Play | Ctrl+L Sleep\nCtrl+Y Hygiene | Ctrl+O Options | Ctrl+E Events\nCtrl+H Help | Ctrl+R Restart | Ctrl+C Quit"
+const footerText = "s Status | f Feed | p Play | z Sleep | y Hygiene | o Options\ne Events | g Graveyard | h Help | r Restart | q Quit | Esc Status"
 
 const (
-	statusSection  = "Status"
-	feedSection    = "Feed"
-	playSection    = "Play"
-	sleepSection   = "Sleep"
-	hygieneSection = "Hygiene"
-	optionsSection = "Options"
-	eventsSection  = "Events"
-	helpSection    = "Help"
+	graveyardSection = "Graveyard"
+	statusSection    = "Status"
+	feedSection      = "Feed"
+	playSection      = "Play"
+	sleepSection     = "Sleep"
+	hygieneSection   = "Hygiene"
+	optionsSection   = "Options"
+	eventsSection    = "Events"
+	helpSection      = "Help"
 )
 
 func (a *App) getPagesInfo() (tview.Primitive, tview.Primitive) {
@@ -44,6 +45,9 @@ func (a *App) getPagesInfo() (tview.Primitive, tview.Primitive) {
 	pages.AddPage(hygieneSection, hygieneContent, true, false)
 	_, optionsContent := a.optionsPage()
 	pages.AddPage(optionsSection, optionsContent, true, false)
+
+	_, graveyardContent := a.graveyardPage()
+	pages.AddPage(graveyardSection, graveyardContent, true, false)
 
 	// Info bar
 	info := tview.NewTextView().

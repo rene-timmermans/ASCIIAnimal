@@ -89,7 +89,7 @@ func (a *App) refreshLanguage() {
 	for name, generate := range map[string]func(*tview.List){
 		"status": a.generateStatusList, "feed": a.generateFeedList, "play": a.generatePlayList,
 		"sleep": a.generateSleepList, "hygiene": a.generateHygieneList, "options": a.generateOptionsList,
-		"events": a.generateEventsList, "help": a.generateHelpList,
+		"events": a.generateEventsList, "help": a.generateHelpList, "graveyard": a.generateGraveyardList,
 	} {
 		if list := a.viewsList[name]; list != nil {
 			generate(list)

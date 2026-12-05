@@ -83,8 +83,8 @@ func TestRecoveryResetsOnNeglectAndOverfeeding(t *testing.T) {
 	if p.Health != 50 {
 		t.Fatal("did not require a fresh recovery period")
 	}
-	p.Hunger = 0
-	a.feedTamagotchi(0)
+	p.Hunger = 20
+	a.feedTamagotchi(1)
 	if p.HealthyTicks != 0 || p.Health != 40 {
 		t.Fatal("overfeeding retained recovery credit")
 	}

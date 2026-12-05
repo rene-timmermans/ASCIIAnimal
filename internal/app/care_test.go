@@ -36,11 +36,10 @@ func TestHungerSpeedAnchorsAndProgress(t *testing.T) {
 func TestOverfeedingStarvationAndDeath(t *testing.T) {
 	a := testApp(t)
 	pet := a.currentTamagotchi
-	pet.Hunger = 0
-	a.startFeeding(0)
-	confirmFullMeal(t, a)
-	a.tickActivity(a.activity.started.Add(4 * time.Second))
-	if pet.Health != 90 || !strings.Contains(a.activity.message, "Overfed") {
+	pet.Hunger = 20
+	a.startFeeding(1) // Pizza is too large but the pet is hungry enough to eat.
+	a.finishFeeding()
+	if pet.Health != 90 || !strings.Contains(a.activity.message, "harmed") {
 		t.Fatal("overfeeding did not hurt")
 	}
 	a.closeActivity()
@@ -50,7 +49,7 @@ func TestOverfeedingStarvationAndDeath(t *testing.T) {
 	if pet.Health != 100 || pet.Hunger != 0 {
 		t.Fatal("exact meal caused damage")
 	}
-	pet.Hunger = 10
+	pet.Hunger = 11
 	a.feedTamagotchi(0)
 	if pet.Health != 95 {
 		t.Fatal("excess nutrition did not cause damage")
@@ -85,10 +84,9 @@ func TestOverfeedingStarvationAndDeath(t *testing.T) {
 	}
 	// Feeding can also kill, immediately, before the next time tick.
 	b := testApp(t)
-	b.currentTamagotchi.Hunger = 0
+	b.currentTamagotchi.Hunger = 11
 	b.currentTamagotchi.Health = 1
 	b.startFeeding(0)
-	confirmFullMeal(t, b)
 	b.finishFeeding()
 	if b.currentTamagotchi.IsAlive || !strings.Contains(b.activity.message, "passed away") {
 		t.Fatal("lethal overfeed did not kill")
@@ -184,7 +182,7 @@ func TestCareAnimationAndSingleCommit(t *testing.T) {
 					t.Fatal("wrong change effect")
 				}
 			case "sleep":
-				if pet.Energy != sleepOptions[tc.index].EnergyGain || pet.Health != min(100, 50+sleepOptions[tc.index].HealthGain) {
+				if !pet.Sleeping || pet.Energy != 0 || pet.Health != 50 {
 					t.Fatal("wrong sleep effect")
 				}
 			}

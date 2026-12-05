@@ -1,8 +1,14 @@
 package app
 
-import "time"
+import (
+	"github.com/rene-timmermans/asciianimal/internal/config"
+	"time"
+)
 
 type Tamagotchi struct {
+	Sleep            config.SleepState
+	Sleeping         bool
+	Died             time.Time
 	AgeTicks         int64
 	artHeightLimit   int  // temporary drawing budget, never saved
 	compactArt       bool // transient viewport choice; never part of a save
@@ -47,6 +53,7 @@ type GameEvent struct {
 }
 
 type Food struct {
+	Treat      bool
 	Name       string
 	Nutrition  int
 	Happiness  int

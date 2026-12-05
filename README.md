@@ -9,7 +9,7 @@ ASCIIAnimal is een fork van [Termagotchi](https://github.com/ezeoleaf/termagotch
 [Eze Olea Figueroa](https://github.com/ezeoleaf), gebaseerd op v0.2.0. De oorspronkelijke geschiedenis,
 naamsvermelding en MIT-licentie zijn behouden. Tot en met versie 0.4.3 heette het project TTYmagotchi.
 
-De huidige versie is **0.7.0**.
+De huidige versie is **0.8.0**.
 
 ## Wat het kan
 
@@ -25,8 +25,9 @@ De huidige versie is **0.7.0**.
 **Verzorging**
 
 - Voeren, spelen, slapen, wassen en verschonen, allemaal geanimeerd.
-- Een eigen wil: zit je huisdier vol, dan protesteert het met **Nee!** en vertelt het wat toch voeren aan
-  gezondheid kost; jij beslist of je doorzet. Is het nog niet moe, dan weigert het te slapen.
+- Een eigen wil: bij Honger 0–10% weigert je huisdier eten met **Nee!**. Boven 60% energie weigert het te slapen.
+- Slapen duurt echt tijd en geeft geleidelijk herstel. Je kunt het vroeg wakker maken; alleen de genoten rust telt.
+- Een begraafplaats bewaart overleden huisdieren, ook nadat je met een nieuw ei begint.
 - Gezondheid die afhangt van honger, overvoeren en hygiëne; goede zorg herstelt die weer, verwaarlozing
   laat zijn sporen na.
 
@@ -84,20 +85,21 @@ de gedetailleerde tekeningen; in een klein venster tekent ASCIIAnimal compacte v
 
 | Toets | Actie |
 |---|---|
-| Esc / Ctrl+S | Terug naar Status |
-| Ctrl+F | Voeren |
-| Ctrl+P | Spelen |
-| Ctrl+L | Slapen |
-| Ctrl+Y | Verzorging |
-| Ctrl+O | Opties: taal en tempo |
-| Ctrl+E | Gebeurtenissen |
-| Ctrl+H | Hulp en verzorgingstips |
-| Ctrl+R | Opnieuw beginnen met een nieuw ei (met bevestiging) |
-| Ctrl+C | Afsluiten: pauzeren of verder leven kiezen |
+| s / Esc / Ctrl+S | Terug naar Status |
+| f / Ctrl+F | Voeren |
+| p / Ctrl+P | Spelen |
+| z / Ctrl+L | Slapen |
+| y / Ctrl+Y | Verzorging |
+| o / Ctrl+O | Opties: taal en tempo |
+| e / Ctrl+E | Gebeurtenissen |
+| g / Ctrl+G | Begraafplaats |
+| h / Ctrl+H | Hulp en verzorgingstips |
+| r / Ctrl+R | Opnieuw beginnen met een nieuw ei (met bevestiging) |
+| q / Ctrl+C | Afsluiten: pauzeren of verder leven kiezen |
 
 Op het statusscherm kies je een balk en druk je op Enter: Honger opent Voeren, Geluk opent Spelen,
 Energie opent Slapen en Hygiëne de verzorging. Elk spelletje toont zijn eigen toetsen; Esc breekt een
-spelletje af zonder beloning of energiekosten.
+spelletje af zonder beloning of energiekosten. De lettertoetsen openen menu’s; tijdens spelletjes gelden de toetsen van het spel.
 
 ## Spelregels
 
@@ -112,22 +114,29 @@ spelletje af zonder beloning of energiekosten.
 
 Houd Geluk, Energie en hygiëne boven 40% en Honger onder 60%, dan herstelt je huisdier op normaal tempo
 één gezondheidspunt per 24 minuten. Een luierongelukje kost in één keer 35 punten; borstelen loopt in
-ongeveer zeven dagen van 100 naar 0. Overvoeren kost altijd gezondheid: vol zit je huisdier bij Honger 0,
-en dan kies je zelf tussen **Stoppen met voeren** en **Toch voeren**.
+ongeveer zeven dagen van 100 naar 0. Bij Honger 0–10% is voeren geblokkeerd. Ook daarboven kan een te grote
+portie gezondheid kosten. IJs en chocolade kosten bovendien 3 extra gezondheidspunten als het gewicht
+na de maaltijd boven 70 gram ligt. Spelletjes helpen het gewicht te verlagen.
 
-De levensfasen volgen gesimuleerde speldagen: ei (dag 0), kuiken (1), baby (2), peuter (3), jong (4),
-kind (5), voortiener (7), tiener (9), adolescent (12) en volwassen (14). Het tempo in Opties bepaalt hoe
-snel dat gaat: op 50% (standaard) duurt een speldag 24 uur en gaat Honger in acht uur van vol naar
+De levensfasen volgen de spelklok: ei (0), kuiken (10 minuten), baby (1 uur), peuter (4 uur), jong (8 uur),
+kind (1 dag), voortiener (2 dagen), tiener (4 dagen), adolescent (7 dagen) en volwassen (10 dagen).
+De tien tekeningen blijven behouden; vanaf fase 5 duurt elke volgende stap langer. Bestaande huisdieren
+houden hun opgebouwde leeftijd en kunnen bij de update direct een volgende fase bereiken.
+Het tempo in Opties bepaalt hoe snel dat gaat: op 50% (standaard) duurt een speldag 24 uur en gaat Honger in acht uur van vol naar
 uitgehongerd. Bij afsluiten met Ctrl+C kies je of je diertje **verder leeft** of **pauzeert**.
 Bij verder leven telt de tijd dat het spel gesloten is mee, met het opgeslagen tempo.
 Er hoeft geen achtergrondproces te blijven draaien: die tijd wordt bij terugkomst verwerkt.
-Bij pauzeren blijven leeftijd en behoeften gelijk tot de volgende sessie. Esc of Annuleren
+Slapen duurt bij normaal tempo 30 minuten, 2, 6 of 8 uur; de ingestelde snelheid schaalt die tijden mee.
+Tijdens het slapen blijft het dier met gesloten ogen en Zzz bewegen en zie je de resterende tijd.
+Andere verzorging wacht tot het wakker is; met **z** open je het slaapmenu om het eerder wakker te maken.
+Gezondheid herstelt alleen als de behoeften voldoende zijn verzorgd: slapen voorkomt geen schade door
+honger of vuil. Bij pauzeren blijven leeftijd, behoeften en resterende slaaptijd gelijk tot de volgende sessie. Esc of Annuleren
 in de afsluitvraag brengt je terug naar het spel.
 
 Je huisdier en instellingen staan versleuteld en met integriteitscontrole in
 `~/.config/asciianimal/config.yml`. Handmatig gewijzigde saves worden geweigerd;
 het spel begint dan niet stilzwijgend opnieuw. Maak voor herstel altijd een back-up van
-**config.yml én .save-key samen**. Verwijder of wijzig de sleutel niet. Oudere versies kunnen deze beveiligde save niet lezen.
+**config.yml én .save-key samen**. Verwijder of wijzig de sleutel niet. Versies vóór 0.7 kunnen deze beveiligde save niet lezen.
 
 Een bestaande leesbare save wordt bij de eerste keer opslaan eenmalig overgenomen,
 met een kopie in `config.yml.legacy-backup`. Ook een save van TTYmagotchi of het
@@ -141,6 +150,12 @@ ASCIIAnimal is er in het Engels, Nederlands, Frans, Spaans en Duits. Kies een an
 (Ctrl+O); de keuze geldt meteen en wordt met je huisdier bewaard.
 
 ## Wat er nieuw is
+
+**[0.8.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.0)** Echt slapen met geleidelijk herstel, voer weigeren bij Honger 0–10%,
+gezondheidsschade door snoep bij overgewicht, een blijvende begraafplaats, letterbediening en een kortere
+hulpbalk. Tien groeifasen met een sneller begin en langere latere fasen, tot volwassen op speldag 10.
+Deze ideeën zijn afzonderlijk uitgewerkt binnen ASCIIAnimal, geïnspireerd op de verbeteringen van
+[Termagotchi](https://github.com/ezeoleaf/termagotchi/pull/9); er is geen rechtstreekse merge uitgevoerd.
 
 **[0.7.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.7.0)** Beveiligde opslag, afscherming van testdiertjes en bij
 afsluiten kiezen of je diertje pauzeert of verder leeft.
