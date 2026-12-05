@@ -9,3 +9,9 @@ for later changes. Local edits, tests and commits may proceed within the request
 
 Preserve attribution to https://github.com/ezeoleaf/termagotchi and its MIT license.
 Never commit personal pet saves, credentials, or generated local build directories.
+
+# Local builds
+
+Keep `bin/asciianimal` suitable for normal play: build it without `-race`.
+Put race-instrumented test executables in a separate path under the workspace
+(e.g. `.work/asciianimal-race`) so they cannot replace the normal local game.

@@ -51,9 +51,12 @@ func poseFrame(rows []string, size artSize) []string {
 	}
 	return framed
 }
+
+var templatePlaceholders = strings.NewReplacer("{b}", "^", "{e}", "o", "{m}", "w", "{c}", " ", "{p}", "_", "{t}", ")", "{a}", ")")
+
 func frameTemplate(rows []string, size artSize) []string {
 	visible := make([]string, len(rows))
-	replacer := strings.NewReplacer("{b}", "^", "{e}", "o", "{m}", "w", "{c}", " ", "{p}", "_", "{t}", ")", "{a}", ")")
+	replacer := templatePlaceholders
 	width := 0
 	for i, row := range rows {
 		visible[i] = replacer.Replace(row)

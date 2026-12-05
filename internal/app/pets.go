@@ -291,9 +291,10 @@ func animalPose(t Tamagotchi, kind string, frame int) []string {
 		model.lines = lines
 	}
 	rows := make([]string, len(model.lines))
+	replacer := strings.NewReplacer("{b}", emotion.rightBrow(), "{e}", eyes, "{m}", mouth, "{c}", " ", "{p}", paw, "{t}", tail, "{a}", ear)
 	for i, line := range model.lines {
 		line = strings.Replace(line, "{b}", emotion.brow, 1)
-		rows[i] = strings.NewReplacer("{b}", emotion.rightBrow(), "{e}", eyes, "{m}", mouth, "{c}", " ", "{p}", paw, "{t}", tail, "{a}", ear).Replace(line)
+		rows[i] = replacer.Replace(line)
 		if aaStyleArt(t) && t.Species == "cat" && tail != ")" {
 			// The AA cat's tail ends in つ with nothing after it; a flick lifts
 			// the tip to ノ, which is just as wide, so nothing shifts.

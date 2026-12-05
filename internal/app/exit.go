@@ -19,6 +19,7 @@ func (a *App) showExitModal() {
 	focus := a.TApp.GetFocus()
 	restore := func() {
 		a.modal = nil
+		a.trackModal(false)
 		a.cancelExit = nil
 		a.TApp.SetRoot(previous, true)
 		if focus != nil {
@@ -41,6 +42,7 @@ func (a *App) showExitModal() {
 		a.TApp.Stop()
 	})
 	a.modal = modal
+	a.trackModal(true)
 	a.cancelExit = restore
 	a.TApp.SetRoot(modal, true).SetFocus(modal)
 }

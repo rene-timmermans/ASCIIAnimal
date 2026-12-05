@@ -9,7 +9,7 @@ ASCIIAnimal is een fork van [Termagotchi](https://github.com/ezeoleaf/termagotch
 [Eze Olea Figueroa](https://github.com/ezeoleaf), gebaseerd op v0.2.0. De oorspronkelijke geschiedenis,
 naamsvermelding en MIT-licentie zijn behouden. Tot en met versie 0.4.3 heette het project TTYmagotchi.
 
-De huidige versie is **0.8.0**.
+De huidige versie is **0.8.1**.
 
 ## Wat het kan
 
@@ -150,6 +150,10 @@ ASCIIAnimal is er in het Engels, Nederlands, Frans, Spaans en Duits. Kies een an
 (Ctrl+O); de keuze geldt meteen en wordt met je huisdier bewaard.
 
 ## Wat er nieuw is
+
+**[0.8.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.1)** Lager CPU-gebruik bij grote huisdieren:
+alleen gewijzigde beelden worden opnieuw getekend en rustige menu’s stoppen met voortdurend verversen.
+De bestaande tekeningen, animatietiming en spelklok blijven behouden.
 
 **[0.8.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.0)** Echt slapen met geleidelijk herstel, voer weigeren bij Honger 0–10%,
 gezondheidsschade door snoep bij overgewicht, een blijvende begraafplaats, letterbediening en een kortere
