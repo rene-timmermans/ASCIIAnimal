@@ -1,5 +1,7 @@
 # ASCIIAnimal
 
+**Nederlands** · [English](README.en.md)
+
 <img src="packaging/icons/asciianimal-256.png" width="64" alt="ASCIIAnimal-icoon">
 
 Een geanimeerd virtueel huisdier in je terminal. Broed een mysterieus ei uit en zorg voor een nieuw huisdier,
