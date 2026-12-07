@@ -2,6 +2,14 @@ name: Native packages and release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build and publish
+        required: true
+        type: string
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 permissions:
   contents: read
 jobs:
@@ -9,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -18,7 +28,7 @@ jobs:
           python3 scripts/launcher_test.py
       - name: Verify release and build static executable
         run: |
-          test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+          test "$RELEASE_TAG" = "v$(cat VERSION)"
           test -f "docs/releases/$(cat VERSION).md"
           go test -race ./...
           go vet ./...
@@ -54,6 +64,8 @@ jobs:
             arch) pacman-key --init && pacman-key --populate archlinux && pacman -Sy --noconfirm archlinux-keyring && pacman -Syu --noconfirm --needed base-devel git python ;;
           esac
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
       - uses: actions/download-artifact@v4
         with:
           name: bundle
@@ -101,6 +113,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
       - uses: actions/download-artifact@v4
         with:
           path: downloads
@@ -112,4 +126,4 @@ jobs:
           cd downloads
           sha256sum * > SHA256SUMS
           cd ..
-          gh release create "$GITHUB_REF_NAME" downloads/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "ASCIIAnimal $(cat VERSION)" --notes-file "docs/releases/$(cat VERSION).md"
+          gh release create "$RELEASE_TAG" downloads/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "ASCIIAnimal $(cat VERSION)" --notes-file "docs/releases/$(cat VERSION).md"
