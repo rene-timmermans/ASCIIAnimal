@@ -11,7 +11,7 @@ ASCIIAnimal is a fork of [Termagotchi](https://github.com/ezeoleaf/termagotchi) 
 [Eze Olea Figueroa](https://github.com/ezeoleaf), based on v0.2.0. The original history,
 attribution and MIT licence are preserved. Up to and including version 0.4.3, the project was called TTYmagotchi.
 
-The current version is **0.8.1**.
+The current version is **0.8.2**.
 
 ## What it does
 
@@ -151,6 +151,8 @@ ASCIIAnimal is available in English, Dutch, French, Spanish and German. Choose a
 **Options** (Ctrl+O); it takes effect immediately and is saved with your pet.
 
 ## What's new
+
+**[0.8.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.2)** New application icon in all Linux packages.
 
 **[0.8.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.1)** Lower CPU use with large pets:
 only changed frames are redrawn, and quiet menus stop refreshing continuously.
