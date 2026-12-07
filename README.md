@@ -11,7 +11,7 @@ ASCIIAnimal is een fork van [Termagotchi](https://github.com/ezeoleaf/termagotch
 [Eze Olea Figueroa](https://github.com/ezeoleaf), gebaseerd op v0.2.0. De oorspronkelijke geschiedenis,
 naamsvermelding en MIT-licentie zijn behouden. Tot en met versie 0.4.3 heette het project TTYmagotchi.
 
-De huidige versie is **0.8.3**.
+De huidige versie is **0.8.4**.
 
 ## Wat het kan
 
@@ -50,6 +50,19 @@ Download het pakket voor jouw distributie bij de nieuwste
 alles wat ASCIIAnimal nodig heeft automatisch mee, ook de lettertypen waarin de dieren getekend zijn
 (DejaVu Sans Mono, Noto Sans CJK en Noto Color Emoji). Daarna staat ASCIIAnimal in het menu (Spellen),
 of start je het in een terminal met `asciianimal`.
+
+De menustarter `asciianimal-launch` opent een eigen terminalvenster. Hij volgt de terminalkeuze van
+`xdg-terminal-exec` als dat beschikbaar is, anders de KDE- of GNOME-instelling, de variabele `TERMINAL`
+of een beschikbare terminal. Konsole, Kitty, Foot, Alacritty en Xfce Terminal krijgen waar mogelijk
+het ASCIIAnimal-icoon of een eigen vensteridentiteit. Andere terminals starten met hun normale icoon.
+Met `ASCIIANIMAL_TERMINAL=kitty asciianimal-launch` kun je de keuze expliciet instellen; de waarde is
+één programmanaam of volledig pad, zonder extra shellargumenten. Starten via `asciianimal` blijft
+het spel in je huidige terminal openen.
+
+Konsole kan onder native Wayland alsnog onder het terminalicoon verschijnen. In KDE kun je dan een
+vensterregel maken die zowel Konsole als de venstertitel `ASCIIAnimal` herkent en de desktopbestandsnaam
+op `asciianimal` zet. Zo blijft de regel beperkt tot het spel. Een eigen taakbalkicoon hangt af van
+ondersteuning door de terminal en de desktop.
 
 Voer het installatiecommando uit in de downloadmap en vervang `<versie>` door het versienummer op het pakket.
 
@@ -152,6 +165,8 @@ ASCIIAnimal is er in het Engels, Nederlands, Frans, Spaans en Duits. Kies een an
 (Ctrl+O); de keuze geldt meteen en wordt met je huisdier bewaard.
 
 ## Wat er nieuw is
+
+**[0.8.4](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.4)** Een eigen menustarter met terminalkeuze en ondersteuning voor het programma-icoon in de taakbalk.
 
 **[0.8.3](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.3)** Bijgewerkt programma-icoon met een gecorrigeerde blik van de kat.
 

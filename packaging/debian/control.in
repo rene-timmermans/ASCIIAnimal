@@ -5,7 +5,7 @@ Priority: optional
 Architecture: amd64
 Maintainer: Rene Timmermans <352420374+rene-timmermans@users.noreply.github.com>
 Homepage: https://github.com/rene-timmermans/asciianimal
-Depends: fonts-dejavu-core, fonts-noto-cjk, fonts-noto-color-emoji
+Depends: bash, fonts-dejavu-core, fonts-noto-cjk, fonts-noto-color-emoji
 Conflicts: ttymagotchi
 Replaces: ttymagotchi
 Provides: ttymagotchi

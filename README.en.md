@@ -11,7 +11,7 @@ ASCIIAnimal is a fork of [Termagotchi](https://github.com/ezeoleaf/termagotchi) 
 [Eze Olea Figueroa](https://github.com/ezeoleaf), based on v0.2.0. The original history,
 attribution and MIT licence are preserved. Up to and including version 0.4.3, the project was called TTYmagotchi.
 
-The current version is **0.8.3**.
+The current version is **0.8.4**.
 
 ## What it does
 
@@ -48,6 +48,18 @@ Download the package for your distribution from the latest
 installs everything ASCIIAnimal needs, including the fonts used to draw the animals
 (DejaVu Sans Mono, Noto Sans CJK and Noto Color Emoji). Then open ASCIIAnimal from the Games menu,
 or run `asciianimal` in a terminal.
+
+The menu launcher `asciianimal-launch` opens a separate terminal window. It follows the terminal selected
+by `xdg-terminal-exec` when available, otherwise the KDE or GNOME setting, the `TERMINAL` variable,
+or an available terminal. Konsole, Kitty, Foot, Alacritty and Xfce Terminal receive the ASCIIAnimal
+icon or a separate window identity where supported. Other terminals keep their usual icon.
+Use `ASCIIANIMAL_TERMINAL=kitty asciianimal-launch` to override the choice; the value is one executable
+name or full path, without extra shell arguments. Running `asciianimal` still opens the game in
+your current terminal.
+
+Konsole on native Wayland may still appear under the terminal icon. In KDE, you can add a window rule
+matching both Konsole and the `ASCIIAnimal` window title, and set its desktop file name to `asciianimal`.
+This keeps the rule specific to the game. A separate taskbar icon depends on terminal and desktop support.
 
 Run the installation command in your downloads folder and replace `<version>` with the version number on the package.
 
@@ -151,6 +163,8 @@ ASCIIAnimal is available in English, Dutch, French, Spanish and German. Choose a
 **Options** (Ctrl+O); it takes effect immediately and is saved with your pet.
 
 ## What's new
+
+**[0.8.4](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.4)** A dedicated menu launcher with terminal selection and application identity for the taskbar icon.
 
 **[0.8.3](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.3)** Updated application icon with corrected eye alignment.
 

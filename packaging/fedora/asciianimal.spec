@@ -9,6 +9,7 @@ Source0: asciianimal-%{version}-linux-amd64.tar.gz
 ExclusiveArch: x86_64
 AutoReqProv: no
 # Fonts for the AA-style pets: symbols, katakana/full-width strokes, emoji.
+Requires: bash
 Requires: dejavu-sans-mono-fonts
 Requires: (google-noto-sans-cjk-vf-fonts or google-noto-sans-cjk-fonts)
 Requires: google-noto-color-emoji-fonts
@@ -32,6 +33,7 @@ sh packaging/stage.sh %{buildroot}
 
 %files
 /usr/bin/asciianimal
+/usr/bin/asciianimal-launch
 /usr/share/applications/asciianimal.desktop
 /usr/share/icons/hicolor/*/apps/asciianimal.png
 %license /usr/share/licenses/asciianimal/LICENSE

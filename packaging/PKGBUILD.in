@@ -8,7 +8,7 @@ license=('MIT')
 # Fonts for the AA-style pets: DejaVu Sans Mono for symbols such as the
 # guinea pig's ⋂ ears, Noto CJK for katakana and full-width strokes, and a
 # colour emoji font for food, icons and tears.
-depends=('ttf-dejavu' 'noto-fonts-cjk' 'noto-fonts-emoji')
+depends=('bash' 'ttf-dejavu' 'noto-fonts-cjk' 'noto-fonts-emoji')
 # Formerly packaged as ttymagotchi: installing ASCIIAnimal replaces it.
 conflicts=('ttymagotchi')
 replaces=('ttymagotchi')

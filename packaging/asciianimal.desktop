@@ -2,8 +2,9 @@
 Type=Application
 Name=ASCIIAnimal
 Comment=An animated virtual pet for your terminal
-Exec=asciianimal
+Exec=asciianimal-launch
 Icon=asciianimal
-Terminal=true
+Terminal=false
+StartupWMClass=asciianimal
 Categories=Game;Simulation;
 Keywords=pet;tamagotchi;terminal;ascii;

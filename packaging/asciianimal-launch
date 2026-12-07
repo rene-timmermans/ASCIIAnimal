@@ -1,0 +1,99 @@
+#!/bin/bash
+# Start the game in its own terminal window. Never evaluate terminal settings
+# as shell code: executable names and all game arguments remain separate.
+set -u
+
+game_args=("$@")
+
+# Add terminal-specific identity options before the terminal's existing argv.
+# The caller supplies the execution separator (-e, --, ...) and game command.
+launch() {
+    local terminal=$1
+    shift
+    case ${terminal##*/} in
+        konsole)
+            exec "$terminal" --separate --desktopfile asciianimal \
+                -p Icon=asciianimal -p LocalTabTitleFormat=ASCIIAnimal "$@" ;;
+        kitty)
+            exec "$terminal" --class asciianimal --title ASCIIAnimal "$@" ;;
+        foot|footclient)
+            exec "$terminal" --app-id=asciianimal --title=ASCIIAnimal "$@" ;;
+        alacritty)
+            exec "$terminal" --class asciianimal,asciianimal --title ASCIIAnimal "$@" ;;
+        xfce4-terminal)
+            exec "$terminal" --disable-server --class=asciianimal \
+                --icon=asciianimal --title=ASCIIAnimal "$@" ;;
+        *) exec "$terminal" "$@" ;;
+    esac
+}
+
+launch_executable() {
+    local terminal=$1
+    if ! command -v "$terminal" >/dev/null 2>&1; then
+        printf 'ASCIIAnimal: terminal executable not found: %s\n' "$terminal" >&2
+        exit 1
+    fi
+    case ${terminal##*/} in
+        gnome-terminal|kgx) launch "$terminal" -- asciianimal "${game_args[@]}" ;;
+        xfce4-terminal) launch "$terminal" -x asciianimal "${game_args[@]}" ;;
+        *) launch "$terminal" -e asciianimal "${game_args[@]}" ;;
+    esac
+}
+
+# Optional executable override (a name or full path, without shell arguments).
+if [[ -n ${ASCIIANIMAL_TERMINAL:-} ]]; then
+    launch_executable "$ASCIIANIMAL_TERMINAL"
+fi
+
+# Let the standard selector preserve user configuration, desktop Exec arguments
+# and the terminal's own execution separator. NUL delimiters preserve spaces.
+if command -v xdg-terminal-exec >/dev/null 2>&1; then
+    terminal_cmd=()
+    mapfile -d '' -t terminal_cmd < <(xdg-terminal-exec \
+        --app-id=asciianimal --title=ASCIIAnimal '--print-cmd=\0' \
+        -- asciianimal "${game_args[@]}" 2>/dev/null)
+    if [[ ${#terminal_cmd[@]} -gt 0 ]] && command -v "${terminal_cmd[0]}" >/dev/null 2>&1; then
+        launch "${terminal_cmd[@]}"
+    fi
+fi
+
+# Older KDE installations may not provide xdg-terminal-exec yet.
+if [[ :${XDG_CURRENT_DESKTOP:-}: == *:KDE:* ]]; then
+    for reader in kreadconfig6 kreadconfig5; do
+        if command -v "$reader" >/dev/null 2>&1; then
+            terminal=$("$reader" --file kdeglobals --group General --key TerminalApplication)
+            if [[ -n $terminal ]]; then
+                launch_executable "$terminal"
+            fi
+            break
+        fi
+    done
+    if command -v konsole >/dev/null 2>&1; then
+        launch_executable konsole
+    fi
+fi
+
+# Older GNOME installations store their default terminal in GSettings.
+if [[ :${XDG_CURRENT_DESKTOP:-}: == *:GNOME:* ]] && command -v gsettings >/dev/null 2>&1; then
+    terminal=$(gsettings get org.gnome.desktop.default-applications.terminal exec 2>/dev/null || :)
+    terminal=${terminal#\'}
+    terminal=${terminal%\'}
+    if [[ -n $terminal ]]; then
+        launch_executable "$terminal"
+    fi
+fi
+
+# Respect an explicitly configured terminal, and Debian's terminal alternative.
+if [[ -n ${TERMINAL:-} ]]; then
+    launch_executable "$TERMINAL"
+fi
+if command -v x-terminal-emulator >/dev/null 2>&1; then
+    launch_executable x-terminal-emulator
+fi
+for terminal in gnome-terminal kgx xfce4-terminal foot kitty alacritty konsole xterm; do
+    if command -v "$terminal" >/dev/null 2>&1; then
+        launch_executable "$terminal"
+    fi
+done
+printf 'ASCIIAnimal: no terminal found; run asciianimal in a terminal.\n' >&2
+exit 1
