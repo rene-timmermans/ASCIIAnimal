@@ -11,7 +11,7 @@ ASCIIAnimal is een fork van [Termagotchi](https://github.com/ezeoleaf/termagotch
 [Eze Olea Figueroa](https://github.com/ezeoleaf), gebaseerd op v0.2.0. De oorspronkelijke geschiedenis,
 naamsvermelding en MIT-licentie zijn behouden. Tot en met versie 0.4.3 heette het project TTYmagotchi.
 
-De huidige versie is **0.8.2**.
+De huidige versie is **0.8.3**.
 
 ## Wat het kan
 
@@ -152,6 +152,8 @@ ASCIIAnimal is er in het Engels, Nederlands, Frans, Spaans en Duits. Kies een an
 (Ctrl+O); de keuze geldt meteen en wordt met je huisdier bewaard.
 
 ## Wat er nieuw is
+
+**[0.8.3](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.3)** Bijgewerkt programma-icoon met een gecorrigeerde blik van de kat.
 
 **[0.8.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.2)** Nieuw programma-icoon in alle Linux-pakketten.
 
