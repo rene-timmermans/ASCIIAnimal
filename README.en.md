@@ -11,7 +11,7 @@ ASCIIAnimal is a fork of [Termagotchi](https://github.com/ezeoleaf/termagotchi) 
 [Eze Olea Figueroa](https://github.com/ezeoleaf), based on v0.2.0. The original history,
 attribution and MIT licence are preserved. Up to and including version 0.4.3, the project was called TTYmagotchi.
 
-The current version is **0.8.4**.
+The current version is **0.8.5**.
 
 ## What it does
 
@@ -164,6 +164,8 @@ ASCIIAnimal is available in English, Dutch, French, Spanish and German. Choose a
 **Options** (Ctrl+O); it takes effect immediately and is saved with your pet.
 
 ## What's new
+
+**[0.8.5](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.5)** The egg hatches after 30 game minutes. The hatchling, baby and toddler stages also last longer. Existing pets keep the stage they have reached.
 
 **[0.8.4](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.4)** A dedicated menu launcher with terminal selection and application identity for the taskbar icon.
 
