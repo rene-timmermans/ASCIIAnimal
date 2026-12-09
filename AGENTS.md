@@ -10,6 +10,12 @@ for later changes. Local edits, tests and commits may proceed within the request
 Preserve attribution to https://github.com/ezeoleaf/termagotchi and its MIT license.
 Never commit personal pet saves, credentials, or generated local build directories.
 
+# Public descriptions
+
+Keep the README files, package descriptions and release notes spoiler-free. Describe gameplay
+changes in general terms. Let players discover the timings, stages, characters and outcomes in
+the game. Keep gameplay screenshots and galleries out of the public introductions.
+
 # Local builds
 
 Keep `bin/asciianimal` suitable for normal play: build it without `-race`.

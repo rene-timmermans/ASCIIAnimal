@@ -18,8 +18,7 @@ Obsoletes: ttymagotchi < 0.5.0
 Provides: ttymagotchi = %{version}-%{release}
 
 %description
-Hatch a mystery egg and raise what comes out through ten life stages, with
-animated care and eight minigames.
+Care for a virtual pet drawn in the style of Japanese ASCII art.
 Fork of Termagotchi by Eze Olea Figueroa.
 
 %prep

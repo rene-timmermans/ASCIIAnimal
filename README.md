@@ -4,44 +4,14 @@
 
 <img src="packaging/icons/asciianimal-256.png" width="64" alt="ASCIIAnimal-icoon">
 
-Een geanimeerd virtueel huisdier in je terminal. Broed een mysterieus ei uit en zorg voor een nieuw huisdier,
-van ei tot volwassen, getekend in de ronde stijl van Japanse ASCII-art.
+Zorg voor een virtueel huisdier in je terminal, getekend in de stijl van Japanse ASCII-art.
+Je bedient het spel met het toetsenbord en kunt het in je eigen tempo spelen.
 
 ASCIIAnimal is een fork van [Termagotchi](https://github.com/ezeoleaf/termagotchi) van
 [Eze Olea Figueroa](https://github.com/ezeoleaf), gebaseerd op v0.2.0. De oorspronkelijke geschiedenis,
 naamsvermelding en MIT-licentie zijn behouden. Tot en met versie 0.4.3 heette het project TTYmagotchi.
 
 De huidige versie is **0.8.5**.
-
-## Wat het kan
-
-**Je huisdier**
-
-- Een geheimzinnig ei waarvan niemand weet wat erin zit, tot het uitkomt.
-- Een lang leven met tien levensfasen; houd het lang genoeg vol en zie je huisdier veranderen.
-- Getekend met tekens in de ronde stijl van Japanse ASCII-art, met een eigen karakter en een gezicht dat
-  laat zien hoe het zich voelt.
-- Levendig, ook als je niets doet; met een willekeurige naam uit de honderd meest gegeven Nederlandse
-  voornamen.
-
-**Verzorging**
-
-- Voeren, spelen, slapen, wassen en verschonen, allemaal geanimeerd.
-- Een eigen wil: bij Honger 0–10% weigert je huisdier eten met **Nee!**. Boven 60% energie weigert het te slapen.
-- Slapen duurt echt tijd en geeft geleidelijk herstel. Je kunt het vroeg wakker maken; alleen de genoten rust telt.
-- Een begraafplaats bewaart overleden huisdieren, ook nadat je met een nieuw ei begint.
-- Gezondheid die afhangt van honger, overvoeren en hygiëne; goede zorg herstelt die weer, verwaarlozing
-  laat zijn sporen na.
-
-**Spelletjes**
-
-- Acht eigen minispelletjes, van bal vangen en rennen tot zingen, tekenen en verstoppertje. Hoe beter je
-  speelt, hoe groter de beloning.
-
-**Bediening**
-
-- Volledig met het toetsenbord: menu's met pijltjes en Enter, statusbalken per procent, een
-  gebeurtenissenlog en de keuze om je diertje te laten doorleven of te pauzeren.
 
 ## Installeren
 
@@ -107,47 +77,17 @@ de gedetailleerde tekeningen; in een klein venster tekent ASCIIAnimal compacte v
 | y / Ctrl+Y | Verzorging |
 | o / Ctrl+O | Opties: taal en tempo |
 | e / Ctrl+E | Gebeurtenissen |
-| g / Ctrl+G | Begraafplaats |
 | h / Ctrl+H | Hulp en verzorgingstips |
-| r / Ctrl+R | Opnieuw beginnen met een nieuw ei (met bevestiging) |
+| r / Ctrl+R | Opnieuw beginnen (met bevestiging) |
 | q / Ctrl+C | Afsluiten: pauzeren of verder leven kiezen |
 
-Op het statusscherm kies je een balk en druk je op Enter: Honger opent Voeren, Geluk opent Spelen,
-Energie opent Slapen en Hygiëne de verzorging. Elk spelletje toont zijn eigen toetsen; Esc breekt een
-spelletje af zonder beloning of energiekosten. De lettertoetsen openen menu’s; tijdens spelletjes gelden de toetsen van het spel.
+Gebruik de pijltjes om door het menu te gaan en Enter om een optie te kiezen.
+Met **h** open je de hulp in het spel.
 
-## Spelregels
+## Opslaan en afsluiten
 
-| Waarde | Betekenis |
-|---|---|
-| Honger | 0% is vol, 100% is uitgehongerd. Voer voordat het 90% bereikt. |
-| Geluk | Speel spelletjes; de gezichtsuitdrukking wordt droeviger als dit daalt. |
-| Gezondheid | Bij 0% sterft je huisdier. Overvoeren, honger en slechte hygiëne kosten gezondheid. |
-| Energie | Slapen vult dit aan. Boven 60% weigert je huisdier te slapen. |
-| Hygiëne | Netheid plus luier (fase 1–3) of borstelen (vanaf fase 4). |
-| Herstel | Of de zorg goed genoeg is om gezondheid langzaam terug te winnen. |
-
-Houd Geluk, Energie en hygiëne boven 40% en Honger onder 60%, dan herstelt je huisdier op normaal tempo
-één gezondheidspunt per 24 minuten. Een luierongelukje kost in één keer 35 punten; borstelen loopt in
-ongeveer zeven dagen van 100 naar 0. Bij Honger 0–10% is voeren geblokkeerd. Ook daarboven kan een te grote
-portie gezondheid kosten. IJs en chocolade kosten bovendien 3 extra gezondheidspunten als het gewicht
-na de maaltijd boven 70 gram ligt. Spelletjes helpen het gewicht te verlagen.
-
-Het ei komt na 30 spelminuten uit. Daarna duurt *pas uitgekomen* 1 uur en 30 minuten,
-*baby* 5 uur en *peuter* 8 uur. Na in totaal 15 speluren begint de fase *kleintje*.
-Die duurt 16 uur, gevolgd door *kind* (1 dag), *prepuber* (2 dagen), *tiener* (3 dagen)
-en *jongvolwassene* (3 dagen). Je dier is volwassen na in totaal 10 speldagen en 7 uur.
-Bestaande huisdieren behouden hun leeftijd en de fase die ze al hebben bereikt.
-Het tempo in Opties bepaalt hoe snel dat gaat: op 50% (standaard) duurt een speldag 24 uur en gaat Honger in acht uur van vol naar
-uitgehongerd. Bij afsluiten met Ctrl+C kies je of je diertje **verder leeft** of **pauzeert**.
-Bij verder leven telt de tijd dat het spel gesloten is mee, met het opgeslagen tempo.
-Er hoeft geen achtergrondproces te blijven draaien: die tijd wordt bij terugkomst verwerkt.
-Slapen duurt bij normaal tempo 30 minuten, 2, 6 of 8 uur; de ingestelde snelheid schaalt die tijden mee.
-Tijdens het slapen blijft het dier met gesloten ogen en Zzz bewegen en zie je de resterende tijd.
-Andere verzorging wacht tot het wakker is; met **z** open je het slaapmenu om het eerder wakker te maken.
-Gezondheid herstelt alleen als de behoeften voldoende zijn verzorgd: slapen voorkomt geen schade door
-honger of vuil. Bij pauzeren blijven leeftijd, behoeften en resterende slaaptijd gelijk tot de volgende sessie. Esc of Annuleren
-in de afsluitvraag brengt je terug naar het spel.
+Bij het afsluiten kies je of het spel pauzeert of verdergaat terwijl het venster gesloten is.
+Bij de volgende start wordt die keuze toegepast.
 
 Je huisdier en instellingen staan versleuteld en met integriteitscontrole in
 `~/.config/asciianimal/config.yml`. Handmatig gewijzigde saves worden geweigerd;
@@ -167,35 +107,26 @@ ASCIIAnimal is er in het Engels, Nederlands, Frans, Spaans en Duits. Kies een an
 
 ## Wat er nieuw is
 
-**[0.8.5](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.5)** Het ei komt na 30 spelminuten uit. Ook de fasen pas uitgekomen, baby en peuter duren langer. Bestaande dieren behouden hun bereikte fase.
+**[0.8.5](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.5)** Kleine aanpassingen aan het spelverloop.
 
 **[0.8.4](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.4)** Een eigen menustarter met terminalkeuze en ondersteuning voor het programma-icoon in de taakbalk.
 
-**[0.8.3](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.3)** Bijgewerkt programma-icoon met een gecorrigeerde blik van de kat.
+**[0.8.3](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.3)** Details van het programma-icoon gecorrigeerd.
 
 **[0.8.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.2)** Nieuw programma-icoon in alle Linux-pakketten.
 
-**[0.8.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.1)** Lager CPU-gebruik bij grote huisdieren:
-alleen gewijzigde beelden worden opnieuw getekend en rustige menu’s stoppen met voortdurend verversen.
-De bestaande tekeningen, animatietiming en spelklok blijven behouden.
+**[0.8.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.1)** Lager CPU-gebruik door minder vaak het terminalvenster te verversen.
 
-**[0.8.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.0)** Echt slapen met geleidelijk herstel, voer weigeren bij Honger 0–10%,
-gezondheidsschade door snoep bij overgewicht, een blijvende begraafplaats, letterbediening en een kortere
-hulpbalk. Tien groeifasen met een sneller begin en langere latere fasen, tot volwassen op speldag 10.
-Deze ideeën zijn afzonderlijk uitgewerkt binnen ASCIIAnimal, geïnspireerd op de verbeteringen van
-[Termagotchi](https://github.com/ezeoleaf/termagotchi/pull/9); er is geen rechtstreekse merge uitgevoerd.
+**[0.8.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.0)** Nieuwe sneltoetsen, een kortere hulpbalk en verbeteringen aan het spelverloop. Geïnspireerd op verbeteringen in [Termagotchi](https://github.com/ezeoleaf/termagotchi/pull/9).
 
 **[0.7.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.7.0)** Beveiligde opslag, afscherming van testdiertjes en bij
 afsluiten kiezen of je diertje pauzeert of verder leeft.
 
-**[0.6.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.6.2)** De borstel is weer
-te zien en het voer gaat nu echt de mond in.
+**[0.6.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.6.2)** Enkele animatiefouten verholpen.
 
-**[0.6.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.6.1)** Een van de huisdieren
-ziet er in zijn jongste stadia netter uit.
+**[0.6.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.6.1)** Een tekening bijgewerkt.
 
-**[0.6.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.6.0)** Een levendiger huisdier:
-het beweegt in rust op zijn eigen manier, knippert geleidelijk en eet zijn voer echt op.
+**[0.6.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.6.0)** Vloeiendere animaties.
 
 **[0.5.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.5.1)** Het juiste versienummer
 bij installeren met `go install`.
@@ -203,24 +134,15 @@ bij installeren met `go install`.
 **[0.5.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.5.0)** TTYmagotchi heet voortaan
 ASCIIAnimal. Het nieuwe pakket vervangt het oude en je huisdier verhuist automatisch mee.
 
-**[0.4.3](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.3)** Na een volle maaltijd
-blijft je huisdier een tijdje verzadigd, zonder spelletjes gaat het zich langzaam vervelen, en een
-duidelijker programma-icoon.
+**[0.4.3](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.3)** Aanpassingen aan het spelverloop en een duidelijker programma-icoon.
 
-**[0.4.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.2)** Eerlijkere verzorging:
-je huisdier laat zien wat eraan scheelt en wordt steeds droeviger voordat het in gevaar komt; niet voeren
-wordt hard afgestraft, een vies huisdier wordt langzaam ziek, en bij overlijden zie je waaraan.
+**[0.4.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.2)** Het statusscherm en het logboek geven duidelijkere feedback.
 
-**[0.4.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.1)** Het speltempo is
-instelbaar tussen 40% en 60%, zodat een huisdier opgroeien echt dagen geduldige zorg vraagt.
+**[0.4.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.1)** Het instelbare speltempo en de bijbehorende hulptekst zijn bijgewerkt.
 
-**[0.4.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.0)** Alles opnieuw getekend in
-de stijl van Japanse ASCII-art, met veel meer en vloeiendere animaties bij rust, slapen en verzorging, en een
-eigen programma-icoon. De pakketten installeren de benodigde lettertypen mee.
+**[0.4.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.0)** Vernieuwde ASCII-tekeningen, vloeiendere animaties en een eigen programma-icoon. De pakketten installeren de benodigde lettertypen mee.
 
-**[0.3.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.3.2)** Eerste uitgave van de fork
-met native pakketten voor Arch, Debian/Ubuntu en Fedora: tien levensfasen, acht minispelletjes,
-verzorging en vijf talen.
+**[0.3.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.3.2)** Eerste uitgave met Linux-pakketten voor Arch, Debian/Ubuntu en Fedora. Het spel is beschikbaar in vijf talen.
 
 ## Ontwikkelen
 
@@ -228,10 +150,10 @@ verzorging en vijf talen.
 make build
 go test -race ./...
 go vet ./...
-python3 scripts/smoke_test.py bin/asciianimal egg nl
+python3 scripts/smoke_test.py bin/asciianimal
 ```
 
-Releases bouwt GitHub bij een tag `v<versie>`.
+GitHub bouwt releases bij een tag `v<versie>`.
 
 ## Licentie
 

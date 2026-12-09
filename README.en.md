@@ -4,42 +4,14 @@
 
 <img src="packaging/icons/asciianimal-256.png" width="64" alt="ASCIIAnimal icon">
 
-An animated virtual pet in your terminal. Hatch a mysterious egg and care for a new pet,
-from egg to adult, drawn in the rounded style of Japanese ASCII art.
+Care for a virtual pet in your terminal, drawn in the style of Japanese ASCII art.
+Play at your own pace using the keyboard.
 
 ASCIIAnimal is a fork of [Termagotchi](https://github.com/ezeoleaf/termagotchi) by
 [Eze Olea Figueroa](https://github.com/ezeoleaf), based on v0.2.0. The original history,
 attribution and MIT licence are preserved. Up to and including version 0.4.3, the project was called TTYmagotchi.
 
 The current version is **0.8.5**.
-
-## What it does
-
-**Your pet**
-
-- A mysterious egg: nobody knows what is inside until it hatches.
-- A long life with ten stages; keep caring for your pet and watch it change.
-- Drawn with characters in the rounded style of Japanese ASCII art, with a personality of its own
-  and a face that shows how it feels.
-- Lively even when you do nothing, with a random name from the hundred most popular Dutch first names.
-
-**Care**
-
-- Feeding, playing, sleeping, washing and nappy changes, all animated.
-- A mind of its own: at 0–10% Hunger, your pet refuses food with **No!**. Above 60% Energy, it refuses to sleep.
-- Sleeping takes real time and provides gradual recovery. You can wake your pet early; only the rest it actually had counts.
-- A cemetery preserves deceased pets, even after you start again with a new egg.
-- Health depends on hunger, overfeeding and hygiene; good care restores it, while neglect leaves its mark.
-
-**Games**
-
-- Eight original minigames, from catching a ball and running to singing, drawing and hide-and-seek.
-  The better you play, the greater the reward.
-
-**Controls**
-
-- Fully keyboard-controlled: menus with arrow keys and Enter, percentage status bars, an event log
-  and the choice to let your pet keep living or pause it.
 
 ## Installation
 
@@ -104,48 +76,17 @@ the detailed drawings; in a small window, ASCIIAnimal draws compact versions.
 | y / Ctrl+Y | Care |
 | o / Ctrl+O | Options: language and speed |
 | e / Ctrl+E | Events |
-| g / Ctrl+G | Cemetery |
 | h / Ctrl+H | Help and care tips |
-| r / Ctrl+R | Start again with a new egg (with confirmation) |
+| r / Ctrl+R | Start again (with confirmation) |
 | q / Ctrl+C | Quit: choose to pause or keep living |
 
-On the status screen, choose a bar and press Enter: Hunger opens Feed, Happiness opens Play,
-Energy opens Sleep and Hygiene opens Care. Each minigame shows its own keys; Esc cancels a game
-without a reward or energy cost. Letter keys open menus; during minigames, the game's own controls apply.
+Use the arrow keys to navigate the menus and Enter to select an option.
+Press **h** to open the in-game help.
 
-## Game rules
+## Saving and quitting
 
-| Value | Meaning |
-|---|---|
-| Hunger | 0% is full, 100% is starving. Feed before it reaches 90%. |
-| Happiness | Play games; the face becomes sadder as this drops. |
-| Health | At 0%, your pet dies. Overfeeding, hunger and poor hygiene reduce health. |
-| Energy | Sleep restores this. Above 60%, your pet refuses to sleep. |
-| Hygiene | Cleanliness plus nappies (stages 1–3) or brushing (from stage 4). |
-| Recovery | Whether care is good enough to slowly regain health. |
-
-Keep Happiness, Energy and Hygiene above 40% and Hunger below 60% to recover one health point
-every 24 minutes at normal speed. A nappy accident costs 35 points at once; brushing drops
-from 100 to 0 over about seven days. Feeding is blocked at 0–10% Hunger. Even above that,
-an oversized portion can cost health. Ice cream and chocolate also cost 3 extra health points
-if your pet weighs more than 70 grams after the meal. Games help reduce weight.
-
-The egg hatches after 30 game minutes. The hatchling stage then lasts 1 hour and 30 minutes,
-the baby stage lasts 5 hours, and the toddler stage lasts 8 hours. At a total age of 15 game hours,
-the youngster stage begins. It lasts 16 hours, followed by child (1 day), preteen (2 days),
-teen (3 days) and adolescent (3 days). Your pet reaches adulthood at 10 game days and 7 hours.
-Existing pets keep their age and the stage they have already reached.
-The speed in Options determines how quickly this happens: at 50% (the default), a game day lasts
-24 hours and Hunger goes from full to starving in eight hours. When quitting with Ctrl+C, choose
-whether your pet **keeps living** or **pauses**.
-With continued living, time while the game is closed counts at the saved speed.
-No background process needs to keep running: that time is processed when you return.
-At normal speed, sleeping lasts 30 minutes, 2, 6 or 8 hours; the selected speed scales these durations.
-While sleeping, your pet keeps moving with closed eyes and Zzz, and the remaining time is shown.
-Other care waits until it wakes; press **z** to open the sleep menu and wake it early.
-Health only recovers when its needs are sufficiently met: sleeping does not prevent damage from
-hunger or dirt. When paused, age, needs and remaining sleep time stay unchanged until the next session.
-Esc or Cancel in the quit prompt returns you to the game.
+When you quit, choose whether to pause or let the game continue while the window is closed.
+Your choice takes effect when you next open the game.
 
 Your pet and settings are stored with encryption and integrity checks in
 `~/.config/asciianimal/config.yml`. Manually modified saves are rejected;
@@ -165,7 +106,7 @@ ASCIIAnimal is available in English, Dutch, French, Spanish and German. Choose a
 
 ## What's new
 
-**[0.8.5](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.5)** The egg hatches after 30 game minutes. The hatchling, baby and toddler stages also last longer. Existing pets keep the stage they have reached.
+**[0.8.5](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.5)** Minor gameplay adjustments.
 
 **[0.8.4](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.4)** A dedicated menu launcher with terminal selection and application identity for the taskbar icon.
 
@@ -173,26 +114,18 @@ ASCIIAnimal is available in English, Dutch, French, Spanish and German. Choose a
 
 **[0.8.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.2)** New application icon in all Linux packages.
 
-**[0.8.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.1)** Lower CPU use with large pets:
-only changed frames are redrawn, and quiet menus stop refreshing continuously.
-Existing drawings, animation timing and the game clock are preserved.
+**[0.8.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.1)** Lower CPU usage by redrawing the terminal less often.
 
-**[0.8.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.0)** Real sleeping with gradual recovery, food refusal at 0–10% Hunger,
-health damage from sweets when overweight, a permanent cemetery, letter controls and a shorter help bar.
-Ten growth stages with a quicker start and longer later stages, reaching adulthood on game day 10.
-These ideas were developed separately within ASCIIAnimal, inspired by improvements in
-[Termagotchi](https://github.com/ezeoleaf/termagotchi/pull/9); no direct merge was performed.
+**[0.8.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.0)** New keyboard shortcuts, a more compact help bar and gameplay improvements. Inspired by improvements in [Termagotchi](https://github.com/ezeoleaf/termagotchi/pull/9).
 
 **[0.7.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.7.0)** Protected saves, isolation of test pets and
 the choice to pause your pet or let it keep living when quitting.
 
-**[0.6.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.6.2)** The brush is visible again,
-and food now really enters the mouth.
+**[0.6.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.6.2)** Fixed several animation glitches.
 
-**[0.6.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.6.1)** One pet looks tidier in its youngest stages.
+**[0.6.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.6.1)** Refined one of the drawings.
 
-**[0.6.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.6.0)** A livelier pet:
-it moves in its own way while idle, blinks gradually and actually eats its food.
+**[0.6.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.6.0)** Smoother animations.
 
 **[0.5.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.5.1)** The correct version number
 when installed with `go install`.
@@ -200,23 +133,15 @@ when installed with `go install`.
 **[0.5.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.5.0)** TTYmagotchi is now called
 ASCIIAnimal. The new package replaces the old one and your pet moves across automatically.
 
-**[0.4.3](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.3)** After a full meal,
-your pet stays satisfied for a while; without games it gradually gets bored; and a clearer application icon.
+**[0.4.3](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.3)** Gameplay adjustments and a clearer application icon.
 
-**[0.4.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.2)** Fairer care:
-your pet shows what is wrong and becomes increasingly sad before it is in danger; not feeding it is
-strongly penalised, a dirty pet slowly gets ill, and the cause of death is shown.
+**[0.4.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.2)** Clearer feedback on the status screen and in the event log.
 
-**[0.4.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.1)** Adjustable game speed
-between 40% and 60%, so raising a pet really takes days of patient care.
+**[0.4.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.1)** Updated the game speed settings and help text.
 
-**[0.4.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.0)** Everything redrawn in
-the style of Japanese ASCII art, with many more and smoother animations for idle time, sleep and care,
-and a dedicated application icon. Packages install the required fonts.
+**[0.4.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.0)** Redrawn ASCII art, smoother animation and a dedicated application icon. The packages install the required fonts.
 
-**[0.3.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.3.2)** First release of the fork
-with native packages for Arch, Debian/Ubuntu and Fedora: ten life stages, eight minigames,
-care and five languages.
+**[0.3.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.3.2)** First release with Linux packages for Arch, Debian/Ubuntu and Fedora. The game is available in five languages.
 
 ## Development
 
@@ -224,10 +149,10 @@ care and five languages.
 make build
 go test -race ./...
 go vet ./...
-python3 scripts/smoke_test.py bin/asciianimal egg nl
+python3 scripts/smoke_test.py bin/asciianimal
 ```
 
-GitHub builds releases for tags named `v<version>`.
+GitHub builds releases from a `v<version>` tag.
 
 ## Licence
 

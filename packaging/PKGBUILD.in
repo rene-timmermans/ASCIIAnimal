@@ -5,9 +5,7 @@ pkgdesc='Animated virtual pets and interactive minigames in your terminal'
 arch=('x86_64')
 url='https://github.com/rene-timmermans/asciianimal'
 license=('MIT')
-# Fonts for the AA-style pets: DejaVu Sans Mono for symbols such as the
-# guinea pig's ⋂ ears, Noto CJK for katakana and full-width strokes, and a
-# colour emoji font for food, icons and tears.
+# Fonts for ASCII art, full-width characters and colour emoji.
 depends=('bash' 'ttf-dejavu' 'noto-fonts-cjk' 'noto-fonts-emoji')
 # Formerly packaged as ttymagotchi: installing ASCIIAnimal replaces it.
 conflicts=('ttymagotchi')
