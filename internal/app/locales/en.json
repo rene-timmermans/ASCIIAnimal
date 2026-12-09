@@ -295,7 +295,7 @@
   "o: Options | e: Events | g: Graveyard | h: Help | r: Restart | q: Quit": "o: Options | e: Events | g: Graveyard | h: Help | r: Restart | q: Quit",
   "Letter shortcuts work in menus; games keep their own controls.": "Letter shortcuts work in menus; games keep their own controls.",
   "The Ctrl shortcuts below still work. Esc returns to Status.": "The Ctrl shortcuts below still work. Esc returns to Status.",
-  "Hatch at 10 game minutes; adult at 10 game days. Ten forms remain.": "Hatch at 10 game minutes; adult at 10 game days. Ten forms remain.",
+  "Hatches at 30 game minutes. Adult at 10 game days and 7 hours.": "Hatches at 30 game minutes. Adult at 10 game days and 7 hours.",
   "too many treats while overweight": "too many treats while overweight",
   "Start a new egg?\n\nYour current pet’s progress will be reset.\nGraveyard entries are kept.": "Start a new egg?\n\nYour current pet’s progress will be reset.\nGraveyard entries are kept.",
   "Sleeping — remaining: %s (z: sleep menu)": "Sleeping — remaining: %s (z: sleep menu)"

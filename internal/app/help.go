@@ -52,7 +52,7 @@ var helpText = []string{
 	"Egg → Hatchling → Baby → Toddler → Youngster → Child",
 	"→ Preteen → Teen → Adolescent → Adult (10 forms)",
 	"All species start in the same mystery egg.",
-	"Hatch at 10 game minutes; adult at 10 game days. Ten forms remain.",
+	"Hatches at 30 game minutes. Adult at 10 game days and 7 hours.",
 	"MINIGAMES & FEEDING",
 	"Each Play activity has its own minigame; score scales rewards.",
 	"Enter starts; Esc cancels unfinished games and opens Status.",

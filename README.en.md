@@ -130,10 +130,11 @@ from 100 to 0 over about seven days. Feeding is blocked at 0–10% Hunger. Even 
 an oversized portion can cost health. Ice cream and chocolate also cost 3 extra health points
 if your pet weighs more than 70 grams after the meal. Games help reduce weight.
 
-Life stages follow the game clock: egg (0), chick (10 minutes), baby (1 hour), toddler (4 hours),
-young (8 hours), child (1 day), preteen (2 days), teenager (4 days), adolescent (7 days) and adult (10 days).
-All ten drawings are retained; from stage 5, each next step takes longer. Existing pets keep their
-accumulated age and may reach the next stage immediately after updating.
+The egg hatches after 30 game minutes. The hatchling stage then lasts 1 hour and 30 minutes,
+the baby stage lasts 5 hours, and the toddler stage lasts 8 hours. At a total age of 15 game hours,
+the youngster stage begins. It lasts 16 hours, followed by child (1 day), preteen (2 days),
+teen (3 days) and adolescent (3 days). Your pet reaches adulthood at 10 game days and 7 hours.
+Existing pets keep their age and the stage they have already reached.
 The speed in Options determines how quickly this happens: at 50% (the default), a game day lasts
 24 hours and Hunger goes from full to starving in eight hours. When quitting with Ctrl+C, choose
 whether your pet **keeps living** or **pauses**.

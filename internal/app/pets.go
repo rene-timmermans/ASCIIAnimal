@@ -10,7 +10,20 @@ import (
 )
 
 var petSpecies = []string{"cat", "dog", "rabbit", "guinea_pig", "penguin"}
-var growthAges = []time.Duration{0, 10 * time.Minute, time.Hour, 4 * time.Hour, 8 * time.Hour, 24 * time.Hour, 48 * time.Hour, 96 * time.Hour, 168 * time.Hour, 240 * time.Hour}
+
+// Each threshold is the pet's total age on the game clock.
+var growthAges = []time.Duration{
+	0,                // egg
+	30 * time.Minute, // hatchling
+	2 * time.Hour,    // baby
+	7 * time.Hour,    // toddler
+	15 * time.Hour,   // youngster
+	31 * time.Hour,   // child
+	55 * time.Hour,   // preteen
+	103 * time.Hour,  // teen
+	175 * time.Hour,  // adolescent
+	247 * time.Hour,  // adult
+}
 
 var growthStages = []string{"egg", "hatchling", "baby", "toddler", "youngster", "child", "preteen", "teen", "adolescent", "adult"}
 

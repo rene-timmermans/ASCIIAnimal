@@ -20,11 +20,11 @@ func advanceWithCare(a *App, ticks int) {
 	}
 }
 
-func TestAgeSpeedMatchesNeedsAndHatchesAtTenGameMinutes(t *testing.T) {
+func TestAgeSpeedMatchesNeedsAndHatchesAtThirtyGameMinutes(t *testing.T) {
 	for _, speed := range []int{0, 50, 100} {
 		a := testApp(t)
 		a.updateInterval = hungerDuration(speed) / 100
-		hatch := time.Duration(float64(10*time.Minute) * float64(a.updateInterval) / float64(defaultUpdateInterval))
+		hatch := time.Duration(float64(30*time.Minute) * float64(a.updateInterval) / float64(defaultUpdateInterval))
 		a.advanceTime(hatch - time.Millisecond)
 		if a.currentTamagotchi.Stage != "egg" {
 			t.Fatal("hatched too soon")
@@ -41,8 +41,14 @@ func TestAgeSpeedMatchesNeedsAndHatchesAtTenGameMinutes(t *testing.T) {
 	}
 }
 
-func TestEveryGrowthBoundaryAndLongerLaterPhases(t *testing.T) {
-	for i, boundary := range growthAges {
+func TestEveryGrowthBoundary(t *testing.T) {
+	// Advance the expected age by the duration of each completed phase.
+	phaseDurations := []time.Duration{30 * time.Minute, 90 * time.Minute, 5 * time.Hour, 8 * time.Hour, 16 * time.Hour, 24 * time.Hour, 48 * time.Hour, 72 * time.Hour, 72 * time.Hour}
+	var boundary time.Duration
+	for i, stage := range growthStages {
+		if i > 0 {
+			boundary += phaseDurations[i-1]
+		}
 		a := testApp(t)
 		if boundary > 0 {
 			elapsed := boundary - time.Nanosecond
@@ -54,21 +60,39 @@ func TestEveryGrowthBoundaryAndLongerLaterPhases(t *testing.T) {
 			}
 		}
 		a.advanceTime(time.Nanosecond)
-		if a.currentTamagotchi.Stage != growthStages[i] {
-			t.Fatalf("phase %d missing", i+1)
+		if a.currentTamagotchi.Stage != stage {
+			t.Fatalf("at %v got %s, want %s", boundary, a.currentTamagotchi.Stage, stage)
 		}
 	}
-	for i := 5; i < len(growthAges)-1; i++ {
-		if growthAges[i+1]-growthAges[i] < growthAges[i]-growthAges[i-1] {
-			t.Fatal("later phases shorter")
-		}
+}
+
+func TestReloadKeepsStageReachedUnderEarlierSchedule(t *testing.T) {
+	a := testApp(t)
+	a.currentTamagotchi.Stage = "hatchling"
+	a.currentTamagotchi.AgeTicks = 3 // 14 min 24 s, already hatched on the earlier schedule
+	a.updateConfigFromState()
+	a.Config.App.LastLogin = time.Now()
+	a.Config.App.Paused = true
+	a.initializeStateFromConfig()
+
+	if a.ageDuration() != 3*defaultUpdateInterval || a.currentTamagotchi.Stage != "hatchling" {
+		t.Fatal("reload changed the pet's age or returned it to the egg")
+	}
+	a.advanceTime(2*time.Hour - a.ageDuration() - time.Second)
+	if a.currentTamagotchi.Stage != "hatchling" {
+		t.Fatal("reloaded pet reached the baby stage early")
+	}
+	a.advanceTime(time.Second)
+	if a.currentTamagotchi.Stage != "baby" {
+		t.Fatal("reloaded pet missed the new baby threshold")
 	}
 }
 
 func TestSpeedChangePreservesWholeAndFractionalAge(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	a := testApp(t)
-	a.currentTamagotchi.AgeTicks = 299
+	babyTicks := int64(2 * time.Hour / defaultUpdateInterval)
+	a.currentTamagotchi.AgeTicks = babyTicks - 1
 	a.advanceTime(a.updateInterval / 2)
 	before := a.ageDuration()
 	a.applySpeed(100)
@@ -76,11 +100,11 @@ func TestSpeedChangePreservesWholeAndFractionalAge(t *testing.T) {
 		t.Fatal("changing speed changed past age", delta)
 	}
 	a.advanceTime(1500 * time.Millisecond)
-	if a.currentTamagotchi.Stage != "child" {
+	if a.currentTamagotchi.Stage != "baby" {
 		t.Fatal("remaining half tick did not use the new speed")
 	}
 	a.applySpeed(0)
-	if a.currentTamagotchi.Age != 1 {
+	if a.ageDuration() != 2*time.Hour {
 		t.Fatal("slower speed rolled age back")
 	}
 }
@@ -95,7 +119,8 @@ func TestAgePersistsAndOfflineTimeIsAppliedOnce(t *testing.T) {
 	a.Config = cfg
 	a.updateInterval = 3 * time.Second
 	cfg.App.SpeedPercent = 100
-	a.currentTamagotchi.AgeTicks = 299
+	babyTicks := int64(2 * time.Hour / defaultUpdateInterval)
+	a.currentTamagotchi.AgeTicks = babyTicks - 1
 	a.currentTamagotchi.Hunger = 0
 	a.timeAccumulator = time.Second
 	a.updateConfigFromState()
@@ -112,17 +137,17 @@ func TestAgePersistsAndOfflineTimeIsAppliedOnce(t *testing.T) {
 	b.Config = saved
 	b.updateInterval = 3 * time.Second
 	b.initializeStateFromConfig()
-	if b.currentTamagotchi.AgeTicks != 300 || b.currentTamagotchi.Stage != "child" {
+	if b.currentTamagotchi.AgeTicks != babyTicks || b.currentTamagotchi.Stage != "baby" {
 		t.Fatal("fractional save/offline growth lost")
 	}
 	b.applyOfflineProgress()
-	if b.currentTamagotchi.AgeTicks != 300 {
+	if b.currentTamagotchi.AgeTicks != babyTicks {
 		t.Fatal("offline age was counted twice")
 	}
 	b.currentTamagotchi.Health = 0
 	b.currentTamagotchi.IsAlive = false
 	b.advanceTime(time.Hour)
-	if b.currentTamagotchi.AgeTicks != 300 {
+	if b.currentTamagotchi.AgeTicks != babyTicks {
 		t.Fatal("dead pet kept aging")
 	}
 }

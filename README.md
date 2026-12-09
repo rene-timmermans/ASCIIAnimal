@@ -133,10 +133,11 @@ ongeveer zeven dagen van 100 naar 0. Bij Honger 0–10% is voeren geblokkeerd. O
 portie gezondheid kosten. IJs en chocolade kosten bovendien 3 extra gezondheidspunten als het gewicht
 na de maaltijd boven 70 gram ligt. Spelletjes helpen het gewicht te verlagen.
 
-De levensfasen volgen de spelklok: ei (0), kuiken (10 minuten), baby (1 uur), peuter (4 uur), jong (8 uur),
-kind (1 dag), voortiener (2 dagen), tiener (4 dagen), adolescent (7 dagen) en volwassen (10 dagen).
-De tien tekeningen blijven behouden; vanaf fase 5 duurt elke volgende stap langer. Bestaande huisdieren
-houden hun opgebouwde leeftijd en kunnen bij de update direct een volgende fase bereiken.
+Het ei komt na 30 spelminuten uit. Daarna duurt *pas uitgekomen* 1 uur en 30 minuten,
+*baby* 5 uur en *peuter* 8 uur. Na in totaal 15 speluren begint de fase *kleintje*.
+Die duurt 16 uur, gevolgd door *kind* (1 dag), *prepuber* (2 dagen), *tiener* (3 dagen)
+en *jongvolwassene* (3 dagen). Je dier is volwassen na in totaal 10 speldagen en 7 uur.
+Bestaande huisdieren behouden hun leeftijd en de fase die ze al hebben bereikt.
 Het tempo in Opties bepaalt hoe snel dat gaat: op 50% (standaard) duurt een speldag 24 uur en gaat Honger in acht uur van vol naar
 uitgehongerd. Bij afsluiten met Ctrl+C kies je of je diertje **verder leeft** of **pauzeert**.
 Bij verder leven telt de tijd dat het spel gesloten is mee, met het opgeslagen tempo.

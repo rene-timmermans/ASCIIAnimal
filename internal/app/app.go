@@ -409,11 +409,11 @@ func (a *App) updateStageLocked(previousStage string) {
 	}
 
 	t := a.currentTamagotchi
-	level := 0
-	for i, age := range growthAges {
-		if a.ageDurationLocked() >= age {
-			level = i
-		}
+	// Pets saved under a faster growth schedule keep the stage they reached.
+	level := growthIndex(t.Stage)
+	age := a.ageDurationLocked()
+	for level+1 < len(growthAges) && age >= growthAges[level+1] {
+		level++
 	}
 	wasInDiapers := needsDiaper(*t)
 	t.Stage = growthStages[level]

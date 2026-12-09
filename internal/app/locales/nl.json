@@ -295,7 +295,7 @@
   "o: Options | e: Events | g: Graveyard | h: Help | r: Restart | q: Quit": "o: Opties | e: Logboek | g: Begraafplaats | h: Hulp | r: Nieuw ei | q: Stoppen",
   "Letter shortcuts work in menus; games keep their own controls.": "Lettertoetsen werken in menu’s; spelletjes houden hun eigen bediening.",
   "The Ctrl shortcuts below still work. Esc returns to Status.": "De Ctrl-toetsen hieronder blijven werken. Esc gaat terug naar Status.",
-  "Hatch at 10 game minutes; adult at 10 game days. Ten forms remain.": "Uit het ei na 10 spelminuten; volwassen na 10 speldagen. Tien vormen blijven.",
+  "Hatches at 30 game minutes. Adult at 10 game days and 7 hours.": "Uit het ei na 30 spelminuten. Volwassen na 10 speldagen en 7 uur.",
   "too many treats while overweight": "te veel snoep bij overgewicht",
   "Start a new egg?\n\nYour current pet’s progress will be reset.\nGraveyard entries are kept.": "Een nieuw ei beginnen?\n\nDe voortgang van je huidige diertje wordt gewist.\nDe begraafplaats blijft bewaard.",
   "Sleeping — remaining: %s (z: sleep menu)": "Slapen — nog: %s (z: slaapmenu)"

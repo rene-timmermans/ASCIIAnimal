@@ -295,7 +295,7 @@
   "o: Options | e: Events | g: Graveyard | h: Help | r: Restart | q: Quit": "o : Options | e : Journal | g : Cimetière | h : Aide | r : Nouvel œuf | q : Quitter",
   "Letter shortcuts work in menus; games keep their own controls.": "Les lettres ouvrent les menus ; les jeux gardent leurs propres commandes.",
   "The Ctrl shortcuts below still work. Esc returns to Status.": "Les raccourcis Ctrl ci-dessous fonctionnent toujours. Esc revient à État.",
-  "Hatch at 10 game minutes; adult at 10 game days. Ten forms remain.": "Éclosion à 10 minutes de jeu ; adulte à 10 jours. Les dix formes sont conservées.",
+  "Hatches at 30 game minutes. Adult at 10 game days and 7 hours.": "Éclosion à 30 minutes de jeu. Adulte à 10 jours et 7 heures de jeu.",
   "too many treats while overweight": "trop de friandises en surpoids",
   "Start a new egg?\n\nYour current pet’s progress will be reset.\nGraveyard entries are kept.": "Commencer avec un nouvel œuf ?\n\nLa progression de votre animal actuel sera effacée.\nLe cimetière est conservé.",
   "Sleeping — remaining: %s (z: sleep menu)": "Sommeil — reste : %s (z : menu sommeil)"
