@@ -61,13 +61,13 @@ of de sleutel op zijn eigen computer bewust aanpast, kan een lokaal spel nog omz
 
 Download het pakket voor jouw Linux-distributie bij de [nieuwste release](https://github.com/rene-timmermans/ASCIIAnimal/releases/latest).
 De pakketten zijn voor **x86-64 (amd64)**. Je pakketbeheerder installeert ook de lettertypen voor de tekeningen.
-Open een terminal in de downloadmap. De bestandsnamen hieronder horen bij versie **0.9.0**.
+Open een terminal in de downloadmap. De bestandsnamen hieronder horen bij versie **0.9.1**.
 
 | Distributie | Installeren | Verwijderen |
 |---|---|---|
-| Arch Linux, SteamOS, Manjaro, EndeavourOS | `sudo pacman -U ./asciianimal-0.9.0-1-x86_64.pkg.tar.zst` | `sudo pacman -R asciianimal` |
-| Debian 13 en Ubuntu (getest op 24.04 LTS) | `sudo apt install ./asciianimal_0.9.0-1_amd64.deb` | `sudo apt remove asciianimal` |
-| Fedora | `sudo dnf install ./asciianimal-0.9.0-1.x86_64.rpm` | `sudo dnf remove asciianimal` |
+| Arch Linux, SteamOS, Manjaro, EndeavourOS | `sudo pacman -U ./asciianimal-0.9.1-1-x86_64.pkg.tar.zst` | `sudo pacman -R asciianimal` |
+| Debian 13 en Ubuntu (getest op 24.04 LTS) | `sudo apt install ./asciianimal_0.9.1-1_amd64.deb` | `sudo apt remove asciianimal` |
+| Fedora | `sudo dnf install ./asciianimal-0.9.1-1.x86_64.rpm` | `sudo dnf remove asciianimal` |
 
 Open **ASCIIAnimal** vanuit het toepassingenmenu onder **Spellen**, of typ `asciianimal` in je terminal.
 Had je TTYmagotchi al geïnstalleerd? Het nieuwe pakket vervangt het oude en je huisdier verhuist mee.
@@ -78,13 +78,13 @@ Had je TTYmagotchi al geïnstalleerd? Het nieuwe pakket vervangt het oude en je 
 Pak het Linux-archief uit en start het spel vanuit de uitgepakte map.
 
 ```sh
-tar -xzf asciianimal-0.9.0-linux-amd64.tar.gz
-./asciianimal-0.9.0/bin/asciianimal
+tar -xzf asciianimal-0.9.1-linux-amd64.tar.gz
+./asciianimal-0.9.1/bin/asciianimal
 ```
 
 Voor deze versie heb je DejaVu Sans Mono, Noto Sans CJK en Noto Color Emoji nodig. Op Arch installeer je die met
 `sudo pacman -S ttf-dejavu noto-fonts-cjk noto-fonts-emoji`. Met
-`install -Dm755 asciianimal-0.9.0/bin/asciianimal ~/.local/bin/asciianimal` zet je het programma in je persoonlijke bin-map.
+`install -Dm755 asciianimal-0.9.1/bin/asciianimal ~/.local/bin/asciianimal` zet je het programma in je persoonlijke bin-map.
 
 </details>
 
@@ -124,6 +124,8 @@ Voor de ontwikkelcontroles gebruik je `go test -race ./...`, `go vet ./...` en `
 </details>
 
 ## Wat er nieuw is
+
+**[0.9.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.9.1)** Verbeterde spelbediening.
 
 **[0.9.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.9.0)** Pauzeren regel je voortaan in Opties. De gemarkeerde hongertijd volgt de gekozen spelsnelheid.
 

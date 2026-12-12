@@ -266,7 +266,7 @@ func TestSpeedPersistenceAndFraction(t *testing.T) {
 	}
 }
 
-// Players choose the pace between 40% and 60%: the Options keys, presets and
+// Players choose the pace between 40% and 60%: the Options keys and
 // a saved pace from an older version all stay within that range.
 func TestPlayerSpeedStaysWithinRange(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
@@ -286,16 +286,6 @@ func TestPlayerSpeedStaysWithinRange(t *testing.T) {
 		b := NewApp(cfg)
 		if got := b.Config.App.SpeedPercent; got < playerSpeedMin || got > playerSpeedMax {
 			t.Fatalf("saved %d%% loads as %d%%", saved, got)
-		}
-	}
-	list := getList()
-	a.generateOptionsList(list)
-	for i := 0; i < list.GetItemCount(); i++ {
-		main, _ := list.GetItemText(i)
-		for _, outside := range []string{"0% —", "25% —", "75% —", "100% —"} {
-			if strings.HasPrefix(main, outside) {
-				t.Fatalf("Options offers a pace outside the player range: %q", main)
-			}
 		}
 	}
 }
@@ -318,18 +308,11 @@ func TestFullSpeedRangeKeyIsSessionOnlyAndUndocumented(t *testing.T) {
 			t.Fatal("Ctrl+Q without Alt unlocked the full range")
 		}
 		capture(ev)
-		shown := false
 		list := a.viewsList["options"]
-		for i := 0; i < list.GetItemCount(); i++ {
-			if main, _ := list.GetItemText(i); strings.HasPrefix(main, "100% —") {
-				shown = true
-			}
+		for i := 0; i < 4; i++ {
+			list.InputHandler()(tcell.NewEventKey(tcell.KeyPgUp, 0, tcell.ModNone), nil)
 		}
-		if !shown {
-			t.Fatalf("%v unlocked the full range but Options does not show it", ev.Name())
-		}
-		a.setSpeed(100)
-		if a.Config.App.SpeedPercent != 100 {
+		if a.Config.App.SpeedPercent != 100 || len(list.FindItems("5m 0s from full to starving", "", false, false)) != 1 {
 			t.Fatalf("%v did not unlock the full range", ev.Name())
 		}
 		a.setSpeed(0)
@@ -434,7 +417,7 @@ func TestBoredomSlowlyLowersHappiness(t *testing.T) {
 	}
 }
 
-func TestDutchSpeedKeysHighlightActualHungerTime(t *testing.T) {
+func TestDutchSpeedKeysUpdateSingleHungerTime(t *testing.T) {
 	a := testApp(t)
 	a.setLanguage("nl")
 	screen := tcell.NewSimulationScreen("UTF-8")
@@ -445,7 +428,11 @@ func TestDutchSpeedKeysHighlightActualHungerTime(t *testing.T) {
 	screen.SetSize(80, 24)
 	list := a.viewsList["options"]
 	list.SetRect(0, 0, 80, 22)
-	list.SetCurrentItem(list.FindItems("✓ 50%", "", false, false)[0])
+	speedRows := list.FindItems("Snelheid:", "", false, false)
+	if len(speedRows) != 1 {
+		t.Fatal("missing speed control")
+	}
+	list.SetCurrentItem(speedRows[0])
 	for _, step := range []struct {
 		key        tcell.Key
 		r          rune
@@ -458,32 +445,30 @@ func TestDutchSpeedKeysHighlightActualHungerTime(t *testing.T) {
 		{tcell.KeyRight, 0, 41, a.duration(hungerDuration(41))},
 		{tcell.KeyRune, '+', 42, a.duration(hungerDuration(42))},
 		{tcell.KeyRune, '-', 41, a.duration(hungerDuration(41))},
-		{tcell.KeyEnter, 0, 55, "5u 4m"},
+		{tcell.KeyLeft, 0, 40, "14u 42m"},
 	} {
-		if step.key == tcell.KeyEnter {
-			list.SetCurrentItem(list.FindItems("55% —", "", false, false)[0])
-		}
 		list.InputHandler()(tcell.NewEventKey(step.key, step.r, tcell.ModNone), nil)
-		a.generateOptionsList(list) // A subsequent UI refresh must preserve the selection.
-		current, _ := list.GetItemText(list.GetCurrentItem())
-		want := fmt.Sprintf("✓ %d%% — %s van verzadigd tot uitgehongerd", step.speed, step.wantHunger)
-		if !strings.HasPrefix(current, want) || a.Config.App.SpeedPercent != step.speed {
-			t.Fatalf("at %d%% highlighted %q, want %q", step.speed, current, want)
+		if list.GetCurrentItem() != speedRows[0] || a.Config.App.SpeedPercent != step.speed {
+			t.Fatalf("expected speed control to remain selected at %d%%", step.speed)
 		}
+		want := step.wantHunger + " van verzadigd tot uitgehongerd"
 		list.Draw(screen)
-		var highlighted strings.Builder
-		for y := 0; y < 22; y++ {
-			for x := 0; x < 80; x++ {
-				r, _, style, _ := screen.GetContent(x, y)
-				if _, bg, _ := style.Decompose(); bg == tcell.ColorYellow {
-					highlighted.WriteRune(r)
-				}
+		var rows []string
+		left, top, width, height := list.GetInnerRect()
+		for y := top; y < top+height; y++ {
+			var line strings.Builder
+			for x := left; x < left+width; x++ {
+				r, _, _, _ := screen.GetContent(x, y)
+				line.WriteRune(r)
+			}
+			if strings.Contains(line.String(), "van verzadigd tot uitgehongerd") {
+				rows = append(rows, strings.TrimSpace(line.String()))
 			}
 		}
-		if !strings.Contains(highlighted.String(), want) {
-			t.Fatalf("at %d%% the visible yellow row reads %q", step.speed, highlighted.String())
+		if len(rows) != 1 || rows[0] != want {
+			t.Fatalf("at %d%% the visible hunger rows read %q, want only %q", step.speed, rows, want)
 		}
-		for _, label := range []string{"Honger 0 → 100: " + step.wantHunger, "Eén speldag: " + a.duration(gameDayDuration(step.speed))} {
+		for _, label := range []string{fmt.Sprintf("Snelheid: %d%%", step.speed), "Honger 0 → 100: " + step.wantHunger, "Eén speldag: " + a.duration(gameDayDuration(step.speed))} {
 			if len(list.FindItems(label, "", false, false)) != 1 {
 				t.Fatalf("at %d%% missing %q", step.speed, label)
 			}

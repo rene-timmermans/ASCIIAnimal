@@ -149,7 +149,7 @@ tamagotchi:
         send(b"o")
         pause_label = catalog["Pause on next quit: %s (lives left: %d/%d)"]
         saw(pause_label % (catalog["Off"], 3, 3))
-        send(b"\x1b[H" + b"\x1b[B" * 7 + b"\r")  # Arm one pause in Options.
+        send(b"\x1b[H" + b"\x1b[B" * 7 + b"\x1b[C")  # Arm one pause with Right.
         send(b"\x03")  # Ctrl+C saves and quits immediately.
         for _ in range(50):
             child, status = os.waitpid(pid, os.WNOHANG)

@@ -97,9 +97,6 @@ func NewApp(cfg *config.Config) *App {
 		}
 		if isFullSpeedKey(event) {
 			app.fullSpeedRange = true
-			if list := app.viewsList["options"]; list != nil {
-				app.generateOptionsList(list) // show the full range of presets
-			}
 			app.goToSection(optionsSection, info)
 			return nil
 		}

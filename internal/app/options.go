@@ -3,7 +3,6 @@ package app
 import (
 	"fmt"
 	"math"
-	"slices"
 	"time"
 
 	"github.com/gdamore/tcell/v2"
@@ -73,17 +72,6 @@ func (a *App) applySpeed(speed int) {
 	a.requestRefresh()
 }
 
-func (a *App) generateOptionsList(list *tview.List) {
-	defer preserveSelection(list)()
-	a.populateOptionsList(list)
-}
-
-func (a *App) selectOptionsSpeed(list *tview.List, speed int) {
-	a.setSpeed(speed)
-	active := a.populateOptionsList(list)
-	list.SetCurrentItem(active)
-}
-
 func (a *App) toggleExitPause(list *tview.List) {
 	a.stateMu.Lock()
 	pet := a.currentTamagotchi
@@ -103,8 +91,8 @@ func (a *App) toggleExitPause(list *tview.List) {
 	a.generateOptionsList(list)
 }
 
-// populateOptionsList returns the row for the current pace, including a custom percentage.
-func (a *App) populateOptionsList(list *tview.List) int {
+func (a *App) generateOptionsList(list *tview.List) {
+	defer preserveSelection(list)()
 	list.Clear()
 	list.AddItem(fmt.Sprintf(a.tr("Language: %s"), languageNames[normalizeLanguage(a.Config.App.Language)]), "", 0, func() { a.cycleLanguage(1) })
 	for _, language := range languageCodes {
@@ -112,67 +100,51 @@ func (a *App) populateOptionsList(list *tview.List) int {
 		list.AddItem("  "+languageNames[code], "", 0, func() { a.setLanguage(code) })
 	}
 	list.AddItem("", "", 0, nil)
+	pauseRow := -1
 	if pet, ok := a.tamagotchiSnapshot(); ok && pet.IsAlive {
 		var pause func()
 		setting := a.tr("Off")
 		if pet.PauseOnExit {
 			setting = a.tr("On")
 		}
+		label := fmt.Sprintf(a.tr("Pause on next quit: %s (lives left: %d/%d)"), setting, pauseLimit-pet.PausesUsed, pauseLimit)
+		pauseRow = list.GetItemCount()
 		if pet.PausesUsed < pauseLimit {
+			label += "   ← →"
 			pause = func() { a.toggleExitPause(list) }
 		}
-		list.AddItem(fmt.Sprintf(a.tr("Pause on next quit: %s (lives left: %d/%d)"), setting, pauseLimit-pet.PausesUsed, pauseLimit), "", 0, pause)
+		list.AddItem(label, "", 0, pause)
 		list.AddItem("", "", 0, nil)
 	}
 	speed := a.Config.App.SpeedPercent
+	hungerTime := a.duration(hungerDuration(speed))
 	list.AddItem(fmt.Sprintf(a.tr("Speed: %d%%   ← slower / faster →   (+ / -)"), speed), "", 0, nil)
-	list.AddItem(fmt.Sprintf(a.tr("Hunger 0 → 100: %s"), a.duration(hungerDuration(speed))), "", 0, nil)
+	list.AddItem(fmt.Sprintf(a.tr("Hunger 0 → 100: %s"), hungerTime), "", 0, nil)
 	list.AddItem(fmt.Sprintf(a.tr("One game day: %s"), a.duration(gameDayDuration(speed))), "", 0, nil)
 	list.AddItem(a.tr("Changes also affect age, energy, hygiene and neglect damage."), "", 0, nil)
 	list.AddItem(a.tr("Animations keep their normal speed."), "", 0, nil)
 	list.AddItem("", "", 0, nil)
-	presets := []int{40, 45, 50, 55, 60}
-	if a.fullSpeedRange {
-		presets = []int{0, 25, 50, 75, 100}
-	}
-	if !slices.Contains(presets, speed) {
-		presets = append(presets, speed)
-	}
-	var activeRow int
-	for _, v := range presets {
-		label := fmt.Sprintf(a.tr("%d%% — %s from full to starving"), v, a.duration(hungerDuration(v)))
-		if v == speed {
-			activeRow = list.GetItemCount()
-			label = "✓ " + label
-		}
-		if v == 50 {
-			label += a.tr(" (normal: about 3 full meals/day)")
-		}
-		list.AddItem(label, "", 0, func() { a.selectOptionsSpeed(list, v) })
-	}
+	list.AddItem(fmt.Sprintf(a.tr("%s from full to starving"), hungerTime), "", 0, nil)
 	list.AddItem("", "", 0, nil)
 	list.AddItem(a.tr("Left/right or +/-: 1% | Page Up/Down: 10%"), "", 0, nil)
 	list.AddItem(a.tr("Settings save immediately; 50% is the default."), "", 0, nil)
-	return activeRow
-}
-
-func (a *App) optionsPage() (string, tview.Primitive) {
-	list := getList()
 	list.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
-		if list.GetCurrentItem() <= len(languageCodes) && (event.Key() == tcell.KeyLeft || event.Key() == tcell.KeyRight) {
-			delta := 1
+		delta := 0
+		switch event.Key() {
+		case tcell.KeyLeft, tcell.KeyRight:
+			delta = 1
 			if event.Key() == tcell.KeyLeft {
 				delta = -1
 			}
-			a.cycleLanguage(delta)
-			return nil
-		}
-		delta := 0
-		switch event.Key() {
-		case tcell.KeyLeft:
-			delta = -1
-		case tcell.KeyRight:
-			delta = 1
+			row := list.GetCurrentItem()
+			if row <= len(languageCodes) {
+				a.cycleLanguage(delta)
+				return nil
+			}
+			if row == pauseRow {
+				a.toggleExitPause(list)
+				return nil
+			}
 		case tcell.KeyPgDn:
 			delta = -10
 		case tcell.KeyPgUp:
@@ -185,11 +157,16 @@ func (a *App) optionsPage() (string, tview.Primitive) {
 			delta = 1
 		}
 		if delta != 0 {
-			a.selectOptionsSpeed(list, a.Config.App.SpeedPercent+delta)
+			a.setSpeed(a.Config.App.SpeedPercent + delta)
+			a.generateOptionsList(list)
 			return nil
 		}
 		return event
 	})
+}
+
+func (a *App) optionsPage() (string, tview.Primitive) {
+	list := getList()
 	a.viewsList["options"] = list
 	a.generateOptionsList(list)
 	return optionsSection, list

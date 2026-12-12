@@ -61,13 +61,13 @@ or key on their own computer can still bypass a local game.
 
 Download the package for your Linux distribution from the [latest release](https://github.com/rene-timmermans/ASCIIAnimal/releases/latest).
 The packages are for **x86-64 (amd64)**. Your package manager also installs the fonts used for the drawings.
-Open a terminal in your downloads folder. The filenames below are for version **0.9.0**.
+Open a terminal in your downloads folder. The filenames below are for version **0.9.1**.
 
 | Distribution | Install | Uninstall |
 |---|---|---|
-| Arch Linux, SteamOS, Manjaro, EndeavourOS | `sudo pacman -U ./asciianimal-0.9.0-1-x86_64.pkg.tar.zst` | `sudo pacman -R asciianimal` |
-| Debian 13 and Ubuntu (tested on 24.04 LTS) | `sudo apt install ./asciianimal_0.9.0-1_amd64.deb` | `sudo apt remove asciianimal` |
-| Fedora | `sudo dnf install ./asciianimal-0.9.0-1.x86_64.rpm` | `sudo dnf remove asciianimal` |
+| Arch Linux, SteamOS, Manjaro, EndeavourOS | `sudo pacman -U ./asciianimal-0.9.1-1-x86_64.pkg.tar.zst` | `sudo pacman -R asciianimal` |
+| Debian 13 and Ubuntu (tested on 24.04 LTS) | `sudo apt install ./asciianimal_0.9.1-1_amd64.deb` | `sudo apt remove asciianimal` |
+| Fedora | `sudo dnf install ./asciianimal-0.9.1-1.x86_64.rpm` | `sudo dnf remove asciianimal` |
 
 Open **ASCIIAnimal** from the **Games** menu, or type `asciianimal` in your terminal.
 Already have TTYmagotchi installed? The new package replaces the old one and carries your pet over.
@@ -78,13 +78,13 @@ Already have TTYmagotchi installed? The new package replaces the old one and car
 Extract the Linux archive and start the game from the extracted directory.
 
 ```sh
-tar -xzf asciianimal-0.9.0-linux-amd64.tar.gz
-./asciianimal-0.9.0/bin/asciianimal
+tar -xzf asciianimal-0.9.1-linux-amd64.tar.gz
+./asciianimal-0.9.1/bin/asciianimal
 ```
 
 This version needs DejaVu Sans Mono, Noto Sans CJK and Noto Color Emoji. On Arch, install them with
 `sudo pacman -S ttf-dejavu noto-fonts-cjk noto-fonts-emoji`. To put the program in your personal bin directory,
-run `install -Dm755 asciianimal-0.9.0/bin/asciianimal ~/.local/bin/asciianimal`.
+run `install -Dm755 asciianimal-0.9.1/bin/asciianimal ~/.local/bin/asciianimal`.
 
 </details>
 
@@ -123,6 +123,8 @@ For development checks, run `go test -race ./...`, `go vet ./...` and `python3 s
 </details>
 
 ## What's new
+
+**[0.9.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.9.1)** Improved game controls.
 
 **[0.9.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.9.0)** Set a one-time pause in Options. The highlighted hunger time now follows the selected game speed.
 

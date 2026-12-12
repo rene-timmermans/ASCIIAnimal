@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/gdamore/tcell/v2"
@@ -70,6 +71,49 @@ func selectPauseOption(t *testing.T, a *App, armed bool, remaining int) {
 	}
 	list.SetCurrentItem(items[0])
 	list.InputHandler()(tcell.NewEventKey(tcell.KeyEnter, 0, tcell.ModNone), func(p tview.Primitive) { a.TApp.SetFocus(p) })
+}
+
+func TestPauseArrowsChangeOnlyPause(t *testing.T) {
+	a := testApp(t)
+	a.setLanguage("nl")
+	list := a.viewsList["options"]
+	rows := list.FindItems("Pauze bij volgende afsluiting:", "", false, false)
+	if len(rows) != 1 {
+		t.Fatal("missing pause setting")
+	}
+	list.SetCurrentItem(rows[0])
+	for _, step := range []struct {
+		key   tcell.Key
+		label string
+		armed bool
+	}{
+		{tcell.KeyLeft, "Aan", true},
+		{tcell.KeyLeft, "Uit", false},
+		{tcell.KeyRight, "Aan", true},
+		{tcell.KeyRight, "Uit", false},
+	} {
+		list.InputHandler()(tcell.NewEventKey(step.key, 0, tcell.ModNone), nil)
+		text, _ := list.GetItemText(list.GetCurrentItem())
+		want := fmt.Sprintf("Pauze bij volgende afsluiting: %s (levens over: 3/3)", step.label)
+		if !strings.HasPrefix(text, want) {
+			t.Fatalf("after %v the selected row reads %q, want %q", step.key, text, want)
+		}
+		cfg, err := config.LoadConfig()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cfg.Tamagotchi.PauseOnExit != step.armed || cfg.Tamagotchi.PausesUsed != 0 || cfg.App.SpeedPercent != 50 {
+			t.Fatal("pause arrow saved an incorrect pause, life count or pace")
+		}
+	}
+	a.currentTamagotchi.PausesUsed = pauseLimit
+	a.generateOptionsList(list)
+	for _, key := range []tcell.Key{tcell.KeyLeft, tcell.KeyRight} {
+		list.InputHandler()(tcell.NewEventKey(key, 0, tcell.ModNone), nil)
+		if a.currentTamagotchi.PauseOnExit || a.Config.App.SpeedPercent != 50 {
+			t.Fatal("arrow on an exhausted pause setting changed the pause or pace")
+		}
+	}
 }
 
 func TestOneExplicitPausePerExitAndThreePerPet(t *testing.T) {
