@@ -47,10 +47,9 @@ type App struct {
 	updateInterval  time.Duration
 	// fullSpeedRange lets Options set any pace from 0 to 100% for the rest
 	// of this session (developer use); it is never saved.
-	fullSpeedRange bool
-	exiting        bool
-	exitConfirmed  bool
-	cancelExit     func()
+	fullSpeedRange   bool
+	exiting          bool
+	dismissSaveError func()
 }
 
 // NewApp returns an instance of the application, initialized with the provided config
@@ -79,12 +78,12 @@ func NewApp(cfg *config.Config) *App {
 
 	app.TApp.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
 		if event.Key() == tcell.KeyCtrlC {
-			app.showExitModal()
+			app.quit()
 			return nil
 		}
 		if event.Key() == tcell.KeyEscape || event.Key() == tcell.KeyCtrlS {
-			if app.cancelExit != nil {
-				app.cancelExit()
+			if app.dismissSaveError != nil {
+				app.dismissSaveError()
 			} else {
 				app.returnToStatus()
 			}
@@ -115,7 +114,7 @@ func NewApp(cfg *config.Config) *App {
 				app.showRestartModal()
 				return nil
 			case 'q':
-				app.showExitModal()
+				app.quit()
 				return nil
 			}
 		}
@@ -158,7 +157,9 @@ func (a *App) initializeStateFromConfig() {
 	} else {
 		cfg := a.Config.Tamagotchi
 		a.currentTamagotchi = &Tamagotchi{
-			Diaper: cfg.Diaper, LastChange: cfg.LastChange,
+			PauseOnExit: cfg.PauseOnExit,
+			PausesUsed:  max(0, min(pauseLimit, cfg.PausesUsed)),
+			Diaper:      cfg.Diaper, LastChange: cfg.LastChange,
 			DiaperDayTicks: cfg.DiaperDayTicks, DiaperEventCount: cfg.DiaperEventCount, DiaperNextEvent: cfg.DiaperNextEvent, DiaperEvents: cfg.DiaperEvents,
 			Species:      cfg.Species,
 			HealthyTicks: cfg.HealthyTicks,
@@ -197,6 +198,10 @@ func (a *App) initializeStateFromConfig() {
 	ensureDiaperSchedule(a.currentTamagotchi)
 	a.checkDeathLocked("")
 	a.archivePetLocked()
+	// A terminal killed before the exit save still has the last explicit choice.
+	if a.currentTamagotchi.consumeExitPause() {
+		a.Config.App.Paused = true
+	}
 	a.applyOfflineProgress()
 }
 
@@ -223,11 +228,8 @@ func (a *App) Run() error {
 		return fmt.Errorf("could not save your pet: %w", err)
 	}
 	runErr := a.TApp.SetRoot(a.TLayout, true).EnableMouse(true).Run()
-	if !a.exitConfirmed {
-		// Terminal loss has no interactive choice: preserve the pet paused.
-		if err := a.persistExit(true); err != nil {
-			return fmt.Errorf("could not save your pet: %w", err)
-		}
+	if err := a.persistExit(); err != nil {
+		return fmt.Errorf("could not save your pet: %w", err)
 	}
 	return runErr
 }
@@ -564,6 +566,8 @@ func (a *App) updateConfigFromState() {
 
 	a.Config.Memorials = memorials
 	a.Config.App.TickRemainder = remainder
+	a.Config.Tamagotchi.PauseOnExit = t.PauseOnExit
+	a.Config.Tamagotchi.PausesUsed = t.PausesUsed
 	a.Config.Tamagotchi.Died = t.Died
 	a.Config.Tamagotchi.Sleep = nil
 	if t.Sleeping {

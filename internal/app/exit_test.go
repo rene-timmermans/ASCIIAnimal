@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/gdamore/tcell/v2"
@@ -20,7 +19,8 @@ func TestExitChoicePersistsAndControlsOfflineAgeAndNeeds(t *testing.T) {
 			a.currentTamagotchi.AgeTicks = 30
 			a.timeAccumulator = a.updateInterval / 2
 			before := *a.currentTamagotchi
-			if err := a.persistExit(paused); err != nil {
+			a.currentTamagotchi.PauseOnExit = paused
+			if err := a.persistExit(); err != nil {
 				t.Fatal(err)
 			}
 			loaded, err := config.LoadConfig()
@@ -55,93 +55,135 @@ func TestExitChoicePersistsAndControlsOfflineAgeAndNeeds(t *testing.T) {
 		})
 	}
 }
-func TestExitCancelAndDialogInEveryLanguage(t *testing.T) {
-	for _, code := range languageCodes {
-		a := testApp(t)
-		a.Config.App.Language = code
-		a.startGame(0)
-		before := *a.currentTamagotchi
-		a.showExitModal()
-		if a.modal == nil {
-			t.Fatal("activity has no exit choice")
-		}
-		screen := tcell.NewSimulationScreen("UTF-8")
-		if err := screen.Init(); err != nil {
+
+func selectPauseOption(t *testing.T, a *App, armed bool, remaining int) {
+	t.Helper()
+	setting := a.tr("Off")
+	if armed {
+		setting = a.tr("On")
+	}
+	label := fmt.Sprintf(a.tr("Pause on next quit: %s (lives left: %d/%d)"), setting, remaining, pauseLimit)
+	list := a.viewsList["options"]
+	items := list.FindItems(label, "", false, false)
+	if len(items) != 1 {
+		t.Fatalf("missing pause setting %q", label)
+	}
+	list.SetCurrentItem(items[0])
+	list.InputHandler()(tcell.NewEventKey(tcell.KeyEnter, 0, tcell.ModNone), func(p tview.Primitive) { a.TApp.SetFocus(p) })
+}
+
+func TestOneExplicitPausePerExitAndThreePerPet(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	for i, step := range []struct {
+		set, undo, wantPaused bool
+		used                  int
+	}{
+		{false, false, false, 0}, // Plain Ctrl+C.
+		{true, true, false, 0},   // Change your mind before quitting.
+		{true, false, true, 1},
+		{false, false, false, 1}, // Previous choice has expired.
+		{true, false, true, 2},
+		{true, false, true, 3},
+		{true, false, false, 3}, // A fourth attempt is unavailable.
+	} {
+		cfg, err := config.LoadConfig()
+		if err != nil {
 			t.Fatal(err)
 		}
-		screen.SetSize(80, 24)
-		a.modal.SetRect(0, 0, 80, 24)
-		a.modal.Draw(screen)
-		screen.Show()
-		cells, _, _ := screen.GetContents()
-		var text strings.Builder
-		for _, c := range cells {
-			if len(c.Runes) > 0 {
-				text.WriteRune(c.Runes[0])
-			}
+		a := NewApp(cfg)
+		capture := a.TApp.GetInputCapture()
+		capture(tcell.NewEventKey(tcell.KeyRune, 'o', tcell.ModNone))
+		left := pauseLimit - cfg.Tamagotchi.PausesUsed
+		if step.set {
+			selectPauseOption(t, a, false, left)
 		}
-		for _, label := range []string{a.tr("Pause"), a.tr("Keep living"), a.tr("Cancel")} {
-			if !strings.Contains(text.String(), label) {
-				t.Fatalf("%s missing visible exit choice %q", code, label)
-			}
+		if step.undo {
+			selectPauseOption(t, a, true, left)
 		}
-		a.modal.InputHandler()(tcell.NewEventKey(tcell.KeyEscape, 0, tcell.ModNone), func(_ tview.Primitive) {})
-		screen.Fini()
-		if a.modal != nil || a.activity == nil || *a.currentTamagotchi != before || a.exiting {
-			t.Fatal("cancel changed pet or interrupted activity")
+		if i%2 == 0 {
+			a.startGame(0)
+			capture(tcell.NewEventKey(tcell.KeyCtrlC, 0, tcell.ModNone))
+		} else {
+			capture(tcell.NewEventKey(tcell.KeyRune, 'q', tcell.ModNone))
 		}
+		close(a.done)
+		if a.modal != nil || !a.exiting {
+			t.Fatalf("step %d: quit did not exit immediately", i)
+		}
+		// Run also persists after the UI stops. This must not spend a second life.
+		if err := a.persistExit(); err != nil {
+			t.Fatal(err)
+		}
+		saved, err := config.LoadConfig()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if saved.App.Paused != step.wantPaused || saved.Tamagotchi.PausesUsed != step.used || saved.Tamagotchi.PauseOnExit {
+			t.Fatalf("step %d: paused=%t used=%d armed=%t", i, saved.App.Paused, saved.Tamagotchi.PausesUsed, saved.Tamagotchi.PauseOnExit)
+		}
+	}
+	a := testApp(t)
+	a.initializeStateFromConfig()
+	a.restartTamagotchi()
+	a.generateOptionsList(a.viewsList["options"])
+	selectPauseOption(t, a, false, 3)
+	if !a.currentTamagotchi.PauseOnExit || a.currentTamagotchi.PausesUsed != 0 {
+		t.Fatal("new egg did not get its own three lives")
+	}
+	a.restartTamagotchi()
+	if a.currentTamagotchi.PauseOnExit {
+		t.Fatal("new egg inherited the previous pet's armed pause")
 	}
 }
-func TestFailedExitSaveKeepsGameOpenAndDoesNotOverwrite(t *testing.T) {
+
+func TestInterruptedSessionHonorsArmedPauseOnce(t *testing.T) {
 	a := testApp(t)
-	if err := a.persistExit(true); err != nil {
+	selectPauseOption(t, a, false, 3)
+	saved, err := config.LoadConfig()
+	if err != nil {
 		t.Fatal(err)
 	}
-	a.exiting = false
+	if !saved.Tamagotchi.PauseOnExit || saved.Tamagotchi.PausesUsed != 0 {
+		t.Fatal("arming should save the choice without spending a life during play")
+	}
+	saved.App.CurrentLogin = saved.App.LastLogin.Add(2 * a.updateInterval)
+	b := testApp(t)
+	b.Config = saved
+	b.initializeStateFromConfig()
+	if b.currentTamagotchi.AgeTicks != a.currentTamagotchi.AgeTicks || b.currentTamagotchi.PausesUsed != 1 || b.currentTamagotchi.PauseOnExit {
+		t.Fatal("interrupted session did not honor the one-shot pause")
+	}
+	if err := b.persistExit(); err != nil || b.Config.App.Paused || b.Config.Tamagotchi.PausesUsed != 1 {
+		t.Fatal("next exit reused the pause", err)
+	}
+}
+
+func TestFailedExitSaveKeepsPauseAvailableForRetry(t *testing.T) {
+	a := testApp(t)
+	selectPauseOption(t, a, false, 3)
 	path := filepath.Join(a.Config.App.SaveDirectory, "config.yml")
+	original, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
 	changed := []byte("invalid replacement")
 	if err := os.WriteFile(path, changed, 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err := a.persistExit(true); err == nil {
-		t.Fatal("exit ignored failed save")
+	a.quit()
+	if a.exiting || a.Config.App.Paused || a.modal == nil || !a.currentTamagotchi.PauseOnExit || a.currentTamagotchi.PausesUsed != 0 {
+		t.Fatal("failed save closed the game or consumed the pause")
 	}
-	if a.exiting || a.Config.App.Paused {
-		t.Fatal("failed save froze the game")
+	after, err := os.ReadFile(path)
+	if err != nil || string(after) != string(changed) {
+		t.Fatal("failed save replaced data", err)
 	}
-	after, _ := os.ReadFile(path)
-	if string(after) != string(changed) {
-		t.Fatal("failed save replaced data")
+	a.dismissSaveError()
+	if err := os.WriteFile(path, original, 0600); err != nil {
+		t.Fatal(err)
 	}
-}
-
-func TestExitButtonsAndCtrlCCapture(t *testing.T) {
-	for _, paused := range []bool{true, false} {
-		t.Run(fmt.Sprint(paused), func(t *testing.T) {
-			t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-			cfg, err := config.LoadConfig()
-			if err != nil {
-				t.Fatal(err)
-			}
-			a := NewApp(cfg)
-			defer close(a.done)
-			captured := a.TApp.GetInputCapture()(tcell.NewEventKey(tcell.KeyCtrlC, 0, tcell.ModNone))
-			if captured != nil || a.modal == nil {
-				t.Fatal("Ctrl+C bypassed exit question")
-			}
-			handler := a.modal.InputHandler()
-			focus := func(p tview.Primitive) { a.TApp.SetFocus(p) }
-			if !paused {
-				handler(tcell.NewEventKey(tcell.KeyRight, 0, tcell.ModNone), focus)
-			}
-			handler(tcell.NewEventKey(tcell.KeyEnter, 0, tcell.ModNone), focus)
-			saved, err := config.LoadConfig()
-			if err != nil {
-				t.Fatal(err)
-			}
-			if !a.exitConfirmed || saved.App.Paused != paused {
-				t.Fatalf("button did not persist pause=%v", paused)
-			}
-		})
+	a.quit()
+	if a.modal != nil || !a.exiting || !a.Config.App.Paused || a.Config.Tamagotchi.PausesUsed != 1 {
+		t.Fatal("retry failed to consume exactly one pause")
 	}
 }

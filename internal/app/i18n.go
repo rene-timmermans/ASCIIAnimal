@@ -62,13 +62,15 @@ func (a *App) duration(d time.Duration) string {
 func (a *App) stageText(t Tamagotchi) string {
 	return fmt.Sprintf("%s (%d/10)", a.tr(t.Stage), growthIndex(t.Stage)+1)
 }
-func (a *App) saveSettings() {
+func (a *App) saveSettings() error {
 	a.updateConfigFromState()
 	a.Config.App.LastLogin = time.Now()
 	a.Config.App.CurrentLogin = a.Config.App.LastLogin
 	if err := config.SaveConfig(a.Config); err != nil {
 		a.addLocalizedEvent("ERROR", "Could not save settings: %v", err.Error())
+		return err
 	}
+	return nil
 }
 func (a *App) setLanguage(code string) {
 	a.Config.App.Language = normalizeLanguage(code)

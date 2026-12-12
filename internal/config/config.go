@@ -48,6 +48,8 @@ type Memorial struct {
 }
 
 type TamagotchiConfig struct {
+	PauseOnExit      bool        `yaml:"pause_on_exit,omitempty"`
+	PausesUsed       int         `yaml:"pauses_used,omitempty"`
 	Sleep            *SleepState `yaml:"sleep,omitempty"`
 	Died             time.Time   `yaml:"died,omitempty"`
 	AgeTicks         *int64      `yaml:"age_ticks,omitempty"`

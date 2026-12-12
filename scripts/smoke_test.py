@@ -146,10 +146,11 @@ tamagotchi:
         pump(0.4)
         send(b"\x1b")
         pump(0.6)
-        send(b"\x03")
-        saw_key("Pause")
-        saw_key("Keep living")
-        send(b"\r")  # The safe default pauses the pet.
+        send(b"o")
+        pause_label = catalog["Pause on next quit: %s (lives left: %d/%d)"]
+        saw(pause_label % (catalog["Off"], 3, 3))
+        send(b"\x1b[H" + b"\x1b[B" * 7 + b"\r")  # Arm one pause in Options.
+        send(b"\x03")  # Ctrl+C saves and quits immediately.
         for _ in range(50):
             child, status = os.waitpid(pid, os.WNOHANG)
             if child:
@@ -175,12 +176,9 @@ tamagotchi:
         pump(0.8)
         for expected in ("Smoke", "[65%]", "[70%]", "[0%]"):
             saw(expected)
-        send(b"\x03")
-        saw_key("Pause")
-        send(b"\x1b")  # Cancel must keep the game open.
-        saw_key("Status: %s")
-        send(b"\x03")
-        send(b"\x1b[C\r")  # Explicitly keep living this time.
+        send(b"o")
+        saw(pause_label % (catalog["Off"], 2, 3))
+        send(b"q")  # The pet keeps living without another explicit opt-in.
         for _ in range(50):
             child, status = os.waitpid(pid, os.WNOHANG)
             if child:

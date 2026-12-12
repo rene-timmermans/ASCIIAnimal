@@ -110,7 +110,8 @@ func TestEncryptedSleepSavePauseAndOfflineCatchup(t *testing.T) {
 			a.putTamagotchiToSleep(1)
 			a.advanceTime(5*time.Minute + time.Second)
 			before := *p
-			if err := a.persistExit(paused); err != nil {
+			a.currentTamagotchi.PauseOnExit = paused
+			if err := a.persistExit(); err != nil {
 				t.Fatal(err)
 			}
 			cfg, err := config.LoadConfig()

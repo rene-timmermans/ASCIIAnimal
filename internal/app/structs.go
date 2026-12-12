@@ -6,6 +6,8 @@ import (
 )
 
 type Tamagotchi struct {
+	PauseOnExit      bool
+	PausesUsed       int
 	Sleep            config.SleepState
 	Sleeping         bool
 	Died             time.Time

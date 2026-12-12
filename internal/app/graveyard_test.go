@@ -25,7 +25,7 @@ func TestMemorialSurvivesEncryptedSaveReloadAndRestart(t *testing.T) {
 	if len(a.memorials) != 1 {
 		t.Fatal("duplicate memorial")
 	}
-	if err := a.persistExit(true); err != nil {
+	if err := a.persistExit(); err != nil {
 		t.Fatal(err)
 	}
 	loaded, err := config.LoadConfig()
@@ -85,11 +85,6 @@ func TestLetterNavigationAndLegacyShortcuts(t *testing.T) {
 	if front != feedSection {
 		t.Fatal("old shortcut broke")
 	}
-	capture(tcell.NewEventKey(tcell.KeyRune, 'q', tcell.ModNone))
-	if a.modal == nil || a.exitConfirmed {
-		t.Fatal("q bypassed exit choice")
-	}
-	capture(tcell.NewEventKey(tcell.KeyEscape, 0, tcell.ModNone))
 	a.playWithTamagotchi(0)
 	capture(tcell.NewEventKey(tcell.KeyRune, 'g', tcell.ModNone))
 	if a.activity == nil || a.activity.kind != "timing" {

@@ -133,9 +133,8 @@ func timingPosition(elapsed time.Duration) int {
 
 func (a *App) activityInput(event *tcell.EventKey) *tcell.EventKey {
 	g := a.activity
-	// Route direct activity input through the same safe exit choice.
 	if event.Key() == tcell.KeyCtrlC {
-		a.showExitModal()
+		a.quit()
 		return nil
 	}
 	if event.Key() == tcell.KeyEscape || event.Key() == tcell.KeyCtrlS {

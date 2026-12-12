@@ -1,6 +1,7 @@
 package app
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -430,5 +431,62 @@ func TestBoredomSlowlyLowersHappiness(t *testing.T) {
 	a.advanceTime(time.Duration(boredomTicks*4) * a.updateInterval)
 	if p.Happiness != 90-4 {
 		t.Fatalf("boredom over %d ticks: happiness %d, want %d", boredomTicks*4, p.Happiness, 86)
+	}
+}
+
+func TestDutchSpeedKeysHighlightActualHungerTime(t *testing.T) {
+	a := testApp(t)
+	a.setLanguage("nl")
+	screen := tcell.NewSimulationScreen("UTF-8")
+	if err := screen.Init(); err != nil {
+		t.Fatal(err)
+	}
+	defer screen.Fini()
+	screen.SetSize(80, 24)
+	list := a.viewsList["options"]
+	list.SetRect(0, 0, 80, 22)
+	list.SetCurrentItem(list.FindItems("✓ 50%", "", false, false)[0])
+	for _, step := range []struct {
+		key        tcell.Key
+		r          rune
+		speed      int
+		wantHunger string
+	}{
+		{tcell.KeyPgUp, 0, 60, "3u 12m"},
+		{tcell.KeyPgDn, 0, 50, "8u 0m"},
+		{tcell.KeyPgDn, 0, 40, "14u 42m"},
+		{tcell.KeyRight, 0, 41, a.duration(hungerDuration(41))},
+		{tcell.KeyRune, '+', 42, a.duration(hungerDuration(42))},
+		{tcell.KeyRune, '-', 41, a.duration(hungerDuration(41))},
+		{tcell.KeyEnter, 0, 55, "5u 4m"},
+	} {
+		if step.key == tcell.KeyEnter {
+			list.SetCurrentItem(list.FindItems("55% —", "", false, false)[0])
+		}
+		list.InputHandler()(tcell.NewEventKey(step.key, step.r, tcell.ModNone), nil)
+		a.generateOptionsList(list) // A subsequent UI refresh must preserve the selection.
+		current, _ := list.GetItemText(list.GetCurrentItem())
+		want := fmt.Sprintf("✓ %d%% — %s van verzadigd tot uitgehongerd", step.speed, step.wantHunger)
+		if !strings.HasPrefix(current, want) || a.Config.App.SpeedPercent != step.speed {
+			t.Fatalf("at %d%% highlighted %q, want %q", step.speed, current, want)
+		}
+		list.Draw(screen)
+		var highlighted strings.Builder
+		for y := 0; y < 22; y++ {
+			for x := 0; x < 80; x++ {
+				r, _, style, _ := screen.GetContent(x, y)
+				if _, bg, _ := style.Decompose(); bg == tcell.ColorYellow {
+					highlighted.WriteRune(r)
+				}
+			}
+		}
+		if !strings.Contains(highlighted.String(), want) {
+			t.Fatalf("at %d%% the visible yellow row reads %q", step.speed, highlighted.String())
+		}
+		for _, label := range []string{"Honger 0 → 100: " + step.wantHunger, "Eén speldag: " + a.duration(gameDayDuration(step.speed))} {
+			if len(list.FindItems(label, "", false, false)) != 1 {
+				t.Fatalf("at %d%% missing %q", step.speed, label)
+			}
+		}
 	}
 }
