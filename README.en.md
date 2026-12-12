@@ -5,67 +5,26 @@
 <img src="packaging/icons/asciianimal-256.png" width="64" alt="ASCIIAnimal icon">
 
 Care for a virtual pet in your terminal, drawn in the style of Japanese ASCII art.
-Play at your own pace using the keyboard.
+Play using the keyboard and discover how your pet responds to you.
 
-ASCIIAnimal is a fork of [Termagotchi](https://github.com/ezeoleaf/termagotchi) by
-[Eze Olea Figueroa](https://github.com/ezeoleaf), based on v0.2.0. The original history,
-attribution and MIT licence are preserved. Up to and including version 0.4.3, the project was called TTYmagotchi.
+## What it can do
 
-The current version is **0.8.5**.
+**Care and play**
 
-## Installation
+- Check the status screen to see what your pet needs. Brushing, washing, feeding and sleeping each have their own ASCII animation. A roomy terminal window lets you see even the small movements.
+- Play a minigame with your pet. The event log lets you look back at what happened.
 
-Download the package for your distribution from the latest
-[release](https://github.com/rene-timmermans/ASCIIAnimal/releases/latest). Your package manager automatically
-installs everything ASCIIAnimal needs, including the fonts used to draw the animals
-(DejaVu Sans Mono, Noto Sans CJK and Noto Color Emoji). Then open ASCIIAnimal from the Games menu,
-or run `asciianimal` in a terminal.
+**At your own pace**
 
-The menu launcher `asciianimal-launch` opens a separate terminal window. It follows the terminal selected
-by `xdg-terminal-exec` when available, otherwise the KDE or GNOME setting, the `TERMINAL` variable,
-or an available terminal. Konsole, Kitty, Foot, Alacritty and Xfce Terminal receive the ASCIIAnimal
-icon or a separate window identity where supported. Other terminals keep their usual icon.
-Use `ASCIIANIMAL_TERMINAL=kitty asciianimal-launch` to override the choice; the value is one executable
-name or full path, without extra shell arguments. Running `asciianimal` still opens the game in
-your current terminal.
+- Set the game speed in **Options**. When you quit, choose whether your pet keeps living while the window is closed or the game pauses until you return.
+- Play in English, Dutch, French, Spanish or German. Your language choice and settings are saved with your pet.
 
-Konsole on native Wayland may still appear under the terminal icon. In KDE, you can add a window rule
-matching both Konsole and the `ASCIIAnimal` window title, and set its desktop file name to `asciianimal`.
-This keeps the rule specific to the game. A separate taskbar icon depends on terminal and desktop support.
+**Controls**
 
-Run the installation command in your downloads folder and replace `<version>` with the version number on the package.
+- Use the arrow keys to navigate and Enter to choose. Press **f** to feed your pet, **p** to play or **h** for help and care tips.
 
-| Distribution | Install | Uninstall |
-|---|---|---|
-| Arch Linux, SteamOS, Manjaro, EndeavourOS | `sudo pacman -U ./asciianimal-<version>-1-x86_64.pkg.tar.zst` | `sudo pacman -R asciianimal` |
-| Debian 13, recent Ubuntu | `sudo apt install ./asciianimal_<version>-1_amd64.deb` | `sudo apt remove asciianimal` |
-| Fedora | `sudo dnf install ./asciianimal-<version>-1.x86_64.rpm` | `sudo dnf remove asciianimal` |
-
-Already have TTYmagotchi installed? The ASCIIAnimal package replaces it automatically (pacman asks
-whether to remove the old package; answer yes), and your pet moves across automatically.
-
-Packages are for **x86-64 / amd64** and are built, installed and tested with every release.
-Use `apt`, `dnf` or `pacman` as shown above: plain `dpkg -i` does not install the fonts.
-Verify downloads with `sha256sum -c SHA256SUMS`.
-
-**Without installation**, for example on a Steam Deck, use the standalone program in
-`asciianimal-<version>-linux-amd64.tar.gz`:
-
-```sh
-tar xzf asciianimal-<version>-linux-amd64.tar.gz
-install -Dm755 asciianimal-<version>/bin/asciianimal ~/.local/bin/asciianimal
-```
-
-Install the fonts yourself in that case, for example with `sudo pacman -S ttf-dejavu noto-fonts-cjk noto-fonts-emoji`.
-Terminals automatically use them for characters missing from their own font.
-
-**From source** (Go 1.24 or newer): `make build` followed by `./bin/asciianimal`, or
-`go install github.com/rene-timmermans/asciianimal/cmd/asciianimal@latest`.
-
-## Usage
-
-Run `asciianimal` in a terminal; `asciianimal --version` shows the version. Enlarge the window for
-the detailed drawings; in a small window, ASCIIAnimal draws compact versions.
+<details>
+<summary>All keyboard shortcuts</summary>
 
 | Key | Action |
 |---|---|
@@ -80,13 +39,10 @@ the detailed drawings; in a small window, ASCIIAnimal draws compact versions.
 | r / Ctrl+R | Start again (with confirmation) |
 | q / Ctrl+C | Quit: choose to pause or keep living |
 
-Use the arrow keys to navigate the menus and Enter to select an option.
-Press **h** to open the in-game help.
+</details>
 
-## Saving and quitting
-
-When you quit, choose whether to pause or let the game continue while the window is closed.
-Your choice takes effect when you next open the game.
+<details>
+<summary>Back up or transfer your pet</summary>
 
 Your pet and settings are stored with encryption and integrity checks in
 `~/.config/asciianimal/config.yml`. Manually modified saves are rejected;
@@ -99,10 +55,72 @@ original Termagotchi are also migrated; the original stays unchanged.
 This protection blocks simple YAML value edits. Someone who deliberately modifies the program
 or key on their own computer can still bypass a local game.
 
-## Language
+</details>
 
-ASCIIAnimal is available in English, Dutch, French, Spanish and German. Choose another language through
-**Options** (Ctrl+O); it takes effect immediately and is saved with your pet.
+## Installation
+
+Download the package for your Linux distribution from the [latest release](https://github.com/rene-timmermans/ASCIIAnimal/releases/latest).
+The packages are for **x86-64 (amd64)**. Your package manager also installs the fonts used for the drawings.
+Open a terminal in your downloads folder. The filenames below are for version **0.8.5**.
+
+| Distribution | Install | Uninstall |
+|---|---|---|
+| Arch Linux, SteamOS, Manjaro, EndeavourOS | `sudo pacman -U ./asciianimal-0.8.5-1-x86_64.pkg.tar.zst` | `sudo pacman -R asciianimal` |
+| Debian 13 and Ubuntu (tested on 24.04 LTS) | `sudo apt install ./asciianimal_0.8.5-1_amd64.deb` | `sudo apt remove asciianimal` |
+| Fedora | `sudo dnf install ./asciianimal-0.8.5-1.x86_64.rpm` | `sudo dnf remove asciianimal` |
+
+Open **ASCIIAnimal** from the **Games** menu, or type `asciianimal` in your terminal.
+Already have TTYmagotchi installed? The new package replaces the old one and carries your pet over.
+
+<details>
+<summary>Run the standalone program, for example on a Steam Deck</summary>
+
+Extract the Linux archive and start the game from the extracted directory.
+
+```sh
+tar -xzf asciianimal-0.8.5-linux-amd64.tar.gz
+./asciianimal-0.8.5/bin/asciianimal
+```
+
+This version needs DejaVu Sans Mono, Noto Sans CJK and Noto Color Emoji. On Arch, install them with
+`sudo pacman -S ttf-dejavu noto-fonts-cjk noto-fonts-emoji`. To put the program in your personal bin directory,
+run `install -Dm755 asciianimal-0.8.5/bin/asciianimal ~/.local/bin/asciianimal`.
+
+</details>
+
+<details>
+<summary>Choose a terminal for the menu launcher</summary>
+
+The menu launcher `asciianimal-launch` opens a separate terminal window. It follows the terminal selected
+by `xdg-terminal-exec` when available, otherwise the KDE or GNOME setting, the `TERMINAL` variable,
+or an available terminal. Konsole, Kitty, Foot, Alacritty and Xfce Terminal receive the ASCIIAnimal
+icon or a separate window identity where supported. Other terminals keep their usual icon.
+Use `ASCIIANIMAL_TERMINAL=kitty asciianimal-launch` to override the choice; the value is one executable
+name or full path, without extra shell arguments. Running `asciianimal` still opens the game in
+your current terminal.
+
+Konsole on native Wayland may still appear under the terminal icon. In KDE, you can add a window rule
+matching both Konsole and the `ASCIIAnimal` window title, and set its desktop file name to `asciianimal`.
+This keeps the rule specific to the game. A separate taskbar icon depends on terminal and desktop support.
+
+</details>
+
+<details>
+<summary>Verify downloads or build from source</summary>
+
+Download `SHA256SUMS` to the same folder as your package. Run `sha256sum --ignore-missing -c SHA256SUMS` to check the files you downloaded.
+
+To build the game with Go 1.24 or newer, run these commands from the project directory.
+
+```sh
+make build
+./bin/asciianimal
+```
+
+You can also install it with `go install github.com/rene-timmermans/asciianimal/cmd/asciianimal@latest`.
+For development checks, run `go test -race ./...`, `go vet ./...` and `python3 scripts/smoke_test.py bin/asciianimal`.
+
+</details>
 
 ## What's new
 
@@ -143,25 +161,13 @@ ASCIIAnimal. The new package replaces the old one and your pet moves across auto
 
 **[0.3.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.3.2)** First release with Linux packages for Arch, Debian/Ubuntu and Fedora. The game is available in five languages.
 
-## Development
-
-```sh
-make build
-go test -race ./...
-go vet ./...
-python3 scripts/smoke_test.py bin/asciianimal
-```
-
-GitHub builds releases from a `v<version>` tag.
-
 ## Licence
 
-ASCIIAnimal is free software under the [MIT licence](LICENSE), inherited from Termagotchi, including
-the original copyright notice: Copyright (c) 2025 Eze Olea Figueroa. For the original project,
-visit the [upstream repository](https://github.com/ezeoleaf/termagotchi); Termagotchi's AUR and
-Homebrew packages install that project, rather than this fork.
+ASCIIAnimal is free software under the [MIT licence](LICENSE). It builds on version 0.2.0 of
+[Termagotchi](https://github.com/ezeoleaf/termagotchi) by Eze Olea Figueroa. Copyright (c) 2025 Eze Olea Figueroa.
 
-## Acknowledgements
+<details>
+<summary>Acknowledgements</summary>
 
 - **Eze Olea Figueroa** for [Termagotchi](https://github.com/ezeoleaf/termagotchi): the original game,
   ASCII art and MIT-licensed foundation.
@@ -174,3 +180,5 @@ Homebrew packages install that project, rather than this fork.
   in ASCIIAnimal are original work.
 - The creators of [tview](https://github.com/rivo/tview), [tcell](https://github.com/gdamore/tcell),
   [uniseg](https://github.com/rivo/uniseg) and [yaml.v3](https://github.com/go-yaml/yaml).
+
+</details>

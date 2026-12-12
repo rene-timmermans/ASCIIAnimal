@@ -5,68 +5,26 @@
 <img src="packaging/icons/asciianimal-256.png" width="64" alt="ASCIIAnimal-icoon">
 
 Zorg voor een virtueel huisdier in je terminal, getekend in de stijl van Japanse ASCII-art.
-Je bedient het spel met het toetsenbord en kunt het in je eigen tempo spelen.
+Je speelt met het toetsenbord en ontdekt gaandeweg hoe je dier op je reageert.
 
-ASCIIAnimal is een fork van [Termagotchi](https://github.com/ezeoleaf/termagotchi) van
-[Eze Olea Figueroa](https://github.com/ezeoleaf), gebaseerd op v0.2.0. De oorspronkelijke geschiedenis,
-naamsvermelding en MIT-licentie zijn behouden. Tot en met versie 0.4.3 heette het project TTYmagotchi.
+## Wat het kan
 
-De huidige versie is **0.8.5**.
+**Verzorgen en spelen**
 
-## Installeren
+- Bekijk in het statusscherm wat je huisdier nodig heeft. Borstelen, wassen, voeren en slapen hebben elk hun eigen ASCII-animatie. In een ruim terminalvenster zie je ook de kleine bewegingen.
+- Speel samen een minispel. In het logboek kun je teruglezen wat er met je huisdier is gebeurd.
 
-Download het pakket voor jouw distributie bij de nieuwste
-[release](https://github.com/rene-timmermans/ASCIIAnimal/releases/latest). Je pakketbeheerder installeert
-alles wat ASCIIAnimal nodig heeft automatisch mee, ook de lettertypen waarin de dieren getekend zijn
-(DejaVu Sans Mono, Noto Sans CJK en Noto Color Emoji). Daarna staat ASCIIAnimal in het menu (Spellen),
-of start je het in een terminal met `asciianimal`.
+**Op je eigen tempo**
 
-De menustarter `asciianimal-launch` opent een eigen terminalvenster. Hij volgt de terminalkeuze van
-`xdg-terminal-exec` als dat beschikbaar is, anders de KDE- of GNOME-instelling, de variabele `TERMINAL`
-of een beschikbare terminal. Konsole, Kitty, Foot, Alacritty en Xfce Terminal krijgen waar mogelijk
-het ASCIIAnimal-icoon of een eigen vensteridentiteit. Andere terminals starten met hun normale icoon.
-Met `ASCIIANIMAL_TERMINAL=kitty asciianimal-launch` kun je de keuze expliciet instellen; de waarde is
-één programmanaam of volledig pad, zonder extra shellargumenten. Starten via `asciianimal` blijft
-het spel in je huidige terminal openen.
+- Stel het speltempo in via **Opties**. Bij het afsluiten kies je of je dier verder leeft terwijl het venster dicht is, of dat je het spel pauzeert tot je terugkomt.
+- Speel in het Nederlands, Engels, Frans, Spaans of Duits. Je taalkeuze en instellingen worden samen met je huisdier bewaard.
 
-Konsole kan onder native Wayland alsnog onder het terminalicoon verschijnen. In KDE kun je dan een
-vensterregel maken die zowel Konsole als de venstertitel `ASCIIAnimal` herkent en de desktopbestandsnaam
-op `asciianimal` zet. Zo blijft de regel beperkt tot het spel. Een eigen taakbalkicoon hangt af van
-ondersteuning door de terminal en de desktop.
+**Bediening**
 
-Voer het installatiecommando uit in de downloadmap en vervang `<versie>` door het versienummer op het pakket.
+- Blader met de pijltjes en kies met Enter. Met **f** voer je je dier, met **p** ga je spelen en met **h** open je de hulp met verzorgingstips.
 
-| Distributie | Installeren | Verwijderen |
-|---|---|---|
-| Arch Linux, SteamOS, Manjaro, EndeavourOS | `sudo pacman -U ./asciianimal-<versie>-1-x86_64.pkg.tar.zst` | `sudo pacman -R asciianimal` |
-| Debian 13, recente Ubuntu | `sudo apt install ./asciianimal_<versie>-1_amd64.deb` | `sudo apt remove asciianimal` |
-| Fedora | `sudo dnf install ./asciianimal-<versie>-1.x86_64.rpm` | `sudo dnf remove asciianimal` |
-
-Had je TTYmagotchi geïnstalleerd? Het pakket van ASCIIAnimal vervangt het vanzelf (pacman vraagt of het oude
-pakket weg mag; antwoord met ja), en je huisdier verhuist automatisch mee.
-
-De pakketten zijn voor **x86-64 / amd64** en worden bij iedere release gebouwd, geïnstalleerd en getest.
-Gebruik `apt`, `dnf` of `pacman` zoals hierboven: een kale `dpkg -i` installeert de lettertypen niet mee.
-Controleer downloads met `sha256sum -c SHA256SUMS`.
-
-**Zonder installatie**, bijvoorbeeld op een Steam Deck, werkt het losse programma uit het archief
-`asciianimal-<versie>-linux-amd64.tar.gz`:
-
-```sh
-tar xzf asciianimal-<versie>-linux-amd64.tar.gz
-install -Dm755 asciianimal-<versie>/bin/asciianimal ~/.local/bin/asciianimal
-```
-
-Installeer dan zelf de lettertypen, bijvoorbeeld `sudo pacman -S ttf-dejavu noto-fonts-cjk noto-fonts-emoji`.
-Terminals gebruiken ze vanzelf voor tekens die hun eigen lettertype mist.
-
-**Vanuit de broncode** (Go 1.24 of nieuwer): `make build` en daarna `./bin/asciianimal`, of
-`go install github.com/rene-timmermans/asciianimal/cmd/asciianimal@latest`.
-
-## Gebruik
-
-Start `asciianimal` in een terminal; `asciianimal --version` toont de versie. Maak het venster groot voor
-de gedetailleerde tekeningen; in een klein venster tekent ASCIIAnimal compacte versies.
+<details>
+<summary>Alle sneltoetsen</summary>
 
 | Toets | Actie |
 |---|---|
@@ -81,13 +39,10 @@ de gedetailleerde tekeningen; in een klein venster tekent ASCIIAnimal compacte v
 | r / Ctrl+R | Opnieuw beginnen (met bevestiging) |
 | q / Ctrl+C | Afsluiten: pauzeren of verder leven kiezen |
 
-Gebruik de pijltjes om door het menu te gaan en Enter om een optie te kiezen.
-Met **h** open je de hulp in het spel.
+</details>
 
-## Opslaan en afsluiten
-
-Bij het afsluiten kies je of het spel pauzeert of verdergaat terwijl het venster gesloten is.
-Bij de volgende start wordt die keuze toegepast.
+<details>
+<summary>Je huisdier bewaren of overzetten</summary>
 
 Je huisdier en instellingen staan versleuteld en met integriteitscontrole in
 `~/.config/asciianimal/config.yml`. Handmatig gewijzigde saves worden geweigerd;
@@ -100,10 +55,73 @@ originele Termagotchi wordt overgenomen; het origineel blijft ongewijzigd.
 De beveiliging blokkeert eenvoudig waarden aanpassen in YAML. Iemand die het programma
 of de sleutel op zijn eigen computer bewust aanpast, kan een lokaal spel nog omzeilen.
 
-## Taal
+</details>
 
-ASCIIAnimal is er in het Engels, Nederlands, Frans, Spaans en Duits. Kies een andere taal via **Opties**
-(Ctrl+O); de keuze geldt meteen en wordt met je huisdier bewaard.
+## Installeren
+
+Download het pakket voor jouw Linux-distributie bij de [nieuwste release](https://github.com/rene-timmermans/ASCIIAnimal/releases/latest).
+De pakketten zijn voor **x86-64 (amd64)**. Je pakketbeheerder installeert ook de lettertypen voor de tekeningen.
+Open een terminal in de downloadmap. De bestandsnamen hieronder horen bij versie **0.8.5**.
+
+| Distributie | Installeren | Verwijderen |
+|---|---|---|
+| Arch Linux, SteamOS, Manjaro, EndeavourOS | `sudo pacman -U ./asciianimal-0.8.5-1-x86_64.pkg.tar.zst` | `sudo pacman -R asciianimal` |
+| Debian 13 en Ubuntu (getest op 24.04 LTS) | `sudo apt install ./asciianimal_0.8.5-1_amd64.deb` | `sudo apt remove asciianimal` |
+| Fedora | `sudo dnf install ./asciianimal-0.8.5-1.x86_64.rpm` | `sudo dnf remove asciianimal` |
+
+Open **ASCIIAnimal** vanuit het toepassingenmenu onder **Spellen**, of typ `asciianimal` in je terminal.
+Had je TTYmagotchi al geïnstalleerd? Het nieuwe pakket vervangt het oude en je huisdier verhuist mee.
+
+<details>
+<summary>Los programma gebruiken, bijvoorbeeld op een Steam Deck</summary>
+
+Pak het Linux-archief uit en start het spel vanuit de uitgepakte map.
+
+```sh
+tar -xzf asciianimal-0.8.5-linux-amd64.tar.gz
+./asciianimal-0.8.5/bin/asciianimal
+```
+
+Voor deze versie heb je DejaVu Sans Mono, Noto Sans CJK en Noto Color Emoji nodig. Op Arch installeer je die met
+`sudo pacman -S ttf-dejavu noto-fonts-cjk noto-fonts-emoji`. Met
+`install -Dm755 asciianimal-0.8.5/bin/asciianimal ~/.local/bin/asciianimal` zet je het programma in je persoonlijke bin-map.
+
+</details>
+
+<details>
+<summary>Een terminal kiezen voor de menustarter</summary>
+
+De menustarter `asciianimal-launch` opent een eigen terminalvenster. Hij volgt de terminalkeuze van
+`xdg-terminal-exec` als dat beschikbaar is, anders de KDE- of GNOME-instelling, de variabele `TERMINAL`
+of een beschikbare terminal. Konsole, Kitty, Foot, Alacritty en Xfce Terminal krijgen waar mogelijk
+het ASCIIAnimal-icoon of een eigen vensteridentiteit. Andere terminals starten met hun normale icoon.
+Met `ASCIIANIMAL_TERMINAL=kitty asciianimal-launch` kun je de keuze expliciet instellen; de waarde is
+één programmanaam of volledig pad, zonder extra shellargumenten. Starten via `asciianimal` blijft
+het spel in je huidige terminal openen.
+
+Konsole kan onder native Wayland alsnog onder het terminalicoon verschijnen. In KDE kun je dan een
+vensterregel maken die zowel Konsole als de venstertitel `ASCIIAnimal` herkent en de desktopbestandsnaam
+op `asciianimal` zet. Zo blijft de regel beperkt tot het spel. Een eigen taakbalkicoon hangt af van
+ondersteuning door de terminal en de desktop.
+
+</details>
+
+<details>
+<summary>Downloads controleren of vanuit de broncode bouwen</summary>
+
+Download `SHA256SUMS` naar dezelfde map als het pakket. Met `sha256sum --ignore-missing -c SHA256SUMS` controleer je de bestanden die je hebt gedownload.
+
+Bouw het spel met Go 1.24 of nieuwer vanuit de projectmap.
+
+```sh
+make build
+./bin/asciianimal
+```
+
+Je kunt het ook installeren met `go install github.com/rene-timmermans/asciianimal/cmd/asciianimal@latest`.
+Voor de ontwikkelcontroles gebruik je `go test -race ./...`, `go vet ./...` en `python3 scripts/smoke_test.py bin/asciianimal`.
+
+</details>
 
 ## Wat er nieuw is
 
@@ -144,25 +162,13 @@ ASCIIAnimal. Het nieuwe pakket vervangt het oude en je huisdier verhuist automat
 
 **[0.3.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.3.2)** Eerste uitgave met Linux-pakketten voor Arch, Debian/Ubuntu en Fedora. Het spel is beschikbaar in vijf talen.
 
-## Ontwikkelen
-
-```sh
-make build
-go test -race ./...
-go vet ./...
-python3 scripts/smoke_test.py bin/asciianimal
-```
-
-GitHub bouwt releases bij een tag `v<versie>`.
-
 ## Licentie
 
-ASCIIAnimal is vrije software onder de [MIT-licentie](LICENSE), overgenomen van Termagotchi, inclusief de
-oorspronkelijke copyrightvermelding: Copyright (c) 2025 Eze Olea Figueroa. Voor het oorspronkelijke project
-kun je terecht in [de upstream-repository](https://github.com/ezeoleaf/termagotchi); de AUR- en
-Homebrew-pakketten van Termagotchi installeren dat project, niet deze fork.
+ASCIIAnimal is vrije software onder de [MIT-licentie](LICENSE). Het bouwt voort op versie 0.2.0 van
+[Termagotchi](https://github.com/ezeoleaf/termagotchi) van Eze Olea Figueroa. Copyright (c) 2025 Eze Olea Figueroa.
 
-## Dankwoord
+<details>
+<summary>Dankwoord</summary>
 
 - **Eze Olea Figueroa** voor [Termagotchi](https://github.com/ezeoleaf/termagotchi): het oorspronkelijke
   spel, de ASCII-art en de MIT-gelicentieerde basis.
@@ -175,3 +181,5 @@ Homebrew-pakketten van Termagotchi installeren dat project, niet deze fork.
   in ASCIIAnimal zijn eigen werk.
 - De makers van [tview](https://github.com/rivo/tview), [tcell](https://github.com/gdamore/tcell),
   [uniseg](https://github.com/rivo/uniseg) en [yaml.v3](https://github.com/go-yaml/yaml).
+
+</details>
