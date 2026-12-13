@@ -169,20 +169,3 @@ ASCIIAnimal. The new package replaces the old one and your pet moves across auto
 
 ASCIIAnimal is free software under the [MIT licence](LICENSE). It builds on version 0.2.0 of
 [Termagotchi](https://github.com/ezeoleaf/termagotchi) by Eze Olea Figueroa. Copyright (c) 2025 Eze Olea Figueroa.
-
-<details>
-<summary>Acknowledgements</summary>
-
-- **Eze Olea Figueroa** for [Termagotchi](https://github.com/ezeoleaf/termagotchi): the original game,
-  ASCII art and MIT-licensed foundation.
-- Rene Timmermans for the direction of this fork and its extended care, animations and game design,
-  developed with help from AI assistants.
-- [Dutch First Names Database / Meertens Institute](https://nvb.meertens.knaw.nl/downloads/Top_eerste_voornamen_NL_2022.zip)
-  for the 2022 first names.
-- The drawing style is inspired by the Japanese ASCII art tradition and
-  [noriko's ASCII art stickers](https://store.line.me/stickershop/product/15658844/en); all drawings
-  in ASCIIAnimal are original work.
-- The creators of [tview](https://github.com/rivo/tview), [tcell](https://github.com/gdamore/tcell),
-  [uniseg](https://github.com/rivo/uniseg) and [yaml.v3](https://github.com/go-yaml/yaml).
-
-</details>

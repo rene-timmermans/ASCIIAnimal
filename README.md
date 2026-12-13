@@ -170,20 +170,3 @@ ASCIIAnimal. Het nieuwe pakket vervangt het oude en je huisdier verhuist automat
 
 ASCIIAnimal is vrije software onder de [MIT-licentie](LICENSE). Het bouwt voort op versie 0.2.0 van
 [Termagotchi](https://github.com/ezeoleaf/termagotchi) van Eze Olea Figueroa. Copyright (c) 2025 Eze Olea Figueroa.
-
-<details>
-<summary>Dankwoord</summary>
-
-- **Eze Olea Figueroa** voor [Termagotchi](https://github.com/ezeoleaf/termagotchi): het oorspronkelijke
-  spel, de ASCII-art en de MIT-gelicentieerde basis.
-- Rene Timmermans voor de richting van deze fork en de uitgebreide verzorging, animaties en spelopzet,
-  uitgewerkt met hulp van AI-assistenten.
-- [Nederlandse Voornamenbank / Meertens Instituut](https://nvb.meertens.knaw.nl/downloads/Top_eerste_voornamen_NL_2022.zip)
-  voor de voornamen van 2022.
-- De tekenstijl is geïnspireerd op de Japanse ASCII-art-traditie en de
-  [ASCII-art-stickers van noriko](https://store.line.me/stickershop/product/15658844/en); alle tekeningen
-  in ASCIIAnimal zijn eigen werk.
-- De makers van [tview](https://github.com/rivo/tview), [tcell](https://github.com/gdamore/tcell),
-  [uniseg](https://github.com/rivo/uniseg) en [yaml.v3](https://github.com/go-yaml/yaml).
-
-</details>
