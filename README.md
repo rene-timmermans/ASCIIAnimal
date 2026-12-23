@@ -61,13 +61,13 @@ of de sleutel op zijn eigen computer bewust aanpast, kan een lokaal spel nog omz
 
 Download het pakket voor jouw Linux-distributie bij de [nieuwste release](https://github.com/rene-timmermans/ASCIIAnimal/releases/latest).
 De pakketten zijn voor **x86-64 (amd64)**. Je pakketbeheerder installeert ook de lettertypen voor de tekeningen.
-Open een terminal in de downloadmap. De bestandsnamen hieronder horen bij versie **0.9.1**.
+Open een terminal in de downloadmap. Vervang `<versie>` door het versienummer op het pakket.
 
 | Distributie | Installeren | Verwijderen |
 |---|---|---|
-| Arch Linux, SteamOS, Manjaro, EndeavourOS | `sudo pacman -U ./asciianimal-0.9.1-1-x86_64.pkg.tar.zst` | `sudo pacman -R asciianimal` |
-| Debian 13 en Ubuntu (getest op 24.04 LTS) | `sudo apt install ./asciianimal_0.9.1-1_amd64.deb` | `sudo apt remove asciianimal` |
-| Fedora | `sudo dnf install ./asciianimal-0.9.1-1.x86_64.rpm` | `sudo dnf remove asciianimal` |
+| Arch Linux, SteamOS, Manjaro, EndeavourOS | `sudo pacman -U ./asciianimal-<versie>-1-x86_64.pkg.tar.zst` | `sudo pacman -R asciianimal` |
+| Debian 13 en Ubuntu (getest op 24.04 LTS) | `sudo apt install ./asciianimal_<versie>-1_amd64.deb` | `sudo apt remove asciianimal` |
+| Fedora | `sudo dnf install ./asciianimal-<versie>-1.x86_64.rpm` | `sudo dnf remove asciianimal` |
 
 Open **ASCIIAnimal** vanuit het toepassingenmenu onder **Spellen**, of typ `asciianimal` in je terminal.
 Had je TTYmagotchi al geïnstalleerd? Het nieuwe pakket vervangt het oude en je huisdier verhuist mee.
@@ -78,13 +78,13 @@ Had je TTYmagotchi al geïnstalleerd? Het nieuwe pakket vervangt het oude en je 
 Pak het Linux-archief uit en start het spel vanuit de uitgepakte map.
 
 ```sh
-tar -xzf asciianimal-0.9.1-linux-amd64.tar.gz
-./asciianimal-0.9.1/bin/asciianimal
+tar -xzf asciianimal-<versie>-linux-amd64.tar.gz
+./asciianimal-<versie>/bin/asciianimal
 ```
 
 Voor deze versie heb je DejaVu Sans Mono, Noto Sans CJK en Noto Color Emoji nodig. Op Arch installeer je die met
 `sudo pacman -S ttf-dejavu noto-fonts-cjk noto-fonts-emoji`. Met
-`install -Dm755 asciianimal-0.9.1/bin/asciianimal ~/.local/bin/asciianimal` zet je het programma in je persoonlijke bin-map.
+`install -Dm755 asciianimal-<versie>/bin/asciianimal ~/.local/bin/asciianimal` zet je het programma in je persoonlijke bin-map.
 
 </details>
 
@@ -123,6 +123,11 @@ Voor de ontwikkelcontroles gebruik je `go test -race ./...`, `go vet ./...` en `
 
 </details>
 
+## Taal
+
+ASCIIAnimal is er in het Nederlands, Engels, Frans, Spaans en Duits. Kies een andere taal in **Opties** (`o`).
+Je keuze wordt samen met je huisdier bewaard.
+
 ## Wat er nieuw is
 
 **[0.9.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.9.1)** Verbeterde spelbediening.
@@ -135,36 +140,7 @@ Voor de ontwikkelcontroles gebruik je `go test -race ./...`, `go vet ./...` en `
 
 **[0.8.3](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.3)** Details van het programma-icoon gecorrigeerd.
 
-**[0.8.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.2)** Nieuw programma-icoon in alle Linux-pakketten.
-
-**[0.8.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.1)** Lager CPU-gebruik door minder vaak het terminalvenster te verversen.
-
-**[0.8.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.8.0)** Nieuwe sneltoetsen, een kortere hulpbalk en verbeteringen aan het spelverloop. Geïnspireerd op verbeteringen in [Termagotchi](https://github.com/ezeoleaf/termagotchi/pull/9).
-
-**[0.7.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.7.0)** Beveiligde opslag, afscherming van testdiertjes en bij
-afsluiten kiezen of je diertje pauzeert of verder leeft.
-
-**[0.6.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.6.2)** Enkele animatiefouten verholpen.
-
-**[0.6.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.6.1)** Een tekening bijgewerkt.
-
-**[0.6.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.6.0)** Vloeiendere animaties.
-
-**[0.5.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.5.1)** Het juiste versienummer
-bij installeren met `go install`.
-
-**[0.5.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.5.0)** TTYmagotchi heet voortaan
-ASCIIAnimal. Het nieuwe pakket vervangt het oude en je huisdier verhuist automatisch mee.
-
-**[0.4.3](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.3)** Aanpassingen aan het spelverloop en een duidelijker programma-icoon.
-
-**[0.4.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.2)** Het statusscherm en het logboek geven duidelijkere feedback.
-
-**[0.4.1](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.1)** Het instelbare speltempo en de bijbehorende hulptekst zijn bijgewerkt.
-
-**[0.4.0](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.4.0)** Vernieuwde ASCII-tekeningen, vloeiendere animaties en een eigen programma-icoon. De pakketten installeren de benodigde lettertypen mee.
-
-**[0.3.2](https://github.com/rene-timmermans/ASCIIAnimal/releases/tag/v0.3.2)** Eerste uitgave met Linux-pakketten voor Arch, Debian/Ubuntu en Fedora. Het spel is beschikbaar in vijf talen.
+Alle versies staan bij de [releases](https://github.com/rene-timmermans/ASCIIAnimal/releases).
 
 ## Licentie
 
