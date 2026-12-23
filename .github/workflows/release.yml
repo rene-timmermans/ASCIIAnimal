@@ -1,24 +1,33 @@
 name: Native packages and release
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths:
+      - cmd/**
+      - internal/**
+      - packaging/**
+      - scripts/**
+      - go.mod
+      - go.sum
+      - VERSION
+      - LICENSE
+      - docs/releases/**
+      - .github/workflows/release.yml
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Existing release tag to build and publish
-        required: true
-        type: string
-env:
-  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 permissions:
   contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  prepare:
+  source:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.RELEASE_TAG }}
+      - id: version
+        run: echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -28,8 +37,8 @@ jobs:
           python3 scripts/launcher_test.py
       - name: Verify release and build static executable
         run: |
-          test "$RELEASE_TAG" = "v$(cat VERSION)"
-          test -f "docs/releases/$(cat VERSION).md"
+          test -s "docs/releases/$(cat VERSION).md"
+          grep -qF "## [$(cat VERSION)](" CHANGELOG.md
           go test -race ./...
           go vet ./...
           python3 scripts/prepare_release.py
@@ -43,7 +52,7 @@ jobs:
           path: dist/*
           if-no-files-found: error
   package:
-    needs: prepare
+    needs: source
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -64,8 +73,6 @@ jobs:
             arch) pacman-key --init && pacman-key --populate archlinux && pacman -Sy --noconfirm archlinux-keyring && pacman -Syu --noconfirm --needed base-devel git python ;;
           esac
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.RELEASE_TAG }}
       - uses: actions/download-artifact@v4
         with:
           name: bundle
@@ -107,23 +114,42 @@ jobs:
           apt-get install -y ./packages/*.deb
           asciianimal --version
   publish:
-    needs: [prepare, package, ubuntu]
+    needs: [source, package, ubuntu]
+    # Only a push to main publishes, and only a version that is not released yet.
+    # A manual run builds and tests everything without publishing.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      VERSION: ${{ needs.source.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.RELEASE_TAG }}
-      - uses: actions/download-artifact@v4
+      - id: existing
+        name: Check whether this version is already released
+        run: |
+          tag="v$VERSION"
+          if draft=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [ "$draft" = true ]; then
+              echo "::error::$tag exists as an unfinished draft. Check and remove it, then run again."
+              exit 1
+            fi
+            echo "::notice::$tag is already released; existing tags and downloads stay unchanged."
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.existing.outputs.publish == 'true'
+        uses: actions/checkout@v4
+      - if: steps.existing.outputs.publish == 'true'
+        uses: actions/download-artifact@v4
         with:
           path: downloads
           merge-multiple: true
-      - name: Checksums and release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - if: steps.existing.outputs.publish == 'true'
+        name: Publish the tested packages
         run: |
-          cd downloads
-          sha256sum * > SHA256SUMS
-          cd ..
-          gh release create "$RELEASE_TAG" downloads/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "ASCIIAnimal $(cat VERSION)" --notes-file "docs/releases/$(cat VERSION).md"
+          (cd downloads && sha256sum -- * > ../SHA256SUMS && mv ../SHA256SUMS .)
+          tag="v$VERSION"
+          gh release create "$tag" downloads/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "ASCIIAnimal $VERSION" --notes-file "docs/releases/$VERSION.md" --draft
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease=false --latest
