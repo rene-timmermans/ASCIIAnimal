@@ -11,8 +11,13 @@ Only the [latest release](https://github.com/rene-timmermans/ASCIIAnimal/release
 
 ## Check a download
 
+Releases after 0.9.1 carry a signed statement of the workflow and commit that built them:
+
+```sh
+gh attestation verify FILE --repo rene-timmermans/ASCIIAnimal
+```
+
 `SHA256SUMS` in each release detects damaged downloads: `sha256sum --ignore-missing -c SHA256SUMS`.
-Releases do not carry a signed statement of their origin yet.
 
 ## Good to know
 
