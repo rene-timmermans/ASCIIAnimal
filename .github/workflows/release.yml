@@ -1,4 +1,4 @@
-name: Native packages and release
+name: Build and publish
 on:
   push:
     branches: [main]
@@ -13,22 +13,24 @@ on:
       - LICENSE
       - docs/releases/**
       - .github/workflows/release.yml
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: false
+  # A new push to a pull request replaces the running build; a build on main is always finished.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   source:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - id: version
         run: echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: go.mod
       - name: Desktop launcher checks
@@ -46,7 +48,7 @@ jobs:
           python3 scripts/smoke_test.py bin/asciianimal adult en
           python3 scripts/preview_smoke_test.py bin/asciianimal
           git archive --format=tar.gz --prefix="asciianimal-$(cat VERSION)/" --output="dist/asciianimal-$(cat VERSION)-source.tar.gz" HEAD
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: bundle
           path: dist/*
@@ -72,8 +74,8 @@ jobs:
             fedora) dnf install -y rpm-build git python3 ;;
             arch) pacman-key --init && pacman-key --populate archlinux && pacman -Sy --noconfirm archlinux-keyring && pacman -Syu --noconfirm --needed base-devel git python ;;
           esac
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: bundle
           path: dist
@@ -92,7 +94,7 @@ jobs:
           bash -n /usr/bin/asciianimal-launch
           test -s /usr/share/licenses/asciianimal/LICENSE
           python3 scripts/smoke_test.py /usr/bin/asciianimal egg nl
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: package-${{ matrix.family }}
           path: |
@@ -105,7 +107,7 @@ jobs:
     runs-on: ubuntu-latest
     container: ubuntu:24.04
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: package-debian
           path: packages
@@ -113,14 +115,30 @@ jobs:
           apt-get update
           apt-get install -y ./packages/*.deb
           asciianimal --version
+  all-checks:
+    # The one check that main requires: green only when every job above succeeded.
+    if: always()
+    needs: [source, package, ubuntu]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Every build and test must have succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do test "$result" = success; done
+
   publish:
     needs: [source, package, ubuntu]
     # Only a push to main publishes, and only a version that is not released yet.
-    # A manual run builds and tests everything without publishing.
+    # A pull request or a manual run builds and tests everything without publishing.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       VERSION: ${{ needs.source.outputs.version }}
@@ -140,12 +158,18 @@ jobs:
             echo 'publish=true' >> "$GITHUB_OUTPUT"
           fi
       - if: steps.existing.outputs.publish == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - if: steps.existing.outputs.publish == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           path: downloads
           merge-multiple: true
+      # Anyone can check a download with: gh attestation verify <file> -R rene-timmermans/ASCIIAnimal
+      - if: steps.existing.outputs.publish == 'true'
+        name: Sign build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: downloads/*
       - if: steps.existing.outputs.publish == 'true'
         name: Publish the tested packages
         run: |
