@@ -146,3 +146,7 @@ Alle versies staan bij de [releases](https://github.com/rene-timmermans/ASCIIAni
 
 ASCIIAnimal is vrije software onder de [MIT-licentie](LICENSE). Het bouwt voort op versie 0.2.0 van
 [Termagotchi](https://github.com/ezeoleaf/termagotchi) van Eze Olea Figueroa. Copyright (c) 2025 Eze Olea Figueroa.
+
+---
+
+[Bekijk alle programma’s en downloads op OddWare](https://oddware.homelinux.com/)
